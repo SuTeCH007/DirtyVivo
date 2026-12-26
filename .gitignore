@@ -7,3 +7,9 @@ local.properties
 .DS_Store
 captures/
 *.apk
+*.jks
+*.keystore
+signing.properties
+*.log
+.env
+.env.*
