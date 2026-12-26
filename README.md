@@ -1,3 +1,5 @@
+**English** | [Deutsch](README.de.md) | [Español](README.es.md) | [中文 (简体)](README.zh-CN.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md)
+
 # DISCLAIMER
 
 > **Tested only on firmware `PD2405F_EX_A_17.2.12.1.W30`.**
