@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.2</string>
+    <string name="version">v1.3</string>
     <string name="menu_cd">Меню</string>
 
     <!-- status / hero -->
@@ -93,7 +93,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.2\n\nВременный root (CVE-2026-99491) + KernelSU Next LKM для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• KernelSU Next Manager (com.rifsxd.ksunext) выдаёт root приложениям на вкладке Superuser.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.3\n\nВременный root (CVE-2026-99491) + KernelSU Next LKM для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• KernelSU Next Manager (com.rifsxd.ksunext) выдаёт root приложениям на вкладке Superuser.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -102,7 +102,7 @@
     <string name="lang_system">Язык системы</string>
     <string name="pill_unsupported">НЕ ПОДДЕРЖИВАЕТСЯ</string>
     <string name="headline_unsupported">Неподдерживаемая сборка</string>
-    <string name="sub_unsupported">DirtyVivo поддерживает только vivo V2413 · PD2405F_EX_A_17.2.12.1.W30 · ядро 6.6.127-android15-8-g9219fdbf541a-ab16467006-4k. Ничего не запускалось.</string>
+    <string name="sub_unsupported">DirtyVivo поддерживает только профили vivo V2413: 17.2.12.1.W30 (новое ядро) и 17.2.11.3.W20/W30 · 16.1.18.6.W30 (старое ядро). Ничего не запускалось.</string>
     <string name="toast_unsupported">Неподдерживаемое устройство/сборка — ничего не запускалось.</string>
     <string name="notif_unsupported">Неподдерживаемое устройство/сборка — автозапуск отключён</string>
     <string name="notif_autorun_disabled">Автозапуск отключён после повторных ошибок</string>

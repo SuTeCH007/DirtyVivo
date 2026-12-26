@@ -1,7 +1,21 @@
 # DirtyVivo Architecture
 
-Target device: **vivo X200 Pro (V2413 / PD2405F)**, OriginOS 7, build `PD2405F_EX_A_17.2.12.1.W30`,
-kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (arm64, 4K pages, GKI android15-6.6).
+Target device: **vivo X200 Pro (V2413 / PD2405F)**, OriginOS 7 (arm64, 4K pages, GKI android15-6.6).
+
+Supported profiles (selected by exact `Build.DISPLAY` + `/proc/sys/kernel/osrelease`):
+
+| Profile | Builds | Kernel | Notes |
+|---|---|---|---|
+| `new` | `PD2405F_EX_A_17.2.12.1.W30` | `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` | current kernel |
+| `old` | `PD2405F_EX_A_17.2.11.3.W20`, `.W30`, `PD2405F_EX_A_16.1.18.6.W30` | `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` | all three older firmware boot.imgs share the same kernel payload (`63257b17…`) |
+
+Data addresses used by `vivo_exp` (`selinux_state`, `panic_on_oops`, `module_notify_list`,
+`kptr_restrict`, `kprobe_table`, `__tracepoint_sys_exit`) are identical between both kernels;
+the `prepare_creds` return site differs by 0x1c bytes but stays in the same 2 MiB KASLR block, so
+the slide formula remains valid. Function addresses differ, so `hkdprobe` and `ksloader` contain
+per-profile tables (`KPROFILE=new|old`). `kernelsu.ko` is stored once (`.modinfo` copy at EOF);
+`ksloader` rewrites its `vermagic` release field in memory to `VERMAGIC=<running release>` before
+`init_module`. Older ksyms table: `tools/ksloader/gen_ksyms.py` from the old firmware kallsyms dump.
 
 ## Flow overview
 
@@ -21,7 +35,7 @@ DirtyVivo (Shizuku shell, uid 2000)
 
 Before any step the app checks `DeviceSupport` (exact model/build/kernel) and refuses to run on anything else. If `/proc/modules` already lists `kernelsu`, RootFlow enters **repair mode** instead of re-running the exploit.
 
-All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels.
+All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels. `MainActivity` shows the current step + percentage + determinate progress bar in the hero card and fades it out when the run ends.
 
 ## 1. Exploit — CVE-2026-99491 (`tools/exploit/vivo_exp.c`)
 
@@ -120,8 +134,8 @@ the phone, so a zero write sets it to 0 before the risky steps.
 | Path | Contents |
 |---|---|
 | `tools/exploit/vivo_exp.c` | exploit + POKEZERO/FIXINIT/ROOTSH modes |
-| `tools/ksloader/` | loader for `init_module` + `ksyms_gen.h` (227 symbols) |
-| `tools/hkdprobe/hkdprobe.c` | kprobe-based kernel read + `neut` target list |
+| `tools/ksloader/` | loader for `init_module` + `ksyms_gen.h` (227 symbols × new/old) + `gen_ksyms.py` |
+| `tools/hkdprobe/hkdprobe.c` | kprobe-based kernel read + `neut` target list (new/old profiles) |
 | `tools/setmgr/setmgr.c` | supercall `CHANGE_MANAGER_UID` |
 | `tools/roprotect/roprotect.c` | `BLKROSET` read-only protection for boot-critical partitions |
 | `tools/build.sh` | compiles native binaries into `app/src/main/assets` |

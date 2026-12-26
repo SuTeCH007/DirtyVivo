@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.2</string>
+    <string name="version">v1.3</string>
     <string name="menu_cd">Menú</string>
 
     <!-- status / hero -->
@@ -93,7 +93,7 @@
     <string name="menu_language">Idioma</string>
     <string name="menu_about">Acerca de</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_message">DirtyVivo v1.2\n\nRoot temporal (CVE-2026-99491) + KernelSU Next LKM para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• KernelSU Next Manager (com.rifsxd.ksunext) concede root a las apps en la pestaña Superuser.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (Shevery) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
+    <string name="about_message">DirtyVivo v1.3\n\nRoot temporal (CVE-2026-99491) + KernelSU Next LKM para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• KernelSU Next Manager (com.rifsxd.ksunext) concede root a las apps en la pestaña Superuser.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (Shevery) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
 
@@ -102,7 +102,7 @@
     <string name="lang_system">Predeterminado del sistema</string>
     <string name="pill_unsupported">SIN SOPORTE</string>
     <string name="headline_unsupported">Compilación no compatible</string>
-    <string name="sub_unsupported">DirtyVivo solo admite vivo V2413 · PD2405F_EX_A_17.2.12.1.W30 · kernel 6.6.127-android15-8-g9219fdbf541a-ab16467006-4k. No se ejecutó nada.</string>
+    <string name="sub_unsupported">DirtyVivo solo admite perfiles de vivo V2413: 17.2.12.1.W30 (kernel nuevo) y 17.2.11.3.W20/W30 · 16.1.18.6.W30 (kernel antiguo). No se ejecutó nada.</string>
     <string name="toast_unsupported">Dispositivo/compilación no compatible — no se ejecutó nada.</string>
     <string name="notif_unsupported">Dispositivo/compilación no compatible — auto-inicio desactivado</string>
     <string name="notif_autorun_disabled">Auto-inicio desactivado tras fallos repetidos</string>

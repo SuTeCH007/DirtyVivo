@@ -14,9 +14,63 @@ typedef struct { unsigned char e_ident[16]; uint16_t e_type, e_machine; uint32_t
 typedef struct { uint32_t sh_name, sh_type; uint64_t sh_flags, sh_addr, sh_offset, sh_size; uint32_t sh_link, sh_info; uint64_t sh_addralign, sh_entsize; } Shdr;
 typedef struct { uint32_t st_name; unsigned char st_info, st_other; uint16_t st_shndx; uint64_t st_value, st_size; } Sym;
 
+static const struct ksym_ent *g_tab;
+static size_t g_tab_len;
+
+static int detect_old_profile(void) {
+  FILE *f = fopen("/proc/sys/kernel/osrelease", "r");
+  if (!f) return 0;
+  char rel[256] = "";
+  if (fgets(rel, sizeof(rel), f)) {}
+  fclose(f);
+  return strstr(rel, "g94150e51ff28") != NULL;
+}
+
+static void select_profile(void) {
+  const char *p = getenv("KPROFILE");
+  int old = 0;
+  if (p && *p) old = (!strcmp(p, "old") || !strcmp(p, "17.2.11.3") || !strcmp(p, "16.1.18.6"));
+  else old = detect_old_profile();
+  g_tab = old ? g_ksyms_old : g_ksyms_new;
+  g_tab_len = old ? G_KSYMS_OLD_LEN : G_KSYMS_NEW_LEN;
+  printf("[loader] profile=%s symbols=%zu\n", old ? "old" : "new", g_tab_len);
+}
+
 static unsigned long long lookup(const char *n) {
-  for (size_t i = 0; i < sizeof(g_ksyms)/sizeof(g_ksyms[0]); i++)
-    if (!strcmp(g_ksyms[i].name, n)) return g_ksyms[i].addr;
+  for (size_t i = 0; i < g_tab_len; i++)
+    if (!strcmp(g_tab[i].name, n)) return g_tab[i].addr;
+  return 0;
+}
+
+static int patch_vermagic(unsigned char *buf, size_t sz) {
+  const char *vm = getenv("VERMAGIC");
+  if (!vm || !*vm) return 0;
+  const char *tag = "vermagic=";
+  size_t taglen = strlen(tag);
+  size_t want = strlen(vm);
+  int patched = 0;
+  /* kernelsu.ko keeps the original .modinfo bytes too; the section header points to the
+   * patched copy appended at EOF. Replace every occurrence whose length matches the target
+   * release string (both supported releases are 47 bytes). */
+  for (size_t i = 0; i + taglen < sz; i++) {
+    if (memcmp(buf + i, tag, taglen)) continue;
+    char *dst = (char *)buf + i + taglen;
+    size_t oldlen = strnlen(dst, sz - (i + taglen));
+    static const char suffix[] = " SMP preempt mod_unload modversions aarch64";
+    size_t suflen = sizeof(suffix) - 1;
+    if (oldlen == want || (oldlen == want + suflen && !memcmp(dst + want, suffix, suflen))) {
+      memcpy(dst, vm, want);
+      patched++;
+      i += taglen + oldlen - 1;
+    } else {
+      i += taglen - 1;
+    }
+  }
+  if (!patched) {
+    fprintf(stderr, "[loader] no vermagic entry of length %zu found\n", want);
+    return -1;
+  }
+  printf("[loader] vermagic=%s (patched %d)\n", vm, patched);
   return 0;
 }
 
@@ -43,6 +97,8 @@ int main(int argc, char **argv) {
   ssize_t rd = read(fd, buf, sz);
   close(fd);
   if (rd != (ssize_t)sz) { fprintf(stderr, "short read %zd\n", rd); return 1; }
+  select_profile();
+  if (patch_vermagic(buf, sz) != 0) return 1;
 
   Ehdr *eh = (Ehdr *)buf;
   if (memcmp(eh->e_ident, "\x7f""ELF", 4) || eh->e_ident[4] != 2 || eh->e_ident[5] != 1 || eh->e_machine != 183) {

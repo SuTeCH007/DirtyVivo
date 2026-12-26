@@ -15,13 +15,17 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 
 - **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure the SU manager.
 - **KernelSU + `su` for apps** — grants root to apps in the manager's **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
-- **Hard build gate** — refuses to run unless the device is exactly vivo V2413 / `PD2405F_EX_A_17.2.12.1.W30` / kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k`. Nothing is written on another build.
+- **Profiles + hard build gate** — refuses to run unless the device is vivo V2413 on a supported firmware profile:
+  - `PD2405F_EX_A_17.2.12.1.W30` — kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`)
+  - `PD2405F_EX_A_17.2.11.3.W20`, `17.2.11.3.W30`, `16.1.18.6.W30` — kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (`old`)
+  Nothing is written on another build. `hkdprobe` and `ksloader` select the matching symbol table; the loader patches the module vermagic for the running kernel.
 - **SU manager picker** — scans installed apps that ship `libksud.so` (KernelSU Next, KernelSU, …), lets you choose one, and stages `ksud` from that manager's own APK instead of bundling a fixed version.
 - **Partial-state repair** — if `kernelsu` is already loaded in this boot but `su`/manager setup is incomplete, DirtyVivo skips the exploit and repairs `ksud` + manager only.
 - **Auto-run on boot with failed-run interlock** — after unlocking it waits for Shizuku (Shevery); after 2 failed auto-runs it disables itself instead of looping.
 - **Disable KernelSU modules** escape hatch — marks every installed `/data/adb/modules/*` disabled before `ksud` starts, in case a module breaks root.
 - **RO partition protection** — marks `super`, `misc`, `steady` and `*_a`/`*_b` block devices read-only for the current boot.
-- **Step notifications + strict verification** — the notification shows Step 1/8 … 8/8; DONE requires both `su -c id` = uid 0 **and** the manager process actually owning an `anon_inode:[ksu_driver]` fd. A green status can no longer hide a broken manager.
+- **Step progress UI** — the hero progress box shows the current step, a percentage and a determinate lime progress bar (0 → 100 %), crossfading as steps advance and fading out when the run ends. The notification shows the same step.
+- **Strict verification** — DONE requires both `su -c id` = uid 0 **and** the manager process actually owning an `anon_inode:[ksu_driver]` fd. A green status can no longer hide a broken manager.
 - **7 languages** — English, German, Spanish, Simplified Chinese, French, Portuguese and Russian. Follows the system language by default; change it any time in **⋮ → Language**.
 - **Log** — monospace log view with copy, save to Download, and clear.
 - **No AndroidX** — plain Android framework (Java + XML), small APK (~4 MB).
@@ -30,13 +34,14 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 
 | Item | Detail |
 |---|---|
-| Device | vivo X200 Pro (V2413 / PD2405F), OriginOS 7, build **17.2.12.1** |
-| Kernel | **6.6.127-android15-8-g9219fdbf541a-ab16467006-4k** (the exploit addresses are for this build) |
+| Device | vivo X200 Pro (V2413 / PD2405F), OriginOS 7 |
+| Firmware | **PD2405F_EX_A_17.2.12.1.W30**, **17.2.11.3.W20 / W30**, **16.1.18.6.W30** |
+| Kernel | `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (new) or `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (old) |
 | Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) installed, wireless debugging enabled, server running |
 | SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) or another KernelSU manager that ships `libksud.so`, installed |
 | Android | 17 (API 37), minSdk 28 |
 
-> ⚠️ **This build only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the specific kernel `6.6.127-android15-8-g9219fdbf541a`. They will not work on another build (and may cause a kernel panic). DirtyVivo enforces this in the app and refuses to run elsewhere.
+> ⚠️ **These profiles only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the kernels listed above. They will not work on another build (and may cause a kernel panic). DirtyVivo enforces this in the app and refuses to run elsewhere.
 
 > ℹ️ **Shizuku is still required.** CVE-2026-99491 needs `/dev/uhid` and raw tracefs, which an untrusted app cannot access on this build; the Shizuku-free DirtyFrag path (CVE-2026-43284) is already patched in this kernel. Details: [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
@@ -91,7 +96,8 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 | System is broken (`Found 0 services`, normal reboot fails) | Hold **Power + Volume Down** for ~10–15 s (hardware reboot). |
 | `su` works only for shell | In KernelSU Next → Superuser, allow the specific app. |
 | Root disappeared after reboot | Temporary root — run the exploit again (or enable Auto-run). |
-| Unsupported build | DirtyVivo refuses to run on other builds/kernels. Only `PD2405F_EX_A_17.2.12.1.W30` / kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` is supported. |
+| Older firmware profile | Flash full firmware `17.2.11.3.W20/W30` or `16.1.18.6.W30`; the app auto-detects the `old` kernel profile and uses its own `hkdprobe`/`ksloader` tables and vermagic. Profiles are derived from full firmware `boot.img` + kallsyms dumps. |
+| Unsupported build | DirtyVivo refuses to run on other builds/kernels. Supported: `17.2.12.1.W30` (new kernel), `17.2.11.3.W20/W30`, `16.1.18.6.W30` (old kernel). |
 | `hooks_defend` target count is not 11 | Wrong kernel or changed vendor hook. The run aborts before any write. |
 | Manager shows "Not installed" after run | Check the log for `manager fd: NO`; try CHANGE SU MANAGER and select the installed manager. |
 
@@ -113,7 +119,8 @@ Requirements: JDK 17, Android SDK (compileSdk 36), Android NDK r28, Python 3.
 
 ```bash
 # 1) dependency (kernelsu.ko from KernelSU-Next v3.4.2 + vermagic patch;
-#    ksud is staged at runtime from the selected manager's own libksud.so)
+#    ksud is staged at runtime from the selected manager's own libksud.so;
+#    ksloader patches the vermagic in memory for the running profile)
 python3 tools/fetch-deps.py
 
 # 2) native binaries into app/src/main/assets (vivo_exp, ksloader, hkdprobe, setmgr, trig, roprotect)

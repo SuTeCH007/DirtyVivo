@@ -21,6 +21,7 @@ import android.view.Menu;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -57,6 +58,10 @@ public class MainActivity extends Activity {
     private TextView tvKernel;
     private View stepBox;
     private TextView tvStep;
+    private TextView tvStepPercent;
+    private ProgressBar progressBar;
+    private int lastStepRes = 0;
+    private int lastPercent = 0;
     private TextView btnRun;
     private TextView tvRunHint;
     private TextView tvKsuDesc;
@@ -106,6 +111,8 @@ public class MainActivity extends Activity {
         tvKernel = findViewById(R.id.tvKernel);
         stepBox = findViewById(R.id.stepBox);
         tvStep = findViewById(R.id.tvStep);
+        tvStepPercent = findViewById(R.id.tvStepPercent);
+        progressBar = findViewById(R.id.progressBar);
         btnRun = findViewById(R.id.btnRun);
         tvRunHint = findViewById(R.id.tvRunHint);
         tvKsuDesc = findViewById(R.id.tvKsuDesc);
@@ -305,8 +312,27 @@ public class MainActivity extends Activity {
 
         if (running != lastRunning) {
             lastRunning = running;
-            stepBox.setVisibility(running ? View.VISIBLE : View.GONE);
-            if (running) tvStep.setText(R.string.step_working);
+            if (running) {
+                lastStepRes = 0;
+                lastPercent = 0;
+                tvStep.animate().cancel();
+                tvStep.setText(R.string.step_working);
+                tvStep.setAlpha(1f);
+                tvStepPercent.animate().cancel();
+                tvStepPercent.setText("0%");
+                tvStepPercent.setAlpha(1f);
+                progressBar.setProgress(0);
+                stepBox.animate().cancel();
+                stepBox.setVisibility(View.VISIBLE);
+                stepBox.setAlpha(0f);
+                stepBox.animate().alpha(1f).setDuration(220).start();
+            } else {
+                final View box = stepBox;
+                box.animate().cancel();
+                box.animate().alpha(0f).setDuration(450).withEndAction(() -> {
+                    if (!lastRunning) box.setVisibility(View.GONE);
+                }).start();
+            }
         }
         boolean canRun = supported && !running;
         btnRun.setEnabled(canRun);
@@ -354,7 +380,28 @@ public class MainActivity extends Activity {
 
     private void updateStepText(String s) {
         int res = StepMapper.resForLog(s);
-        if (res != 0) tvStep.setText(res);
+        if (res == 0 || res == lastStepRes) return;
+        lastStepRes = res;
+        int pct = StepMapper.percentForRes(res);
+        tvStep.animate().cancel();
+        tvStep.setAlpha(0f);
+        tvStep.setText(res);
+        tvStep.animate().alpha(1f).setDuration(220).start();
+        if (pct >= 0) {
+            lastPercent = pct;
+            tvStepPercent.animate().cancel();
+            tvStepPercent.setAlpha(0f);
+            tvStepPercent.setText(pct + "%");
+            tvStepPercent.animate().alpha(1f).setDuration(220).start();
+            progressBar.setProgress(pct, true);
+        }
+        if (res == R.string.step_failed) {
+            tvStep.setTextColor(C_RED);
+            tvStepPercent.setTextColor(C_RED);
+        } else {
+            tvStep.setTextColor(0xFFF2F3F5);
+            tvStepPercent.setTextColor(C_LIME);
+        }
     }
 
     private void startService(String extra, boolean value) {

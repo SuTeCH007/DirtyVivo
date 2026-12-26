@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.2</string>
+    <string name="version">v1.3</string>
     <string name="menu_cd">Menü</string>
 
     <string name="pill_ready">BEREIT</string>
@@ -85,7 +85,7 @@
     <string name="menu_language">Sprache</string>
     <string name="menu_about">Über</string>
     <string name="about_title">Über</string>
-    <string name="about_message">DirtyVivo v1.2\n\nTemporärer Root (CVE-2026-99491) + KernelSU Next LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• KernelSU Next Manager (com.rifsxd.ksunext) erteilt Apps im Tab „Superuser“ Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="about_message">DirtyVivo v1.3\n\nTemporärer Root (CVE-2026-99491) + KernelSU Next LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• KernelSU Next Manager (com.rifsxd.ksunext) erteilt Apps im Tab „Superuser“ Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
 
@@ -93,7 +93,7 @@
     <string name="lang_system">Systemstandard</string>
     <string name="pill_unsupported">NICHT UNTERSTÜTZT</string>
     <string name="headline_unsupported">Nicht unterstützter Build</string>
-    <string name="sub_unsupported">DirtyVivo unterstützt nur vivo V2413 · PD2405F_EX_A_17.2.12.1.W30 · Kernel 6.6.127-android15-8-g9219fdbf541a-ab16467006-4k. Es wurde nichts ausgeführt.</string>
+    <string name="sub_unsupported">DirtyVivo unterstützt nur vivo V2413-Profile: 17.2.12.1.W30 (neuer Kernel) und 17.2.11.3.W20/W30 · 16.1.18.6.W30 (alter Kernel). Es wurde nichts ausgeführt.</string>
     <string name="toast_unsupported">Nicht unterstütztes Gerät/Build — nichts wurde ausgeführt.</string>
     <string name="notif_unsupported">Nicht unterstütztes Gerät/Build — Auto-Start deaktiviert</string>
     <string name="notif_autorun_disabled">Auto-Start nach wiederholten Fehlern deaktiviert</string>

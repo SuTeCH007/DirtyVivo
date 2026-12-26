@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.2</string>
+    <string name="version">v1.3</string>
     <string name="menu_cd">菜单</string>
 
     <!-- status / hero -->
@@ -93,7 +93,7 @@
     <string name="menu_language">语言</string>
     <string name="menu_about">关于</string>
     <string name="about_title">关于</string>
-    <string name="about_message">DirtyVivo v1.2\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU Next LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• KernelSU Next Manager（com.rifsxd.ksunext）在 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="about_message">DirtyVivo v1.3\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU Next LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• KernelSU Next Manager（com.rifsxd.ksunext）在 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
 
@@ -102,7 +102,7 @@
     <string name="lang_system">跟随系统</string>
     <string name="pill_unsupported">不支持的版本</string>
     <string name="headline_unsupported">不支持的版本</string>
-    <string name="sub_unsupported">DirtyVivo 仅支持 vivo V2413 · PD2405F_EX_A_17.2.12.1.W30 · 内核 6.6.127-android15-8-g9219fdbf541a-ab16467006-4k。未执行任何操作。</string>
+    <string name="sub_unsupported">DirtyVivo 仅支持 vivo V2413 配置：17.2.12.1.W30（新内核）和 17.2.11.3.W20/W30 · 16.1.18.6.W30（旧内核）。未执行任何操作。</string>
     <string name="toast_unsupported">不支持的设备/版本 — 未执行任何操作。</string>
     <string name="notif_unsupported">不支持的设备/版本 — 已关闭自动运行</string>
     <string name="notif_autorun_disabled">多次失败后已关闭自动运行</string>

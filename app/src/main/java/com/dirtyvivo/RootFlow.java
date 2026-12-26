@@ -170,12 +170,14 @@ public final class RootFlow {
     }
 
     private static boolean runLocked(Context ctx, ShizukuShell.Logger log) throws Exception {
-        if (!DeviceSupport.isSupported()) {
+        DeviceSupport.Profile prof = DeviceSupport.current();
+        if (!DeviceSupport.isSupported() || prof == null) {
             log.log("ERROR: unsupported device/build (" + DeviceSupport.mismatchSummary() + "). "
-                    + "DirtyVivo only supports vivo " + DeviceSupport.EXPECTED_MODEL + " / "
-                    + DeviceSupport.EXPECTED_BUILD + " / " + DeviceSupport.EXPECTED_KERNEL + ".");
+                    + "Supported vivo " + DeviceSupport.EXPECTED_MODEL + " profiles: "
+                    + DeviceSupport.supportedSummary() + ".");
             return false;
         }
+        log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")");
         if (!ShizukuShell.isRunning()) {
             log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;
@@ -259,7 +261,7 @@ public final class RootFlow {
             String slideHex = strip0x(slide);
 
             log.log("--- step 1b: panic_on_oops → 0 (reboot safety on oops) ---");
-            String pan = runtimeHex(0xffffffc08214a8b8L, slideHex);
+            String pan = runtimeHex(prof.panicOnOops, slideHex);
             boolean panOk = false;
             for (int attempt = 1; attempt <= 3 && !panOk; attempt++) {
                 String o = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + pan + " " + exp, 180000, log);
@@ -271,7 +273,7 @@ public final class RootFlow {
             log.log("--- step 2: disabling vr.ko sys_exit probe ---");
             boolean ok2 = false;
             for (int attempt = 1; attempt <= 4 && !ok2; attempt++) {
-                String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0xfffffffffff59540 " + exp, 180000, log);
+                String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=" + prof.vrScanDeltaHex + " " + exp, 180000, log);
                 ok2 = verifiedNonZero(o2, "[scan]");
                 if (!ok2) log.log("WARNING: vr.ko write not verified (verified=0), retrying (" + attempt + "/4)");
             }
@@ -285,7 +287,7 @@ public final class RootFlow {
             Matcher nm = null;
             for (int attempt = 1; attempt <= 3; attempt++) {
                 probeOut = rootShell(exp,
-                        "KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
+                        "KPROFILE=" + prof.id + " KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
                 nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
                 if (nm.find()) break;
                 log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), retrying");
@@ -329,7 +331,8 @@ public final class RootFlow {
 
             log.log("--- step 5: loading KernelSU (kernelsu.ko) ---");
             String loadOut = rootShell(exp,
-                    "KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
+                    "KPROFILE=" + prof.id + " VERMAGIC=" + prof.kernelRelease + " KSSLIDE=" + slideHex
+                            + " " + loader + " " + ko + " allow_shell=1", 180000, log);
             if (!loadOut.contains("init_module=0")) {
                 log.log("ERROR: init_module failed.");
                 return false;
