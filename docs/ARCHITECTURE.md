@@ -15,9 +15,11 @@ DirtyVivo (Shizuku shell, uid 2000)
    ├─ 4  vivo_exp POKEZERO=<11 addresses>      → hooks_defend pre_handlers + module_notify_list.head = 0
    ├─ 5  root shell: ksloader kernelsu.ko      → init_module (227 symbols: static table + slide)
    ├─ 6  vivo_exp SCAN=1 SCAND=0 FIXINIT=1     → Permissive again (for ksud)
-   ├─ 7  root shell: ksud late-load            → /data/adb/ksud, sepolicy, features
-   └─ 8  root shell: setmgr <manager uid>      → supercall CHANGE_MANAGER_UID → Manager driver fd
+   ├─ 7  RO protection, optional module disable, ksud late-load (staged from selected manager libksud.so)
+   └─ 8  setmgr <manager uid>                  → supercall CHANGE_MANAGER_UID → verify ksu_driver fd
 ```
+
+Before any step the app checks `DeviceSupport` (exact model/build/kernel) and refuses to run on anything else. If `/proc/modules` already lists `kernelsu`, RootFlow enters **repair mode** instead of re-running the exploit.
 
 All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels.
 
@@ -78,11 +80,25 @@ is first in the list so a possible oops does not cause a reboot. After neutraliz
 
 ## 6. `ksud` + Manager
 
-- `ksud` = `libksud.so` from the KernelSU Next v3.4.2 manager APK; `ksud late-load` installs
-  `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`, sepolicy and features.
+- `SuManager` scans installed apps that expose `nativeLibraryDir/libksud.so`, lets the user pick one
+  (default `com.rifsxd.ksunext`) and stages that manager's own `libksud.so` to `/data/local/tmp`.
+  No `ksud` binary is bundled in the APK anymore.
+- `ksud late-load --package-name <manager>` installs `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`,
+  sepolicy and features. Before that, `roprotect` sets boot-critical block devices read-only and, if the
+  user enabled it, every `/data/adb/modules/*/disable` marker is created.
 - `setmgr` calls `reboot(0xDEADBEEF, 10006, <uid>, &reply)` → a kprobe in the module intercepts it
-  (`CHANGE_MANAGER_UID`) and sets `ksu_manager_appid`; on the next launch, Manager receives the
-  driver fd and the `su` allowlist.
+  (`CHANGE_MANAGER_UID`) and sets `ksu_manager_appid`. The manager is restarted, then DirtyVivo waits
+  until `/proc/<pid>/fd` of the manager process contains `anon_inode:[ksu_driver]`. DONE requires both
+  `su -c id` = uid 0 and this fd check.
+- `AutoRunService` counts failed auto-runs in `autorun_fail_count`; after two failures it disables
+  `autorun` and posts a notification (failed-run interlock).
+
+## 8. Why Shizuku is still needed
+
+See [NO-SHIZUKU.md](NO-SHIZUKU.md): the CVE-2026-99491 path needs `/dev/uhid` and raw tracefs (not
+accessible to `untrusted_app`), and the app-accessible DirtyFrag path CVE-2026-43284 is patched in
+`esp_input`/`esp6_input` on this kernel. DirtyVivo therefore uses Shizuku/Shevery as the uid-2000
+bridge for the current exploit.
 
 ## 7. Why retries and `panic_on_oops=0`
 
@@ -107,7 +123,8 @@ the phone, so a zero write sets it to 0 before the risky steps.
 | `tools/ksloader/` | loader for `init_module` + `ksyms_gen.h` (227 symbols) |
 | `tools/hkdprobe/hkdprobe.c` | kprobe-based kernel read + `neut` target list |
 | `tools/setmgr/setmgr.c` | supercall `CHANGE_MANAGER_UID` |
+| `tools/roprotect/roprotect.c` | `BLKROSET` read-only protection for boot-critical partitions |
 | `tools/build.sh` | compiles native binaries into `app/src/main/assets` |
 | `tools/fetch-deps.py` | downloads and prepares `kernelsu.ko` and `ksud` |
-| `app/src/main/java/com/dirtyvivo/` | `MainActivity`, `RootFlow`, `ShizukuShell`, `AutoRunService`, `BootReceiver`, `LocaleHelper`, `StepMapper` |
+| `app/src/main/java/com/dirtyvivo/` | `MainActivity`, `RootFlow`, `ShizukuShell`, `AutoRunService`, `BootReceiver`, `SuManager`, `DeviceSupport`, `LocaleHelper`, `StepMapper` |
 | `app/src/main/res/values*/strings.xml` | English + 6 translations |

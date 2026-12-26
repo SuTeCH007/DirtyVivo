@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.1</string>
+    <string name="version">v1.2</string>
     <string name="menu_cd">Menu</string>
 
     <!-- status / hero -->
@@ -93,11 +93,25 @@
     <string name="menu_language">Langue</string>
     <string name="menu_about">À propos</string>
     <string name="about_title">À propos</string>
-    <string name="about_message">DirtyVivo v1.1\n\nRoot temporaire (CVE-2026-99491) + KernelSU Next LKM pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• KernelSU Next Manager (com.rifsxd.ksunext) accorde le root aux apps dans l\'onglet Superuser.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
+    <string name="about_message">DirtyVivo v1.2\n\nRoot temporaire (CVE-2026-99491) + KernelSU Next LKM pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• KernelSU Next Manager (com.rifsxd.ksunext) accorde le root aux apps dans l\'onglet Superuser.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
 
     <!-- language picker -->
     <string name="lang_dialog_title">Langue</string>
     <string name="lang_system">Langue du système</string>
+    <string name="pill_unsupported">NON PRIS EN CHARGE</string>
+    <string name="headline_unsupported">Build non pris en charge</string>
+    <string name="sub_unsupported">DirtyVivo ne prend en charge que vivo V2413 · PD2405F_EX_A_17.2.12.1.W30 · noyau 6.6.127-android15-8-g9219fdbf541a-ab16467006-4k. Rien n\'a été exécuté.</string>
+    <string name="toast_unsupported">Appareil/build non pris en charge — rien n\'a été exécuté.</string>
+    <string name="notif_unsupported">Appareil/build non pris en charge — auto-exécution désactivée</string>
+    <string name="notif_autorun_disabled">Auto-exécution désactivée après plusieurs échecs</string>
+    <string name="manager_selected_fmt">Gestionnaire : %1$s (%2$s)</string>
+    <string name="manager_dialog_title">Choisir le gestionnaire SU</string>
+    <string name="btn_change_manager">CHANGER DE GESTIONNAIRE SU</string>
+    <string name="manager_not_found">Aucune app avec libksud.so — installez KernelSU Next</string>
+    <string name="disable_modules_title">Désactiver les modules KernelSU</string>
+    <string name="disable_modules_desc">Marque tous les modules KernelSU installés comme désactivés avant le démarrage de ksud — la solution de secours en cas de module cassé.</string>
+    <string name="toast_modules_on">Les modules KernelSU seront désactivés au prochain lancement.</string>
+    <string name="toast_modules_off">Les modules KernelSU se chargeront normalement au prochain lancement.</string>
 </resources>

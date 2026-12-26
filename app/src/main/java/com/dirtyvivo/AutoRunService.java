@@ -21,6 +21,8 @@ public class AutoRunService extends Service {
     public static final String PREFS = "dirtyvivo";
     public static final String PREF_AUTORUN = "autorun";
     public static final String PREF_LAST_LOG = "last_log";
+    public static final String PREF_DISABLE_MODULES = "disable_modules";
+    public static final String PREF_AUTORUN_FAILS = "autorun_fail_count";
     public static final String EXTRA_RUN_NOW = "run_now";
     private static final String CHANNEL = "dirtyvivo_autorun";
     private static final int NOTIF_ID = 1001;
@@ -98,6 +100,17 @@ public class AutoRunService extends Service {
             boolean enabled = sp.getBoolean(PREF_AUTORUN, false);
             if (!manual && !enabled) break;
 
+            if (!DeviceSupport.isSupported()) {
+                if (!manual) sp.edit().putBoolean(PREF_AUTORUN, false).apply();
+                notifyDone(getString(R.string.notif_unsupported));
+                break;
+            }
+            if (!manual && sp.getInt(PREF_AUTORUN_FAILS, 0) >= 2) {
+                sp.edit().putBoolean(PREF_AUTORUN, false).apply();
+                notifyDone(getString(R.string.notif_autorun_disabled));
+                break;
+            }
+
             if (manual && !ShizukuShell.isRunning()) {
                 notifyDone(getString(R.string.notif_no_shizuku));
                 break;
@@ -129,12 +142,21 @@ public class AutoRunService extends Service {
                 });
                 sp.edit().putString(PREF_LAST_LOG, log.toString()).apply();
                 if (ok) {
+                    sp.edit().putInt(PREF_AUTORUN_FAILS, 0).apply();
                     notifyDone(getString(R.string.notif_done_rooted));
                     break;
                 }
                 RootFlow.flog(ctx, "attempt " + attempts + " failed (manual=" + manual + ")");
-                if (manual || attempts >= 2) {
+                if (manual) {
                     notifyDone(getString(R.string.notif_failed));
+                    break;
+                }
+                int fails = sp.getInt(PREF_AUTORUN_FAILS, 0) + 1;
+                sp.edit().putInt(PREF_AUTORUN_FAILS, fails).apply();
+                if (fails >= 2 || attempts >= 2) {
+                    sp.edit().putBoolean(PREF_AUTORUN, false).apply();
+                    RootFlow.flog(ctx, "auto-run disabled after " + fails + " failed run(s)");
+                    notifyDone(getString(R.string.notif_autorun_disabled));
                     break;
                 }
                 sleepQuiet(15000);

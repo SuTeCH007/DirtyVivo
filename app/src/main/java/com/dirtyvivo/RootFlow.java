@@ -1,13 +1,14 @@
 package com.dirtyvivo;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.PrintWriter;
 import java.io.OutputStreamWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -76,6 +77,12 @@ public final class RootFlow {
 
     public static boolean isRunning() { return running; }
 
+    /** Runs a command as real root through KernelSU's su (allow_shell=1). */
+    private static String suRoot(String cmd, long timeoutMs, ShizukuShell.Logger log) throws Exception {
+        String esc = cmd.replace("'", "'\\''");
+        return ShizukuShell.exec("/system/bin/su -c '" + esc + "'", timeoutMs, log);
+    }
+
     private static String rootShell(String exp, String cmd, long timeoutMs, ShizukuShell.Logger log) throws Exception {
         String esc = cmd.replace("'", "'\\''");
         String sh = "printf '%s\\n' '" + esc + "' 'exit' | FIXEDFIRST=1 ZEROEUID=1 ROOTSH=1 " + exp;
@@ -102,7 +109,73 @@ public final class RootFlow {
         return false;
     }
 
+    private static boolean moduleLoaded() {
+        try {
+            String out = ShizukuShell.exec("grep -c '^kernelsu ' /proc/modules 2>/dev/null", 10000, null);
+            String t = out.trim();
+            return !t.isEmpty() && !t.startsWith("0");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static String managerUid(String pkg) throws Exception {
+        String pkgs = ShizukuShell.exec("pm list packages -U | grep " + pkg, 15000, null);
+        Matcher um = Pattern.compile("uid:(\\d+)").matcher(pkgs);
+        return um.find() ? um.group(1) : null;
+    }
+
+    /** True when the running manager process actually owns an anon_inode:[ksu_driver] fd. */
+    private static boolean managerHasDriverFd(String pkg) {
+        try {
+            String script = "for p in $(pidof " + pkg + "); do "
+                    + "if ls -l /proc/$p/fd 2>/dev/null | grep -q 'ksu_driver'; then echo FOUND:$p; fi; done";
+            String out = suRoot(script, 15000, null);
+            return out.contains("FOUND:");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean waitManagerFd(String pkg, long timeoutMs) {
+        long end = System.currentTimeMillis() + timeoutMs;
+        do {
+            if (managerHasDriverFd(pkg)) return true;
+            try { Thread.sleep(1000); } catch (InterruptedException e) { return false; }
+        } while (System.currentTimeMillis() < end);
+        return false;
+    }
+
+    private static void restartManager(String pkg, ShizukuShell.Logger log) throws Exception {
+        // Try the package's launcher intent first; fall back to the known KernelSU Next activity.
+        String cmd = "monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 "
+                + "|| am start -n " + pkg + "/.ui.MainActivity >/dev/null 2>&1";
+        ShizukuShell.exec("am force-stop " + pkg + "; " + cmd, 15000, null);
+    }
+
+    private static void disableKsuModules(ShizukuShell.Logger log) throws Exception {
+        String cmd = "for d in /data/adb/modules/*; do [ -d \"$d\" ] && touch \"$d/disable\"; done; "
+                + "ls -d /data/adb/modules/*/disable 2>/dev/null | wc -l";
+        String out = suRoot(cmd, 15000, log);
+        log.log("KernelSU modules disabled: " + out.trim());
+    }
+
+    private static void cleanupOldTmp() {
+        try {
+            ShizukuShell.exec("rm -f /data/local/tmp/dv_exp_* /data/local/tmp/dv_ksl_* "
+                    + "/data/local/tmp/dv_hkd_* /data/local/tmp/dv_ksu_* /data/local/tmp/dv_ksud_* "
+                    + "/data/local/tmp/dv_setmgr_* /data/local/tmp/dv_trig_*", 15000, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static boolean runLocked(Context ctx, ShizukuShell.Logger log) throws Exception {
+        if (!DeviceSupport.isSupported()) {
+            log.log("ERROR: unsupported device/build (" + DeviceSupport.mismatchSummary() + "). "
+                    + "DirtyVivo only supports vivo " + DeviceSupport.EXPECTED_MODEL + " / "
+                    + DeviceSupport.EXPECTED_BUILD + " / " + DeviceSupport.EXPECTED_KERNEL + ".");
+            return false;
+        }
         if (!ShizukuShell.isRunning()) {
             log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;
@@ -116,6 +189,16 @@ public final class RootFlow {
             return true;
         }
 
+        SuManager.Entry mgr = SuManager.selected(ctx);
+        if (mgr == null) {
+            log.log("ERROR: no SU manager with libksud.so found. Install KernelSU Next (or another KernelSU manager).");
+            return false;
+        }
+        log.log("SU manager: " + mgr.label + " (" + mgr.packageName + ")");
+        SharedPreferences sp = ctx.getSharedPreferences(AutoRunService.PREFS, Context.MODE_PRIVATE);
+        boolean disableModules = sp.getBoolean(AutoRunService.PREF_DISABLE_MODULES, false);
+
+        boolean repair = moduleLoaded();
         String tag = Long.toString(System.currentTimeMillis() & 0xffffffffL, 36);
         String exp = "/data/local/tmp/dv_exp_" + tag;
         String loader = "/data/local/tmp/dv_ksl_" + tag;
@@ -124,150 +207,207 @@ public final class RootFlow {
         String ksud = "/data/local/tmp/dv_ksud_" + tag;
         String setmgr = "/data/local/tmp/dv_setmgr_" + tag;
         String trig = "/data/local/tmp/dv_trig_" + tag;
+        String roprot = "/data/local/tmp/dv_ro_" + tag;
 
-        log.log("--- preparing files ---");
-        ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
-        ShizukuShell.pushAsset(ctx, "ksloader", loader, true);
-        ShizukuShell.pushAsset(ctx, "hkdprobe", probe, true);
-        ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
-        ShizukuShell.pushAsset(ctx, "trig", trig, true);
-        ShizukuShell.pushAsset(ctx, "kernelsu.ko", ko, false);
-        ShizukuShell.pushAsset(ctx, "ksud", ksud, true);
+        cleanupOldTmp();
+
+        if (repair) {
+            log.log("--- repair mode: kernelsu module is already loaded, skipping exploit ---");
+            // su may be missing in a partial state, so repair uses one exploit root shell.
+            ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
+            ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
+            ShizukuShell.pushAsset(ctx, "roprotect", roprot, true);
+            ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
+        } else {
+            log.log("--- preparing files ---");
+            ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
+            ShizukuShell.pushAsset(ctx, "ksloader", loader, true);
+            ShizukuShell.pushAsset(ctx, "hkdprobe", probe, true);
+            ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
+            ShizukuShell.pushAsset(ctx, "trig", trig, true);
+            ShizukuShell.pushAsset(ctx, "kernelsu.ko", ko, false);
+            ShizukuShell.pushAsset(ctx, "roprotect", roprot, true);
+            ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
+        }
 
         String slide = null;
 
-        log.log("--- step 1: SELinux → Permissive ---");
-        boolean ok1 = false;
-        for (int attempt = 1; attempt <= 4 && !ok1; attempt++) {
-            String out = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
-            Matcher m = Pattern.compile("slide=(0x[0-9a-fA-F]+)").matcher(out);
-            if (m.find()) slide = m.group(1);
-            boolean fixOk = verifiedNonZero(out, "fixinit");
-            String svc = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
-            if (svc.contains("Found 0 services") || !fixOk) {
-                log.log("WARNING: step 1 not verified (fixinit=" + fixOk + ", attempt " + attempt + "/4), retrying");
-            } else {
-                ok1 = true;
+        if (!repair) {
+            log.log("--- step 1: SELinux → Permissive ---");
+            boolean ok1 = false;
+            for (int attempt = 1; attempt <= 4 && !ok1; attempt++) {
+                String out = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
+                Matcher m = Pattern.compile("slide=(0x[0-9a-fA-F]+)").matcher(out);
+                if (m.find()) slide = m.group(1);
+                boolean fixOk = verifiedNonZero(out, "fixinit");
+                String svc = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
+                if (svc.contains("Found 0 services") || !fixOk) {
+                    log.log("WARNING: step 1 not verified (fixinit=" + fixOk + ", attempt " + attempt + "/4), retrying");
+                } else {
+                    ok1 = true;
+                }
+            }
+            if (!ok1) {
+                log.log("ERROR: step 1 failed.");
+                return false;
+            }
+            if (slide == null) {
+                log.log("ERROR: failed to determine KASLR slide.");
+                return false;
+            }
+            log.log("KASLR slide = " + slide);
+            String slideHex = strip0x(slide);
+
+            log.log("--- step 1b: panic_on_oops → 0 (reboot safety on oops) ---");
+            String pan = runtimeHex(0xffffffc08214a8b8L, slideHex);
+            boolean panOk = false;
+            for (int attempt = 1; attempt <= 3 && !panOk; attempt++) {
+                String o = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + pan + " " + exp, 180000, log);
+                panOk = verifiedNonZero(o, "[pz]");
+                if (!panOk) log.log("WARNING: panic_on_oops write not verified, retrying (" + attempt + "/3)");
+            }
+            if (!panOk) log.log("WARNING: could not verify panic_on_oops=0 (continuing)");
+
+            log.log("--- step 2: disabling vr.ko sys_exit probe ---");
+            boolean ok2 = false;
+            for (int attempt = 1; attempt <= 4 && !ok2; attempt++) {
+                String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0xfffffffffff59540 " + exp, 180000, log);
+                ok2 = verifiedNonZero(o2, "[scan]");
+                if (!ok2) log.log("WARNING: vr.ko write not verified (verified=0), retrying (" + attempt + "/4)");
+            }
+            if (!ok2) {
+                log.log("ERROR: failed to disable vr.ko sys_exit probe.");
+                return false;
+            }
+
+            log.log("--- step 3: finding hooks_defend hooks (kprobe read) ---");
+            String probeOut = "";
+            Matcher nm = null;
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                probeOut = rootShell(exp,
+                        "KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
+                nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
+                if (nm.find()) break;
+                log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), retrying");
+            }
+            if (nm == null || !nm.find(0)) {
+                log.log("ERROR: failed to obtain hook list (NEUT).");
+                return false;
+            }
+            List<String> remaining = new ArrayList<>();
+            for (String t : nm.group(1).split(",")) {
+                if (!t.isEmpty()) remaining.add("0x" + t);
+            }
+            log.log("targets to neutralize: " + remaining.size());
+            if (remaining.size() != 11) {
+                log.log("ERROR: unexpected hooks_defend layout: got " + remaining.size()
+                        + " targets, expected 11. Refusing to write (wrong kernel or modified hook).");
+                return false;
+            }
+
+            log.log("--- step 4: neutralizing hooks_defend + preparing module ---");
+            for (int round = 0; round < 4 && !remaining.isEmpty(); round++) {
+                String joint = String.join(",", remaining);
+                String out = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + joint + " " + exp, 240000, log);
+                List<String> failed = new ArrayList<>();
+                Matcher pm = Pattern.compile("\\[pz\\] tgt=(0x[0-9a-fA-F]+) verified=(\\d+)").matcher(out);
+                int seen = 0;
+                while (pm.find()) {
+                    seen++;
+                    if ("0".equals(pm.group(2))) failed.add(pm.group(1));
+                }
+                if (seen == 0) {
+                    failed.addAll(remaining);
+                }
+                remaining = failed;
+                if (!remaining.isEmpty()) log.log("retrying write for " + remaining.size() + " addresses…");
+            }
+            if (!remaining.isEmpty()) {
+                log.log("ERROR: " + remaining.size() + " hooks_defend writes were not confirmed. Aborting before module load.");
+                return false;
+            }
+
+            log.log("--- step 5: loading KernelSU (kernelsu.ko) ---");
+            String loadOut = rootShell(exp,
+                    "KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
+            if (!loadOut.contains("init_module=0")) {
+                log.log("ERROR: init_module failed.");
+                return false;
+            }
+            log.log("KernelSU module loaded.");
+
+            log.log("--- step 6: Permissive again (for ksud late-load) ---");
+            boolean ok6 = false;
+            for (int attempt = 1; attempt <= 5 && !ok6; attempt++) {
+                String out6 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
+                Matcher m6 = Pattern.compile("slide=(0x[0-9a-fA-F]+)").matcher(out6);
+                if (m6.find()) slide = m6.group(1);
+                boolean fixOk6 = verifiedNonZero(out6, "fixinit");
+                String svc6 = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
+                if (svc6.contains("Found 0 services") || !fixOk6) {
+                    log.log("WARNING: step 6 not verified (fixinit=" + fixOk6 + ", services: " + svc6.trim()
+                            + "), retrying (" + attempt + "/5)");
+                } else {
+                    ok6 = true;
+                }
+            }
+            if (!ok6) {
+                log.log("ERROR: failed to restore selinux initialized in step 6.");
+                return false;
             }
         }
-        if (!ok1) {
-            log.log("ERROR: step 1 failed.");
-            return false;
-        }
-        if (slide == null) {
-            log.log("ERROR: failed to determine KASLR slide.");
-            return false;
-        }
-        log.log("KASLR slide = " + slide);
-        String slideHex = strip0x(slide);
 
-        log.log("--- step 1b: panic_on_oops → 0 (reboot safety on oops) ---");
-        String pan = runtimeHex(0xffffffc08214a8b8L, slideHex);
-        boolean panOk = false;
-        for (int attempt = 1; attempt <= 3 && !panOk; attempt++) {
-            String o = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + pan + " " + exp, 180000, log);
-            panOk = verifiedNonZero(o, "[pz]");
-            if (!panOk) log.log("WARNING: panic_on_oops write not verified, retrying (" + attempt + "/3)");
-        }
-        if (!panOk) log.log("WARNING: could not verify panic_on_oops=0 (continuing)");
-
-        log.log("--- step 2: disabling vr.ko sys_exit probe ---");
-        boolean ok2 = false;
-        for (int attempt = 1; attempt <= 4 && !ok2; attempt++) {
-            String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0xfffffffffff59540 " + exp, 180000, log);
-            ok2 = verifiedNonZero(o2, "[scan]");
-            if (!ok2) log.log("WARNING: vr.ko write not verified (verified=0), retrying (" + attempt + "/4)");
-        }
-        if (!ok2) {
-            log.log("ERROR: failed to disable vr.ko sys_exit probe.");
+        String uid = managerUid(mgr.packageName);
+        if (uid == null) {
+            log.log("ERROR: SU manager " + mgr.packageName + " is not installed.");
             return false;
         }
 
-        log.log("--- step 3: finding hooks_defend hooks (kprobe read) ---");
-        String probeOut = "";
-        Matcher nm = null;
-        for (int attempt = 1; attempt <= 3; attempt++) {
-            probeOut = rootShell(exp,
-                    "KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
-            nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
-            if (nm.find()) break;
-            log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), opakujem");
-        }
-        if (nm == null || !nm.find(0)) {
-            log.log("ERROR: failed to obtain hook list (NEUT).");
-            return false;
-        }
-        List<String> remaining = new ArrayList<>();
-        for (String t : nm.group(1).split(",")) {
-            if (!t.isEmpty()) remaining.add("0x" + t);
-        }
-        log.log("targets to neutralize: " + remaining.size());
-
-        log.log("--- step 4: neutralizing hooks_defend + preparing module ---");
-        for (int round = 0; round < 4 && !remaining.isEmpty(); round++) {
-            String joint = String.join(",", remaining);
-            String out = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + joint + " " + exp, 240000, log);
-            List<String> failed = new ArrayList<>();
-            Matcher pm = Pattern.compile("\\[pz\\] tgt=(0x[0-9a-fA-F]+) verified=(\\d+)").matcher(out);
-            int seen = 0;
-            while (pm.find()) {
-                seen++;
-                if ("0".equals(pm.group(2))) failed.add(pm.group(1));
+        if (repair) {
+            log.log("--- repair step: Permissive + RO protection + ksud late-load + setmgr (single root shell) ---");
+            StringBuilder sb = new StringBuilder();
+            sb.append("echo 0 > /sys/fs/selinux/enforce; ");
+            sb.append(roprot).append("; ");
+            if (disableModules) {
+                sb.append("for d in /data/adb/modules/*; do [ -d \"$d\" ] && touch \"$d/disable\"; done; ");
             }
-            if (seen == 0) {
-                failed.addAll(remaining);
+            sb.append(ksud).append(" late-load --package-name ").append(mgr.packageName).append("; ");
+            sb.append(setmgr).append(" ").append(uid).append("; ");
+            sb.append("echo __REPAIR_DONE__");
+            String outR = rootShell(exp, sb.toString(), 180000, log);
+            log.log("repair script output: " + outR.trim());
+        } else {
+            log.log("--- step 7: ksud late-load (KernelSU setup) ---");
+            try {
+                String roOut = suRoot(roprot, 15000, log);
+                log.log("RO protection: " + roOut.trim());
+            } catch (Throwable t) {
+                log.log("WARNING: RO protection failed: " + t);
             }
-            remaining = failed;
-            if (!remaining.isEmpty()) log.log("retrying write for " + remaining.size() + " addresses…");
-        }
-        if (!remaining.isEmpty()) {
-            log.log("WARNING: " + remaining.size() + " writes were not confirmed (continuing).");
-        }
-
-        log.log("--- step 5: loading KernelSU (kernelsu.ko) ---");
-        String loadOut = rootShell(exp,
-                "KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
-        if (!loadOut.contains("init_module=0")) {
-            log.log("ERROR: init_module failed.");
-            return false;
-        }
-        log.log("KernelSU module loaded.");
-
-        log.log("--- step 6: Permissive again (for ksud late-load) ---");
-        boolean ok6 = false;
-        for (int attempt = 1; attempt <= 5 && !ok6; attempt++) {
-            String out6 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
-            Matcher m6 = Pattern.compile("slide=(0x[0-9a-fA-F]+)").matcher(out6);
-            if (m6.find()) slide = m6.group(1);
-            boolean fixOk6 = verifiedNonZero(out6, "fixinit");
-            String svc6 = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
-            if (svc6.contains("Found 0 services") || !fixOk6) {
-                log.log("WARNING: step 6 not verified (fixinit=" + fixOk6 + ", services: " + svc6.trim()
-                        + "), retrying (" + attempt + "/5)");
-            } else {
-                ok6 = true;
+            if (disableModules) {
+                disableKsuModules(log);
             }
+            String out7 = suRoot(ksud + " late-load --package-name " + mgr.packageName, 90000, log);
+            log.log("ksud late-load output: " + out7.trim());
         }
-        if (!ok6) {
-            log.log("ERROR: failed to restore selinux initialized in step 6.");
-            return false;
-        }
-
-        log.log("--- step 7: ksud late-load (KernelSU setup) ---");
-        rootShell(exp, ksud + " late-load --package-name com.rifsxd.ksunext", 90000, null);
         Thread.sleep(3000);
 
-        log.log("--- step 8: KernelSU Next Manager ---");
-        String pkgs = ShizukuShell.exec("pm list packages -U | grep com.rifsxd.ksunext", 15000, null);
-        Matcher um = Pattern.compile("uid:(\\d+)").matcher(pkgs);
-        if (um.find()) {
-            String uid = um.group(1);
-            rootShell(exp, setmgr + " " + uid, 30000, log);
-            ShizukuShell.exec("am force-stop com.rifsxd.ksunext; am start -n com.rifsxd.ksunext/.ui.MainActivity",
-                    15000, null);
-            log.log("Manager uid " + uid + " set.");
+        log.log("--- step 8: SU manager (" + mgr.packageName + ") ---");
+        if (!repair) {
+            String out8 = suRoot(setmgr + " " + uid, 30000, log);
+            log.log("setmgr output: " + out8.trim());
+        }
+        restartManager(mgr.packageName, log);
+        boolean fdOk = waitManagerFd(mgr.packageName, 12000);
+        if (!fdOk) {
+            // One more restart in case the manager was launched before setmgr took effect.
+            restartManager(mgr.packageName, log);
+            fdOk = waitManagerFd(mgr.packageName, 12000);
+        }
+        if (fdOk) {
+            log.log("SU manager got driver fd (uid " + uid + ").");
         } else {
-            log.log("WARNING: KernelSU Next Manager is not installed (com.rifsxd.ksunext).");
+            log.log("WARNING: SU manager did not get ksu_driver fd; apps may not be able to request root.");
         }
 
         log.log("--- verification ---");
@@ -279,12 +419,16 @@ public final class RootFlow {
         } catch (Throwable t) {
             enf = "?";
         }
-        log.log("getenforce = " + enf + " ; su: " + (rootOk ? "OK" : "NO"));
-        if (rootOk) {
+        log.log("getenforce = " + enf + " ; su: " + (rootOk ? "OK" : "NO") + " ; manager fd: " + (fdOk ? "OK" : "NO"));
+        if (rootOk && fdOk) {
             log.log("DONE: KernelSU + su active (until reboot).");
-        } else {
-            log.log("ERROR: su does not work.");
+            return true;
         }
-        return rootOk;
+        if (!rootOk) {
+            log.log("ERROR: su does not work.");
+        } else {
+            log.log("ERROR: shell root works but SU manager did not receive the driver fd.");
+        }
+        return false;
     }
 }

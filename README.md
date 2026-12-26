@@ -13,14 +13,18 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 
 ## Features
 
-- **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure KernelSU Next Manager.
-- **KernelSU + `su` for apps** — KernelSU Next Manager (`com.rifsxd.ksunext`) grants root to apps in the **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
-- **Auto-run on boot** — after unlocking, it waits for Shizuku (Shevery) and runs the whole process automatically.
-- **Step notifications** — the foreground notification shows the current step (Step 1/8 … 8/8, DONE / failed).
+- **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure the SU manager.
+- **KernelSU + `su` for apps** — grants root to apps in the manager's **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
+- **Hard build gate** — refuses to run unless the device is exactly vivo V2413 / `PD2405F_EX_A_17.2.12.1.W30` / kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k`. Nothing is written on another build.
+- **SU manager picker** — scans installed apps that ship `libksud.so` (KernelSU Next, KernelSU, …), lets you choose one, and stages `ksud` from that manager's own APK instead of bundling a fixed version.
+- **Partial-state repair** — if `kernelsu` is already loaded in this boot but `su`/manager setup is incomplete, DirtyVivo skips the exploit and repairs `ksud` + manager only.
+- **Auto-run on boot with failed-run interlock** — after unlocking it waits for Shizuku (Shevery); after 2 failed auto-runs it disables itself instead of looping.
+- **Disable KernelSU modules** escape hatch — marks every installed `/data/adb/modules/*` disabled before `ksud` starts, in case a module breaks root.
+- **RO partition protection** — marks `super`, `misc`, `steady` and `*_a`/`*_b` block devices read-only for the current boot.
+- **Step notifications + strict verification** — the notification shows Step 1/8 … 8/8; DONE requires both `su -c id` = uid 0 **and** the manager process actually owning an `anon_inode:[ksu_driver]` fd. A green status can no longer hide a broken manager.
 - **7 languages** — English, German, Spanish, Simplified Chinese, French, Portuguese and Russian. Follows the system language by default; change it any time in **⋮ → Language**.
 - **Log** — monospace log view with copy, save to Download, and clear.
-- **No AndroidX** — plain Android framework (Java + XML), small APK (~9.5 MB).
-- **Safety first** — `panic_on_oops=0` is written before risky steps (no reboots on oops), every write is verified (`verified=1`) and retried.
+- **No AndroidX** — plain Android framework (Java + XML), small APK (~4 MB).
 
 ## Requirements
 
@@ -29,10 +33,12 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 | Device | vivo X200 Pro (V2413 / PD2405F), OriginOS 7, build **17.2.12.1** |
 | Kernel | **6.6.127-android15-8-g9219fdbf541a-ab16467006-4k** (the exploit addresses are for this build) |
 | Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) installed, wireless debugging enabled, server running |
-| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) installed |
+| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) or another KernelSU manager that ships `libksud.so`, installed |
 | Android | 17 (API 37), minSdk 28 |
 
-> ⚠️ **This build only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the specific kernel `6.6.127-android15-8-g9219fdbf541a`. They will not work on another build (and may cause a kernel panic).
+> ⚠️ **This build only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the specific kernel `6.6.127-android15-8-g9219fdbf541a`. They will not work on another build (and may cause a kernel panic). DirtyVivo enforces this in the app and refuses to run elsewhere.
+
+> ℹ️ **Shizuku is still required.** CVE-2026-99491 needs `/dev/uhid` and raw tracefs, which an untrusted app cannot access on this build; the Shizuku-free DirtyFrag path (CVE-2026-43284) is already patched in this kernel. Details: [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
 ## Installation
 
@@ -49,13 +55,13 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
    - `1/8` SELinux → Permissive + restore `initialized`
    - `1b` `panic_on_oops → 0` (safety)
    - `2/8` disable the `vr.ko` sys_exit probe
-   - `3/8` find `hooks_defend` hooks (kprobe read)
+   - `3/8` find `hooks_defend` hooks (kprobe read; expects 11 targets)
    - `4/8` neutralize hooks + notifier
    - `5/8` load `kernelsu.ko`
    - `6/8` Permissive again (for `ksud`)
-   - `7/8` `ksud late-load`
-   - `8/8` configure KernelSU Next Manager
-   - `verification` `getenforce = Permissive ; su: OK` → **DONE**
+   - `7/8` RO protection, optional module disable, `ksud late-load`
+   - `8/8` configure SU manager + verify it received the `ksu_driver` fd
+   - `verification` `su: OK ; manager fd: OK` → **DONE**
 5. Open **KernelSU Next** → **Superuser** → allow root for the apps that need it (e.g. Root Checker Basic).
 6. Test: `su -c id` → `uid=0(root)`, context `u:r:ksu:s0`.
 
@@ -67,6 +73,7 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 - After a reboot: **unlock the phone** (apps cannot start while locked), then start **Shevery** and the wireless debugging server.
 - DirtyVivo (foreground service) waits for Shizuku and then runs all steps by itself; the notification shows progress.
 - If something fails, the phone does **not** reboot (`panic_on_oops=0`) — the app retries once, or press RUN EXPLOIT and check the log.
+- **Failed-run interlock:** two failed auto-runs disable Auto-run automatically and show a notification, so a bad state cannot boot-loop you. Turn it back on manually after checking the log.
 
 ### Language
 
@@ -84,6 +91,9 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 | System is broken (`Found 0 services`, normal reboot fails) | Hold **Power + Volume Down** for ~10–15 s (hardware reboot). |
 | `su` works only for shell | In KernelSU Next → Superuser, allow the specific app. |
 | Root disappeared after reboot | Temporary root — run the exploit again (or enable Auto-run). |
+| Unsupported build | DirtyVivo refuses to run on other builds/kernels. Only `PD2405F_EX_A_17.2.12.1.W30` / kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` is supported. |
+| `hooks_defend` target count is not 11 | Wrong kernel or changed vendor hook. The run aborts before any write. |
+| Manager shows "Not installed" after run | Check the log for `manager fd: NO`; try CHANGE SU MANAGER and select the installed manager. |
 
 ## How it works (short version)
 
@@ -102,10 +112,11 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Requirements: JDK 17, Android SDK (compileSdk 36), Android NDK r28, Python 3.
 
 ```bash
-# 1) dependencies (kernelsu.ko from KernelSU-Next v3.4.2 + vermagic patch, ksud from manager APK)
+# 1) dependency (kernelsu.ko from KernelSU-Next v3.4.2 + vermagic patch;
+#    ksud is staged at runtime from the selected manager's own libksud.so)
 python3 tools/fetch-deps.py
 
-# 2) native binaries into app/src/main/assets
+# 2) native binaries into app/src/main/assets (vivo_exp, ksloader, hkdprobe, setmgr, trig, roprotect)
 ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/28.2.13676358" bash tools/build.sh
 
 # 3) APK
@@ -118,9 +129,9 @@ JAVA_HOME=/path/to/jdk17 ./gradlew :app:assembleDebug
 - **gsmchen** — [CVE-2026-99491-SAMSUNG-S25-POC](https://github.com/gsmchen/CVE-2026-99491-SAMSUNG-S25-POC), the exploit adapted in `vivo_exp.c`.
 - **ShiYue207** — [vivo-gate-research](https://github.com/ShiYue207/vivo-gate-research) (analysis of `hooks_defend.ko` / `bsp_security`).
 - **kailashrs** — [pd2454-kernelsu-runner](https://github.com/kailashrs/pd2454-kernelsu-runner) (inspiration for neutralizing `hooks_defend` and KernelSU late-load).
-- **KernelSU-Next** — LKM `kernelsu.ko`, `ksud`, Manager (GPL-2.0).
+- **KernelSU-Next** — LKM `kernelsu.ko`, `libksud.so` from the manager APK, Manager (GPL-2.0).
 - **Shizuku / Shevery** — shell (uid 2000) access.
-- **Dirty Frag** — UI inspiration.
+- **Dirty Frag / DFRoot / 1Root-S26** — UI, manager picker, module-disable escape hatch, RO partition protection, failed-run interlock and profile-gate inspiration. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

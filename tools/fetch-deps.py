@@ -3,15 +3,13 @@
 
   app/src/main/assets/kernelsu.ko  - KernelSU-Next v3.4.2 LKM (android15-6.6 aarch64),
                                      with .modinfo vermagic patched to the running kernel.
-  app/src/main/assets/ksud         - lib/arm64-v8a/libksud.so from KernelSU Next manager APK.
-
-Both are GPL-2.0 from https://github.com/KernelSU-Next/KernelSU-Next (v3.4.2).
+ksud is no longer bundled: DirtyVivo stages libksud.so from the selected SU
+manager's own APK at runtime (like DirtyFrag/DFRoot). KernelSU-Next is GPL-2.0.
 """
-import os, struct, sys, urllib.request, zipfile
+import os, struct, sys, urllib.request
 
 BASE = "https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2"
 KO_URL = BASE + "/aarch64_android15-6.6_kernelsu.ko"
-APK_URL = BASE + "/KernelSU_Next_v3.4.2_33355-release.apk"
 VERMAGIC = b"vermagic=6.6.127-android15-8-g9219fdbf541a-ab16467006-4k SMP preempt mod_unload modversions aarch64"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,23 +54,14 @@ def patch_vermagic(data: bytearray) -> bytearray:
 
 def main():
     ko_path = os.path.join(ASSETS, "kernelsu.ko")
-    apk_path = os.path.join(ASSETS, "ksud")
     print("downloading", KO_URL)
     ko = bytearray(urllib.request.urlopen(KO_URL).read())
     ko = patch_vermagic(ko)
     open(ko_path, "wb").write(ko)
     print("wrote", ko_path, len(ko), "bytes (vermagic patched)")
 
-    print("downloading", APK_URL)
-    tmp = os.path.join(HERE, ".manager.apk")
-    urllib.request.urlretrieve(APK_URL, tmp)
-    with zipfile.ZipFile(tmp) as z:
-        data = z.read("lib/arm64-v8a/libksud.so")
-    os.remove(tmp)
-    open(apk_path, "wb").write(data)
-    os.chmod(apk_path, 0o755)
-    print("wrote", apk_path, len(data), "bytes")
-    print("note: app/src/main/assets/{vivo_exp,ksloader,hkdprobe,setmgr,trig} are built by tools/build.sh")
+    print("ksud is staged at runtime from the selected SU manager's libksud.so")
+    print("note: app/src/main/assets/{vivo_exp,ksloader,hkdprobe,setmgr,trig,roprotect} are built by tools/build.sh")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int C_LIME = 0xFFAEEA00;
     private static final int C_YELLOW = 0xFFFFC857;
     private static final int C_GREY = 0xFF9AA0A8;
+    private static final int C_RED = 0xFFFF5A5F;
 
     private TextView tvStatusPill;
     private View statusDot;
@@ -59,8 +60,12 @@ public class MainActivity extends Activity {
     private TextView btnRun;
     private TextView tvRunHint;
     private TextView tvKsuDesc;
+    private TextView tvManagerInfo;
     private TextView btnOpenKsu;
+    private TextView btnPickManager;
     private Switch swAutorun;
+    private Switch swDisableModules;
+    private SuManager.Entry suManager;
     private TextView tvLog;
     private ScrollView logScroll;
     private TextView btnCopyLog;
@@ -104,8 +109,11 @@ public class MainActivity extends Activity {
         btnRun = findViewById(R.id.btnRun);
         tvRunHint = findViewById(R.id.tvRunHint);
         tvKsuDesc = findViewById(R.id.tvKsuDesc);
+        tvManagerInfo = findViewById(R.id.tvManagerInfo);
         btnOpenKsu = findViewById(R.id.btnOpenKsu);
+        btnPickManager = findViewById(R.id.btnPickManager);
         swAutorun = findViewById(R.id.swAutorun);
+        swDisableModules = findViewById(R.id.swDisableModules);
         tvLog = findViewById(R.id.tvLog);
         logScroll = findViewById(R.id.logScroll);
         btnCopyLog = findViewById(R.id.btnCopyLog);
@@ -116,6 +124,7 @@ public class MainActivity extends Activity {
 
         btnRun.setOnClickListener(v -> startFlow());
         btnOpenKsu.setOnClickListener(v -> openManager());
+        btnPickManager.setOnClickListener(v -> showManagerDialog());
         statusPill.setOnClickListener(v -> {
             if (!ShizukuShell.isRunning()) {
                 toast(getString(R.string.toast_shizuku_not_running));
@@ -129,7 +138,8 @@ public class MainActivity extends Activity {
 
         swAutorun.setChecked(sp.getBoolean(AutoRunService.PREF_AUTORUN, false));
         swAutorun.setOnCheckedChangeListener((b, checked) -> {
-            sp.edit().putBoolean(AutoRunService.PREF_AUTORUN, checked).apply();
+            sp.edit().putBoolean(AutoRunService.PREF_AUTORUN, checked)
+                    .putInt(AutoRunService.PREF_AUTORUN_FAILS, 0).apply();
             if (checked) {
                 RootFlow.flog(this, "Auto-run enabled.");
                 startService(AutoRunService.EXTRA_RUN_NOW, false);
@@ -139,6 +149,13 @@ public class MainActivity extends Activity {
                 stopService(new Intent(this, AutoRunService.class));
                 toast(getString(R.string.toast_autorun_off));
             }
+        });
+
+        swDisableModules.setChecked(sp.getBoolean(AutoRunService.PREF_DISABLE_MODULES, false));
+        swDisableModules.setOnCheckedChangeListener((b, checked) -> {
+            sp.edit().putBoolean(AutoRunService.PREF_DISABLE_MODULES, checked).apply();
+            RootFlow.flog(this, "Disable KernelSU modules: " + checked);
+            toast(getString(checked ? R.string.toast_modules_on : R.string.toast_modules_off));
         });
 
         Shizuku.addRequestPermissionResultListener((requestCode, grantResult) -> runOnUiThread(() -> {
@@ -156,6 +173,7 @@ public class MainActivity extends Activity {
             }
         }
 
+        refreshManager();
         if (swAutorun.isChecked()) startService(AutoRunService.EXTRA_RUN_NOW, false);
         refreshLogFromFile();
         updateStatus();
@@ -164,6 +182,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshManager();
         ui.post(poller);
     }
 
@@ -192,12 +211,50 @@ public class MainActivity extends Activity {
         refreshLogFromFile();
     }
 
+    private void refreshManager() {
+        suManager = SuManager.selected(this);
+        if (suManager == null) {
+            tvManagerInfo.setText(R.string.manager_not_found);
+        } else {
+            tvManagerInfo.setText(getString(R.string.manager_selected_fmt,
+                    suManager.label, suManager.packageName));
+        }
+    }
+
+    private void showManagerDialog() {
+        List<SuManager.Entry> list = SuManager.scan(this);
+        if (list.isEmpty()) {
+            toast(getString(R.string.manager_not_found));
+            return;
+        }
+        String[] labels = new String[list.size()];
+        int checked = 0;
+        String cur = suManager == null ? "" : suManager.packageName;
+        for (int i = 0; i < list.size(); i++) {
+            SuManager.Entry e = list.get(i);
+            labels[i] = e.label + " (" + e.packageName + ")";
+            if (e.packageName.equals(cur)) checked = i;
+        }
+        final int[] selected = {checked};
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.manager_dialog_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> selected[0] = which)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (d, which) -> {
+                    SuManager.setSelectedPackage(this, list.get(selected[0]).packageName);
+                    refreshManager();
+                    updateStatus();
+                })
+                .show();
+    }
+
     private void updateStatus() {
+        boolean supported = DeviceSupport.isSupported();
         boolean running = RootFlow.isRunning();
         boolean shRun = ShizukuShell.isRunning();
         boolean granted = ShizukuShell.isGranted();
         boolean rooted = false;
-        if (!running && granted) {
+        if (!running && granted && supported) {
             try {
                 rooted = RootFlow.isAlreadyRooted();
             } catch (Throwable ignored) {
@@ -208,7 +265,12 @@ public class MainActivity extends Activity {
         String pill;
         String head;
         String sub;
-        if (running) {
+        if (!supported) {
+            color = C_RED;
+            pill = getString(R.string.pill_unsupported);
+            head = getString(R.string.headline_unsupported);
+            sub = getString(R.string.sub_unsupported);
+        } else if (running) {
             color = C_LIME;
             pill = getString(R.string.pill_running);
             head = getString(R.string.headline_working);
@@ -244,19 +306,14 @@ public class MainActivity extends Activity {
         if (running != lastRunning) {
             lastRunning = running;
             stepBox.setVisibility(running ? View.VISIBLE : View.GONE);
-            btnRun.setAlpha(running ? 0.5f : 1f);
-            btnRun.setEnabled(!running);
             if (running) tvStep.setText(R.string.step_working);
         }
+        boolean canRun = supported && !running;
+        btnRun.setEnabled(canRun);
+        btnRun.setAlpha(canRun ? 1f : 0.45f);
 
         String ksuMsg;
-        boolean ksuInstalled;
-        try {
-            getPackageManager().getPackageInfo(KSU_PKG, 0);
-            ksuInstalled = true;
-        } catch (Throwable t) {
-            ksuInstalled = false;
-        }
+        boolean ksuInstalled = suManager != null;
         if (!ksuInstalled) {
             ksuMsg = getString(R.string.ksu_msg_missing);
         } else if (rooted) {
@@ -333,8 +390,16 @@ public class MainActivity extends Activity {
     }
 
     private void startFlow() {
+        if (!DeviceSupport.isSupported()) {
+            toast(getString(R.string.toast_unsupported));
+            return;
+        }
         if (RootFlow.isRunning()) {
             toast(getString(R.string.toast_run_in_progress));
+            return;
+        }
+        if (suManager == null) {
+            toast(getString(R.string.manager_not_found));
             return;
         }
         if (!ShizukuShell.isRunning()) {
@@ -350,7 +415,8 @@ public class MainActivity extends Activity {
     }
 
     private void openManager() {
-        Intent i = getPackageManager().getLaunchIntentForPackage(KSU_PKG);
+        String pkg = suManager != null ? suManager.packageName : KSU_PKG;
+        Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
         if (i == null) {
             toast(getString(R.string.toast_ksu_not_installed));
             return;

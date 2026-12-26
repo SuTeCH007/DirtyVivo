@@ -22,4 +22,5 @@ build ksloader/loader.c ksloader
 build hkdprobe/hkdprobe.c hkdprobe
 build setmgr/setmgr.c setmgr
 build trig/trig.c trig
+build roprotect/roprotect.c roprotect
 echo "done -> $OUT"

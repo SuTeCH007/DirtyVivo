@@ -6,6 +6,7 @@ import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -84,6 +85,19 @@ public final class ShizukuShell {
         return out;
     }
 
+    /** Pushes a local file (e.g. libksud.so from the selected manager) to /data/local/tmp via Shizuku. */
+    public static void pushFile(Context ctx, String localPath, String remote, boolean executable) throws Exception {
+        byte[] data;
+        try (InputStream in = new FileInputStream(localPath)) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+            data = bo.toByteArray();
+        }
+        pushBytes(ctx, data, remote, executable);
+    }
+
     /** Pushes an asset to /data/local/tmp via Shizuku (cat > file). */
     public static void pushAsset(Context ctx, String asset, String remote, boolean executable) throws Exception {
         byte[] data;
@@ -94,7 +108,10 @@ public final class ShizukuShell {
             while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
             data = bo.toByteArray();
         }
+        pushBytes(ctx, data, remote, executable);
+    }
 
+    private static void pushBytes(Context ctx, byte[] data, String remote, boolean executable) throws Exception {
         IShizukuService s = service();
         String cmd = "cat > " + remote
                 + (executable ? " && chmod 755 " + remote : " && chmod 644 " + remote)
@@ -123,7 +140,7 @@ public final class ShizukuShell {
         } catch (InterruptedException ignored) {
         }
         if (rc != 0) {
-            throw new IOException("push " + asset + " failed: exit=" + rc + " "
+            throw new IOException("push " + remote + " failed: exit=" + rc + " "
                     + new String(bo.toByteArray(), "UTF-8").trim());
         }
     }
