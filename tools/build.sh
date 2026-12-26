@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+NDK="${ANDROID_NDK_HOME:-$HOME/Library/Android/sdk/ndk/28.2.13676358}"
+case "$(uname)" in
+  Darwin) HOST=darwin-x86_64 ;;
+  *) HOST=linux-x86_64 ;;
+esac
+CC="$NDK/toolchains/llvm/prebuilt/$HOST/bin/aarch64-linux-android30-clang"
+OUT="../app/src/main/assets"
+mkdir -p "$OUT"
+
+build() {
+  local src="$1" dst="$2"
+  echo "CC $dst"
+  "$CC" -O2 -static -s -o "$OUT/$dst" "$src"
+  chmod 755 "$OUT/$dst"
+}
+
+build exploit/vivo_exp.c vivo_exp
+build ksloader/loader.c ksloader
+build hkdprobe/hkdprobe.c hkdprobe
+build setmgr/setmgr.c setmgr
+build trig/trig.c trig
+echo "done -> $OUT"
