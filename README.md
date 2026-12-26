@@ -34,7 +34,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
   - `PD2405F_EX_A_17.2.12.1.W30` — kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`) — **tested on a real device by the author**
   - `PD2405F_EX_A_17.2.11.3.W20`, `17.2.11.3.W30`, `16.1.18.6.W30` — kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (`old`) — **derived from full firmware only, NEVER tested on a real device by the author**
   Nothing is written on another build. `hkdprobe` and `ksloader` select the matching symbol table; the loader patches the module vermagic for the running kernel.
-- **SU manager picker** — scans installed apps that ship `libksud.so` (KernelSU Next, KernelSU, …), lets you choose one, and stages `ksud` from that manager's own APK instead of bundling a fixed version.
+- **SU manager picker** — scans installed apps that ship `libksud.so` (KernelSU Next, KernelSU, …), lets you choose one, and stages `ksud` from that manager's own APK instead of bundling a fixed version. **Fully tested: KernelSU Next v3.4.2 only**; official KernelSU v3.3.2 shows “Kernel update required” against the bundled Next LKM; Magisk is not compatible — details in [docs/MANAGERS.md](docs/MANAGERS.md).
 - **Partial-state repair** — if `kernelsu` is already loaded in this boot but `su`/manager setup is incomplete, DirtyVivo skips the exploit and repairs `ksud` + manager only.
 - **Auto-run on boot with failed-run interlock** — after unlocking it waits for Shizuku (Shevery); after 2 failed auto-runs it disables itself instead of looping.
 - **Disable KernelSU modules** escape hatch — marks every installed `/data/adb/modules/*` disabled before `ksud` starts, in case a module breaks root.
@@ -54,7 +54,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 | Firmware (untested) | **17.2.11.3.W20 / W30**, **16.1.18.6.W30** — profiles derived from full firmware images, never tested on hardware by the author |
 | Kernel | `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (new) or `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (old) |
 | Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) installed, wireless debugging enabled, server running |
-| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) or another KernelSU manager that ships `libksud.so`, installed |
+| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) — the only manager tested as fully working. See [docs/MANAGERS.md](docs/MANAGERS.md) for KernelSU official vs KernelSU Next vs Magisk compatibility test results. |
 | Android | 17 (API 37), minSdk 28 |
 
 > ⚠️ **These profiles only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the kernels listed above. They will not work on another build (and may cause a kernel panic). DirtyVivo enforces this in the app and refuses to run elsewhere.
