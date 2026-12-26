@@ -31,10 +31,10 @@
 
     <!-- SU manager card -->
     <string name="su_manager_title">Gestionnaire SU</string>
-    <string name="ksu_msg_missing">KernelSU Next Manager (com.rifsxd.ksunext) n\'est pas installé.\nInstallez KernelSU Next v3.4.x, puis appuyez sur RUN EXPLOIT.</string>
-    <string name="ksu_msg_active">KernelSU Next Manager est installé et actif.\nAccordez le root à vos apps dans l\'onglet Superuser.</string>
-    <string name="ksu_msg_installed">KernelSU Next Manager est installé.\nS\'il affiche « Not installed » avant l\'exploit, c\'est normal — le module est chargé pendant RUN EXPLOIT (étape 5/8).</string>
-    <string name="open_ksu">OUVRIR KERNELSU NEXT</string>
+    <string name="ksu_msg_missing">Aucun gestionnaire SU avec libksud.so trouvé.\nInstallez KernelSU v3.3.x ou KernelSU Next v3.4.x, puis appuyez sur RUN EXPLOIT.</string>
+    <string name="ksu_msg_active">Le gestionnaire SU est installé et actif.\nAccordez le root à vos apps dans l\'onglet Superuser.</string>
+    <string name="ksu_msg_installed">Le gestionnaire SU est installé.\nS\'il affiche « Not installed » avant l\'exploit, c\'est normal — le module noyau est chargé pendant RUN EXPLOIT (étape 5/8).</string>
+    <string name="open_ksu">OUVRIR LE GESTIONNAIRE SU</string>
 
     <!-- behaviour card -->
     <string name="behaviour_title">Comportement</string>
@@ -45,7 +45,7 @@
     <string name="log_title">Journal</string>
     <string name="btn_copy_log">COPIER</string>
     <string name="btn_clear_log">EFFACER</string>
-    <string name="footer">Root temporaire • disparaît au redémarrage\nCVE-2026-99491 / KernelSU Next LKM</string>
+    <string name="footer">Root temporaire • disparaît au redémarrage\nCVE-2026-99491 / LKM KernelSU</string>
 
     <!-- step labels -->
     <string name="step_1">Étape 1/8 : SELinux → Permissive</string>
@@ -56,7 +56,7 @@
     <string name="step_5">Étape 5/8 : chargement de KernelSU</string>
     <string name="step_6">Étape 6/8 : Permissive à nouveau (pour ksud)</string>
     <string name="step_7">Étape 7/8 : ksud late-load</string>
-    <string name="step_8">Étape 8/8 : KernelSU Next Manager</string>
+    <string name="step_8">Étape 8/8 : Gestionnaire SU</string>
     <string name="step_verify">Vérification…</string>
     <string name="step_done">TERMINÉ — KernelSU + su actifs</string>
     <string name="step_failed">Échec — ouvrez DirtyVivo et consultez le journal</string>
@@ -82,7 +82,7 @@
     <string name="toast_log_saved_dl">Journal enregistré dans Download/%1$s</string>
     <string name="toast_log_saved_path">Journal enregistré : %1$s</string>
     <string name="toast_save_failed">Échec de l\'enregistrement : %1$s</string>
-    <string name="toast_ksu_not_installed">KernelSU Next Manager n\'est pas installé.</string>
+    <string name="toast_ksu_not_installed">Le gestionnaire SU n\'est pas installé.</string>
     <string name="toast_run_in_progress">Une exécution est déjà en cours…</string>
     <string name="toast_service_failed">Impossible de démarrer le service : %1$s</string>
     <string name="toast_err">Erreur : %1$s</string>
@@ -93,7 +93,7 @@
     <string name="menu_language">Langue</string>
     <string name="menu_about">À propos</string>
     <string name="about_title">À propos</string>
-    <string name="about_message">DirtyVivo v1.4\n\nRoot temporaire (CVE-2026-99491) + KernelSU Next LKM pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• KernelSU Next Manager (com.rifsxd.ksunext) accorde le root aux apps dans l\'onglet Superuser.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
+    <string name="about_message">DirtyVivo v1.4\n\nRoot temporaire (CVE-2026-99491) + LKM KernelSU pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• Gestionnaires SU pris en charge : KernelSU officiel v3.3.x (me.weishu.kernelsu) et KernelSU Next v3.4.x (com.rifsxd.ksunext). Leur onglet Superuser accorde le root aux apps.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
 
@@ -109,7 +109,7 @@
     <string name="manager_selected_fmt">Gestionnaire : %1$s (%2$s)</string>
     <string name="manager_dialog_title">Choisir le gestionnaire SU</string>
     <string name="btn_change_manager">CHANGER DE GESTIONNAIRE SU</string>
-    <string name="manager_not_found">Aucune app avec libksud.so — installez KernelSU Next</string>
+    <string name="manager_not_found">Aucune app avec libksud.so — installez KernelSU ou KernelSU Next</string>
     <string name="disable_modules_title">Désactiver les modules KernelSU</string>
     <string name="disable_modules_desc">Marque tous les modules KernelSU installés comme désactivés avant le démarrage de ksud — la solution de secours en cas de module cassé.</string>
     <string name="toast_modules_on">Les modules KernelSU seront désactivés au prochain lancement.</string>

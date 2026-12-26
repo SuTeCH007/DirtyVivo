@@ -14,7 +14,7 @@ import android.os.IBinder;
 /**
  * Foreground service that runs the root+KernelSU flow (manual "run now" or
  * auto-run once Shizuku is up). Running in a foreground service prevents the
- * app process from being frozen when KernelSU Next Manager is brought to the
+ * app process from being frozen when the SU manager is brought to the
  * foreground by ksud late-load.
  */
 public class AutoRunService extends Service {

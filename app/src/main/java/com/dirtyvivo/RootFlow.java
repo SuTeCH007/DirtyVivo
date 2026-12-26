@@ -153,7 +153,7 @@ public final class RootFlow {
     }
 
     private static void restartManager(String pkg, ShizukuShell.Logger log) throws Exception {
-        // Try the package's launcher intent first; fall back to the known KernelSU Next activity.
+        // Try the package's launcher intent first; fall back to a known manager activity.
         String cmd = "monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 "
                 + "|| am start -n " + pkg + "/.ui.MainActivity >/dev/null 2>&1";
         ShizukuShell.exec("am force-stop " + pkg + "; " + cmd, 15000, null);
@@ -199,7 +199,7 @@ public final class RootFlow {
 
         SuManager.Entry mgr = SuManager.selected(ctx);
         if (mgr == null) {
-            log.log("ERROR: no SU manager with libksud.so found. Install KernelSU Next (or another KernelSU manager).");
+            log.log("ERROR: no SU manager with libksud.so found. Install KernelSU v3.3.x or KernelSU Next v3.4.x.");
             return false;
         }
         log.log("SU manager: " + mgr.label + " (" + mgr.packageName + ")");

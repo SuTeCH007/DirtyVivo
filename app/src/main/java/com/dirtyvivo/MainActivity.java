@@ -42,7 +42,6 @@ import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 1001;
-    private static final String KSU_PKG = "com.rifsxd.ksunext";
     private static final int C_LIME = 0xFFAEEA00;
     private static final int C_YELLOW = 0xFFFFC857;
     private static final int C_GREY = 0xFF9AA0A8;
@@ -462,8 +461,11 @@ public class MainActivity extends Activity {
     }
 
     private void openManager() {
-        String pkg = suManager != null ? suManager.packageName : KSU_PKG;
-        Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+        if (suManager == null) {
+            toast(getString(R.string.manager_not_found));
+            return;
+        }
+        Intent i = getPackageManager().getLaunchIntentForPackage(suManager.packageName);
         if (i == null) {
             toast(getString(R.string.toast_ksu_not_installed));
             return;

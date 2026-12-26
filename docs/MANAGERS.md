@@ -14,7 +14,7 @@ Bundled LKMs: **KernelSU-Next v3.4.2** (`kernelsu.ko`) and **official KernelSU v
 
 DirtyVivo discovers any installed app that ships `nativeLibraryDir/libksud.so` (KowSU, BakaSU / ReSukiSU,
 SukiSU, OneSU, …). They were **not tested** on this device. Compatibility depends on whether the fork's
-manager protocol and `libksud.so late-load` match the bundled KernelSU-Next LKM (same KMI); use them at your
+manager protocol and `libksud.so late-load` match the bundled LKM for the selected manager (same KMI); use them at your
 own risk and check the log for `manager fd: OK` / `DONE`.
 
 ## How managers were tested

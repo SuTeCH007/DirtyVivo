@@ -82,20 +82,24 @@ The app then uses `POKEZERO` (the same write primitive) to zero all these addres
 is first in the list so a possible oops does not cause a reboot. After neutralization,
 `module_notify_list.head=0` and the `load_module` pre_handler is NULL.
 
-## 5. KernelSU Next LKM (`tools/ksloader`, `tools/fetch-deps.py`)
+## 5. KernelSU LKM (`tools/ksloader`, `tools/fetch-deps.py`)
 
-- `kernelsu.ko` = KernelSU-Next v3.4.2 `aarch64_android15-6.6_kernelsu.ko`, with the `.modinfo`
-  `vermagic` rewritten to the exact running kernel string.
-- `ksloader` walks the ELF symtab and rewrites 227 undefined symbols to `SHN_ABS` =
-  static address (from 12.1 kallsyms, `ksyms_gen.h`) + slide. Remaining exported symbols
-  are resolved by the kernel. Then `init_module(buf, len, "allow_shell=1")`.
+- Two LKMs are bundled and selected by the chosen manager package:
+  - `kernelsu.ko` = KernelSU-Next v3.4.2 `aarch64_android15-6.6_kernelsu.ko` (227 undefined symbols),
+  - `kernelsu_official.ko` = official KernelSU v3.3.2 `lkm-aarch64-android15-6.6_kernelsu.ko` (242 undefined symbols).
+  Both have the `.modinfo` `vermagic` rewritten to the exact running kernel string by `fetch-deps.py`.
+- `ksloader` selects the symbol table via `KSU_LKM=next|ksu` and `KPROFILE=new|old`, patches the
+  vermagic release field in memory to `VERMAGIC=<running release>`, walks the ELF symtab and rewrites
+  every undefined symbol to `SHN_ABS` = static address + slide. Remaining exported symbols are
+  resolved by the kernel. Then `init_module(buf, len, "allow_shell=1")`.
 - In late-load mode (pid != 1) the module runs `escape_to_root_for_init()` (context `u:r:ksu:s0`)
   and switches SELinux to Enforcing (that is why step 6 sets Permissive again).
 
 ## 6. `ksud` + Manager
 
 - `SuManager` scans installed apps that expose `nativeLibraryDir/libksud.so`, lets the user pick one
-  (default `com.rifsxd.ksunext`) and stages that manager's own `libksud.so` to `/data/local/tmp`.
+  (default `com.rifsxd.ksunext` if installed, otherwise official `me.weishu.kernelsu` or the first
+  candidate) and stages that manager's own `libksud.so` to `/data/local/tmp`.
   No `ksud` binary is bundled in the APK anymore.
 - `ksud late-load --package-name <manager>` installs `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`,
   sepolicy and features. Before that, `roprotect` sets boot-critical block devices read-only and, if the

@@ -8,6 +8,7 @@ DirtyVivo is licensed under GPL-2.0-only (see `LICENSE`). It uses or adapts the 
   - `app/src/main/assets/kernelsu_official.ko` is the v3.3.2 `lkm-aarch64-android15-6.6_kernelsu.ko` LKM with its `.modinfo` `vermagic` patched for this kernel build.
   - At runtime DirtyVivo stages `ksud` from the installed SU manager's own `libksud.so` (the manager APK is not bundled).
   - Source for KernelSU-Next is available at the repository above.
+  - Source for official KernelSU is available at https://github.com/tiann/KernelSU (tag v3.3.2).
 - **gsmchen / CVE-2026-99491-SAMSUNG-S25-POC** — https://github.com/gsmchen/CVE-2026-99491-SAMSUNG-S25-POC — the exploit `tools/exploit/vivo_exp.c` is adapted from this PoC for the vivo X200 Pro kernel.
 - **ShiYue207 / vivo-gate-research** — https://github.com/ShiYue207/vivo-gate-research — analysis of vivo's `hooks_defend.ko` / `bsp_security`.
 - **kailashrs / pd2454-kernelsu-runner** — https://github.com/kailashrs/pd2454-kernelsu-runner — inspiration for neutralizing `hooks_defend` and late-loading KernelSU.

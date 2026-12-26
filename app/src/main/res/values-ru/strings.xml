@@ -31,10 +31,10 @@
 
     <!-- SU manager card -->
     <string name="su_manager_title">SU-менеджер</string>
-    <string name="ksu_msg_missing">KernelSU Next Manager (com.rifsxd.ksunext) не установлен.\nУстановите KernelSU Next v3.4.x и нажмите RUN EXPLOIT.</string>
-    <string name="ksu_msg_active">KernelSU Next Manager установлен и активен.\nРазрешите root вашим приложениям на вкладке Superuser.</string>
-    <string name="ksu_msg_installed">KernelSU Next Manager установлен.\nЕсли до exploit он показывает «Not installed» — это нормально: модуль загружается во время RUN EXPLOIT (шаг 5/8).</string>
-    <string name="open_ksu">ОТКРЫТЬ KERNELSU NEXT</string>
+    <string name="ksu_msg_missing">SU-менеджер с libksud.so не найден.\nУстановите KernelSU v3.3.x или KernelSU Next v3.4.x и нажмите RUN EXPLOIT.</string>
+    <string name="ksu_msg_active">SU-менеджер установлен и активен.\nРазрешите root вашим приложениям на вкладке Superuser.</string>
+    <string name="ksu_msg_installed">SU-менеджер установлен.\nЕсли до exploit он показывает «Not installed» — это нормально: модуль ядра загружается во время RUN EXPLOIT (шаг 5/8).</string>
+    <string name="open_ksu">ОТКРЫТЬ SU-МЕНЕДЖЕР</string>
 
     <!-- behaviour card -->
     <string name="behaviour_title">Поведение</string>
@@ -45,7 +45,7 @@
     <string name="log_title">Журнал</string>
     <string name="btn_copy_log">КОПИРОВАТЬ</string>
     <string name="btn_clear_log">ОЧИСТИТЬ</string>
-    <string name="footer">Временный root • исчезает после перезагрузки\nCVE-2026-99491 / KernelSU Next LKM</string>
+    <string name="footer">Временный root • исчезает после перезагрузки\nCVE-2026-99491 / LKM KernelSU</string>
 
     <!-- step labels -->
     <string name="step_1">Шаг 1/8: SELinux → Permissive</string>
@@ -56,7 +56,7 @@
     <string name="step_5">Шаг 5/8: загрузка KernelSU</string>
     <string name="step_6">Шаг 6/8: снова Permissive (для ksud)</string>
     <string name="step_7">Шаг 7/8: ksud late-load</string>
-    <string name="step_8">Шаг 8/8: KernelSU Next Manager</string>
+    <string name="step_8">Шаг 8/8: SU-менеджер</string>
     <string name="step_verify">Проверка…</string>
     <string name="step_done">ГОТОВО — KernelSU + su активны</string>
     <string name="step_failed">Ошибка — откройте DirtyVivo и проверьте журнал</string>
@@ -82,7 +82,7 @@
     <string name="toast_log_saved_dl">Журнал сохранён в Download/%1$s</string>
     <string name="toast_log_saved_path">Журнал сохранён: %1$s</string>
     <string name="toast_save_failed">Ошибка сохранения: %1$s</string>
-    <string name="toast_ksu_not_installed">KernelSU Next Manager не установлен.</string>
+    <string name="toast_ksu_not_installed">SU-менеджер не установлен.</string>
     <string name="toast_run_in_progress">Запуск уже выполняется…</string>
     <string name="toast_service_failed">Не удалось запустить службу: %1$s</string>
     <string name="toast_err">Ошибка: %1$s</string>
@@ -93,7 +93,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.4\n\nВременный root (CVE-2026-99491) + KernelSU Next LKM для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• KernelSU Next Manager (com.rifsxd.ksunext) выдаёт root приложениям на вкладке Superuser.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.4\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -109,7 +109,7 @@
     <string name="manager_selected_fmt">Менеджер: %1$s (%2$s)</string>
     <string name="manager_dialog_title">Выбрать SU-менеджер</string>
     <string name="btn_change_manager">СМЕНИТЬ SU-МЕНЕДЖЕР</string>
-    <string name="manager_not_found">Приложение с libksud.so не найдено — установите KernelSU Next</string>
+    <string name="manager_not_found">Приложение с libksud.so не найдено — установите KernelSU или KernelSU Next</string>
     <string name="disable_modules_title">Отключить модули KernelSU</string>
     <string name="disable_modules_desc">Помечает все установленные модули KernelSU отключёнными до запуска ksud — аварийный выход при сломанном модуле.</string>
     <string name="toast_modules_on">Модули KernelSU будут отключены при следующем запуске.</string>

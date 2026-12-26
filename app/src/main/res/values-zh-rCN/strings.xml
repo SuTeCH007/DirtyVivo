@@ -31,10 +31,10 @@
 
     <!-- SU manager card -->
     <string name="su_manager_title">SU 管理器</string>
-    <string name="ksu_msg_missing">未安装 KernelSU Next Manager（com.rifsxd.ksunext）。\n请安装 KernelSU Next v3.4.x，然后按 RUN EXPLOIT。</string>
-    <string name="ksu_msg_active">KernelSU Next Manager 已安装并处于活动状态。\n请在 Superuser 标签页中为应用授予 root。</string>
-    <string name="ksu_msg_installed">KernelSU Next Manager 已安装。\n如果在 exploit 之前显示“Not installed”，这是正常的 — 模块会在 RUN EXPLOIT 过程中加载（步骤 5/8）。</string>
-    <string name="open_ksu">打开 KERNELSU NEXT</string>
+    <string name="ksu_msg_missing">未找到包含 libksud.so 的 SU 管理器。\n请安装 KernelSU v3.3.x 或 KernelSU Next v3.4.x，然后按 RUN EXPLOIT。</string>
+    <string name="ksu_msg_active">SU 管理器已安装并处于活动状态。\n请在 Superuser 标签页中为应用授予 root。</string>
+    <string name="ksu_msg_installed">SU 管理器已安装。\n如果在 exploit 之前显示“Not installed”，这是正常的 — 内核模块会在 RUN EXPLOIT 过程中加载（步骤 5/8）。</string>
+    <string name="open_ksu">打开 SU 管理器</string>
 
     <!-- behaviour card -->
     <string name="behaviour_title">行为</string>
@@ -45,7 +45,7 @@
     <string name="log_title">日志</string>
     <string name="btn_copy_log">复制</string>
     <string name="btn_clear_log">清空</string>
-    <string name="footer">临时 root • 重启后消失\nCVE-2026-99491 / KernelSU Next LKM</string>
+    <string name="footer">临时 root • 重启后消失\nCVE-2026-99491 / KernelSU LKM</string>
 
     <!-- step labels -->
     <string name="step_1">步骤 1/8：SELinux → Permissive</string>
@@ -56,7 +56,7 @@
     <string name="step_5">步骤 5/8：加载 KernelSU</string>
     <string name="step_6">步骤 6/8：再次设为 Permissive（供 ksud 使用）</string>
     <string name="step_7">步骤 7/8：ksud late-load</string>
-    <string name="step_8">步骤 8/8：KernelSU Next Manager</string>
+    <string name="step_8">步骤 8/8：SU 管理器</string>
     <string name="step_verify">正在校验…</string>
     <string name="step_done">完成 — KernelSU + su 已激活</string>
     <string name="step_failed">失败 — 请打开 DirtyVivo 查看日志</string>
@@ -82,7 +82,7 @@
     <string name="toast_log_saved_dl">日志已保存到 Download/%1$s</string>
     <string name="toast_log_saved_path">日志已保存：%1$s</string>
     <string name="toast_save_failed">保存失败：%1$s</string>
-    <string name="toast_ksu_not_installed">未安装 KernelSU Next Manager。</string>
+    <string name="toast_ksu_not_installed">未安装 SU 管理器。</string>
     <string name="toast_run_in_progress">已有一次运行正在进行…</string>
     <string name="toast_service_failed">无法启动服务：%1$s</string>
     <string name="toast_err">错误：%1$s</string>
@@ -93,7 +93,7 @@
     <string name="menu_language">语言</string>
     <string name="menu_about">关于</string>
     <string name="about_title">关于</string>
-    <string name="about_message">DirtyVivo v1.4\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU Next LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• KernelSU Next Manager（com.rifsxd.ksunext）在 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="about_message">DirtyVivo v1.4\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
 
@@ -109,7 +109,7 @@
     <string name="manager_selected_fmt">管理器：%1$s（%2$s）</string>
     <string name="manager_dialog_title">选择 SU 管理器</string>
     <string name="btn_change_manager">更换 SU 管理器</string>
-    <string name="manager_not_found">未找到包含 libksud.so 的应用 — 请安装 KernelSU Next</string>
+    <string name="manager_not_found">未找到包含 libksud.so 的应用 — 请安装 KernelSU 或 KernelSU Next</string>
     <string name="disable_modules_title">禁用 KernelSU 模块</string>
     <string name="disable_modules_desc">在 ksud 启动前将所有已安装的 KernelSU 模块标记为禁用 — 模块损坏时的应急开关。</string>
     <string name="toast_modules_on">下次运行将禁用 KernelSU 模块。</string>

@@ -12,7 +12,7 @@
 
 # DirtyVivo
 
-**DirtyVivo** is an experimental **temporary root + KernelSU Next** utility for the **vivo X200 Pro (V2413 / PD2405F)** on OriginOS 7. It uses **CVE-2026-99491** to obtain a short-lived root shell, neutralizes vivo's `hooks_defend` module gate, and late-loads the **KernelSU Next LKM** (`kernelsu.ko`). After that, `su` works in regular apps and KernelSU Next Manager can grant root to them.
+**DirtyVivo** is an experimental **temporary root + KernelSU** utility for the **vivo X200 Pro (V2413 / PD2405F)** on OriginOS 7. It uses **CVE-2026-99491** to obtain a short-lived root shell, neutralizes vivo's `hooks_defend` module gate, and late-loads a **KernelSU LKM** — either the official KernelSU v3.3.2 module or KernelSU-Next v3.4.2, matching the SU manager you selected. After that, `su` works in regular apps and your KernelSU / KernelSU Next manager can grant root to them.
 
 The root is **ephemeral** — a reboot returns the phone to a clean, unrooted state (the bootloader stays locked). DirtyVivo also includes a build/profile gate, an SU-manager picker that stages `ksud` from the selected manager's own APK, auto-run after boot (once Shizuku/Shevery is running), a failed-run interlock, a module-disable escape hatch, RO partition protection, a step progress UI with notifications, strict `su` + manager driver-fd verification, and 7 UI languages.
 
@@ -66,7 +66,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 
 ## Installation
 
-1. Install **Shevery** and **KernelSU Next Manager v3.4.x**.
+1. Install **Shevery** and either **official KernelSU v3.3.x** (`me.weishu.kernelsu`) or **KernelSU Next v3.4.x** (`com.rifsxd.ksunext`).
 2. Install the DirtyVivo APK (build it below, or download it from Releases).
 3. Enable **wireless debugging** in Shevery and start the server.
 
@@ -86,10 +86,10 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
    - `7/8` RO protection, optional module disable, `ksud late-load`
    - `8/8` configure SU manager + verify it received the `ksu_driver` fd
    - `verification` `su: OK ; manager fd: OK` → **DONE**
-5. Open **KernelSU Next** → **Superuser** → allow root for the apps that need it (e.g. Root Checker Basic).
+5. Open your SU manager (**KernelSU** or **KernelSU Next**) → **Superuser** → allow root for the apps that need it (e.g. Root Checker Basic).
 6. Test: `su -c id` → `uid=0(root)`, context `u:r:ksu:s0`.
 
-> **Note:** Before the exploit runs, KernelSU Next Manager shows **"Not installed"** — that is normal; the `kernelsu.ko` module is only loaded in step 5/8.
+> **Note:** Before the exploit runs, your SU manager shows **"Not installed"** — that is normal; the matching `kernelsu*.ko` module is only loaded in step 5/8.
 
 ### Auto-run on boot
 
@@ -108,12 +108,12 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 
 | Problem | Fix |
 |---|---|
-| KernelSU Next shows "Not installed" before the exploit | Normal — the module is loaded in step 5/8. |
+| SU manager shows "Not installed" before the exploit | Normal — the kernel module is loaded in step 5/8. |
 | `NO SHIZUKU` / Shizuku is not running | Start Shevery → Wireless debugging → server. |
 | `PERMISSION` | Tap the status pill or RUN EXPLOIT and allow the Shizuku permission. |
 | The app works for a long time (2–4 min) | Exploit writes are flaky — the app verifies and retries them; let it run. |
 | System is broken (`Found 0 services`, normal reboot fails) | Hold **Power + Volume Down** for ~10–15 s (hardware reboot). |
-| `su` works only for shell | In KernelSU Next → Superuser, allow the specific app. |
+| `su` works only for shell | In KernelSU / KernelSU Next → Superuser, allow the specific app. |
 | Root disappeared after reboot | Temporary root — run the exploit again (or enable Auto-run). |
 | Older firmware profile | **Not tested on hardware by the author.** Profiles for `17.2.11.3.W20/W30` and `16.1.18.6.W30` are derived only from full firmware `boot.img` + kallsyms dumps (the app auto-detects `old` and uses its own `hkdprobe`/`ksloader` tables and vermagic). Flash at your own risk; if `hooks_defend` differs, the app aborts at the `targets: 11` check before writing. |
 | Unsupported build | DirtyVivo refuses to run on other builds/kernels. Supported: `17.2.12.1.W30` (new kernel), `17.2.11.3.W20/W30`, `16.1.18.6.W30` (old kernel). |
@@ -126,9 +126,9 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 2. **SELinux** — zero `selinux_state.enforcing` (+ restore `initialized=0x05` with a fixed word at `selinux_state+1`).
 3. **`vr.ko`** — zero `__tracepoint_sys_exit.funcs` (disables the sys_exit killer for uid 0).
 4. **`hooks_defend.ko`** — kprobe-based kernel read via tracefs (`@address` fetcharg) finds its kprobes/notifier; zero the `pre_handler` fields, `module_notify_list.head`, `panic_on_oops`.
-5. **KernelSU Next LKM** — `kernelsu.ko` with patched vermagic; a custom loader resolves 227 non-exported symbols via a static table + KASLR slide and calls `init_module`.
+5. **KernelSU LKM** — `kernelsu.ko` (KernelSU-Next v3.4.2, 227 non-exported symbols) for KernelSU Next, or `kernelsu_official.ko` (official KernelSU v3.3.2, 242 symbols) for official KernelSU. A custom loader resolves the symbols via per-profile static tables + KASLR slide, patches the vermagic in memory, and calls `init_module`.
 6. **`ksud late-load`** — installs `/data/adb/ksud`, sepolicy, feature initialization.
-7. **Manager** — supercall `CHANGE_MANAGER_UID` sets the KernelSU Next Manager UID (`com.rifsxd.ksunext`), which then receives the driver fd and manages the allowlist.
+7. **Manager** — for KernelSU Next, supercall `CHANGE_MANAGER_UID` sets the manager UID (`com.rifsxd.ksunext`). Official KernelSU crowns its compiled-in manager (`me.weishu.kernelsu`) automatically via its kernel throne tracker, so `setmgr` is skipped. In both cases the manager then receives the driver fd and manages the allowlist.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -156,6 +156,7 @@ JAVA_HOME=/path/to/jdk17 ./gradlew :app:assembleDebug
 - **ShiYue207** — [vivo-gate-research](https://github.com/ShiYue207/vivo-gate-research) (analysis of `hooks_defend.ko` / `bsp_security`).
 - **kailashrs** — [pd2454-kernelsu-runner](https://github.com/kailashrs/pd2454-kernelsu-runner) (inspiration for neutralizing `hooks_defend` and KernelSU late-load).
 - **KernelSU-Next** — LKM `kernelsu.ko`, `libksud.so` from the manager APK, Manager (GPL-2.0).
+- **KernelSU (official)** — LKM `kernelsu_official.ko`, `libksud.so` from the manager APK, Manager (GPL-2.0).
 - **Shizuku / Shevery** — shell (uid 2000) access.
 - **Dirty Frag / DFRoot / 1Root-S26** — UI, manager picker, module-disable escape hatch, RO partition protection, failed-run interlock and profile-gate inspiration. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
