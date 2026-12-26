@@ -1,7 +1,22 @@
+# DISCLAIMER
+
+> **Tested only on firmware `PD2405F_EX_A_17.2.12.1.W30`.**
+>
+> The project author has **tested DirtyVivo only on the `PD2405F_EX_A_17.2.12.1.W30` firmware** (vivo X200 Pro / V2413, kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k`).
+>
+> Support for older firmwares — **`PD2405F_EX_A_17.2.11.3.W20`**, **`PD2405F_EX_A_17.2.11.3.W30`** and **`PD2405F_EX_A_16.1.18.6.W30`** (kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k`) — was derived **only from full firmware images** (`boot.img`, extracted kernel, kallsyms). **These older profiles have never been tested on a real device by the author.** They are provided as-is, without any guarantee that they work; running them may fail, leave the system unstable or cause a kernel panic / data loss.
+>
+> This is an experimental temporary-root tool for **your own device**, not a permanent unlock or a supported product. Use at your own risk. The author is not responsible for any damage, data loss, warranty or law violations. Do not use it on devices you do not own or without permission.
+
+---
+
 # DirtyVivo
 
-**Temporary root + KernelSU Next for the vivo X200 Pro (V2413 / PD2405F) — Android 17 / OriginOS 7 (17.2.12.1).**
-Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loading the KernelSU Next LKM — after that, `su` works in regular apps. Everything disappears after a reboot (temporary root).
+**DirtyVivo** is an experimental **temporary root + KernelSU Next** utility for the **vivo X200 Pro (V2413 / PD2405F)** on OriginOS 7. It uses **CVE-2026-99491** to obtain a short-lived root shell, neutralizes vivo's `hooks_defend` module gate, and late-loads the **KernelSU Next LKM** (`kernelsu.ko`). After that, `su` works in regular apps and KernelSU Next Manager can grant root to them.
+
+The root is **ephemeral** — a reboot returns the phone to a clean, unrooted state (the bootloader stays locked). DirtyVivo also includes a build/profile gate, an SU-manager picker that stages `ksud` from the selected manager's own APK, auto-run after boot (once Shizuku/Shevery is running), a failed-run interlock, a module-disable escape hatch, RO partition protection, a step progress UI with notifications, strict `su` + manager driver-fd verification, and 7 UI languages.
+
+> **Reality check:** despite the DirtyFrag/DFRoot inspiration, DirtyVivo is **not Shizuku-free** today. CVE-2026-99491 needs `/dev/uhid` and raw tracefs, which an untrusted app cannot access on this build, and the app-accessible CVE-2026-43284 path is already patched in this kernel. See [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
 <p align="center">
   <img src="docs/screenshots/main.png" width="300" alt="DirtyVivo main screen" />
@@ -16,8 +31,8 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 - **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure the SU manager.
 - **KernelSU + `su` for apps** — grants root to apps in the manager's **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
 - **Profiles + hard build gate** — refuses to run unless the device is vivo V2413 on a supported firmware profile:
-  - `PD2405F_EX_A_17.2.12.1.W30` — kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`)
-  - `PD2405F_EX_A_17.2.11.3.W20`, `17.2.11.3.W30`, `16.1.18.6.W30` — kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (`old`)
+  - `PD2405F_EX_A_17.2.12.1.W30` — kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`) — **tested on a real device by the author**
+  - `PD2405F_EX_A_17.2.11.3.W20`, `17.2.11.3.W30`, `16.1.18.6.W30` — kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (`old`) — **derived from full firmware only, NEVER tested on a real device by the author**
   Nothing is written on another build. `hkdprobe` and `ksloader` select the matching symbol table; the loader patches the module vermagic for the running kernel.
 - **SU manager picker** — scans installed apps that ship `libksud.so` (KernelSU Next, KernelSU, …), lets you choose one, and stages `ksud` from that manager's own APK instead of bundling a fixed version.
 - **Partial-state repair** — if `kernelsu` is already loaded in this boot but `su`/manager setup is incomplete, DirtyVivo skips the exploit and repairs `ksud` + manager only.
@@ -35,7 +50,8 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 | Item | Detail |
 |---|---|
 | Device | vivo X200 Pro (V2413 / PD2405F), OriginOS 7 |
-| Firmware | **PD2405F_EX_A_17.2.12.1.W30**, **17.2.11.3.W20 / W30**, **16.1.18.6.W30** |
+| Firmware (tested) | **PD2405F_EX_A_17.2.12.1.W30** — the only firmware tested on a real device by the author |
+| Firmware (untested) | **17.2.11.3.W20 / W30**, **16.1.18.6.W30** — profiles derived from full firmware images, never tested on hardware by the author |
 | Kernel | `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (new) or `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (old) |
 | Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) installed, wireless debugging enabled, server running |
 | SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) or another KernelSU manager that ships `libksud.so`, installed |
@@ -96,7 +112,7 @@ Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loadi
 | System is broken (`Found 0 services`, normal reboot fails) | Hold **Power + Volume Down** for ~10–15 s (hardware reboot). |
 | `su` works only for shell | In KernelSU Next → Superuser, allow the specific app. |
 | Root disappeared after reboot | Temporary root — run the exploit again (or enable Auto-run). |
-| Older firmware profile | Flash full firmware `17.2.11.3.W20/W30` or `16.1.18.6.W30`; the app auto-detects the `old` kernel profile and uses its own `hkdprobe`/`ksloader` tables and vermagic. Profiles are derived from full firmware `boot.img` + kallsyms dumps. |
+| Older firmware profile | **Not tested on hardware by the author.** Profiles for `17.2.11.3.W20/W30` and `16.1.18.6.W30` are derived only from full firmware `boot.img` + kallsyms dumps (the app auto-detects `old` and uses its own `hkdprobe`/`ksloader` tables and vermagic). Flash at your own risk; if `hooks_defend` differs, the app aborts at the `targets: 11` check before writing. |
 | Unsupported build | DirtyVivo refuses to run on other builds/kernels. Supported: `17.2.12.1.W30` (new kernel), `17.2.11.3.W20/W30`, `16.1.18.6.W30` (old kernel). |
 | `hooks_defend` target count is not 11 | Wrong kernel or changed vendor hook. The run aborts before any write. |
 | Manager shows "Not installed" after run | Check the log for `manager fd: NO`; try CHANGE SU MANAGER and select the installed manager. |

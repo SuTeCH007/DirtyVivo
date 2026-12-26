@@ -7,7 +7,7 @@ Supported profiles (selected by exact `Build.DISPLAY` + `/proc/sys/kernel/osrele
 | Profile | Builds | Kernel | Notes |
 |---|---|---|---|
 | `new` | `PD2405F_EX_A_17.2.12.1.W30` | `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` | current kernel |
-| `old` | `PD2405F_EX_A_17.2.11.3.W20`, `.W30`, `PD2405F_EX_A_16.1.18.6.W30` | `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` | all three older firmware boot.imgs share the same kernel payload (`63257b17…`) |
+| `old` | `PD2405F_EX_A_17.2.11.3.W20`, `.W30`, `PD2405F_EX_A_16.1.18.6.W30` | `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` | all three older firmware boot.imgs share the same kernel payload (`63257b17…`); **derived from firmware only — never tested on a real device** |
 
 Data addresses used by `vivo_exp` (`selinux_state`, `panic_on_oops`, `module_notify_list`,
 `kptr_restrict`, `kprobe_table`, `__tracepoint_sys_exit`) are identical between both kernels;
