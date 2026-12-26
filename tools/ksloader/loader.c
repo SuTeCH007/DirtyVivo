@@ -31,9 +31,16 @@ static void select_profile(void) {
   int old = 0;
   if (p && *p) old = (!strcmp(p, "old") || !strcmp(p, "17.2.11.3") || !strcmp(p, "16.1.18.6"));
   else old = detect_old_profile();
-  g_tab = old ? g_ksyms_old : g_ksyms_new;
-  g_tab_len = old ? G_KSYMS_OLD_LEN : G_KSYMS_NEW_LEN;
-  printf("[loader] profile=%s symbols=%zu\n", old ? "old" : "new", g_tab_len);
+  const char *l = getenv("KSU_LKM");
+  int ksu = l && *l && (!strcmp(l, "ksu") || !strcmp(l, "official") || !strcmp(l, "kernelsu"));
+  if (ksu) {
+    g_tab = old ? g_ksyms_ksu_old : g_ksyms_ksu_new;
+    g_tab_len = old ? G_KSYMS_KSU_OLD_LEN : G_KSYMS_KSU_NEW_LEN;
+  } else {
+    g_tab = old ? g_ksyms_next_old : g_ksyms_next_new;
+    g_tab_len = old ? G_KSYMS_NEXT_OLD_LEN : G_KSYMS_NEXT_NEW_LEN;
+  }
+  printf("[loader] lkm=%s profile=%s symbols=%zu\n", ksu ? "ksu" : "next", old ? "old" : "new", g_tab_len);
 }
 
 static unsigned long long lookup(const char *n) {

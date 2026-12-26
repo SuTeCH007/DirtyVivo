@@ -100,10 +100,12 @@ is first in the list so a possible oops does not cause a reboot. After neutraliz
 - `ksud late-load --package-name <manager>` installs `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`,
   sepolicy and features. Before that, `roprotect` sets boot-critical block devices read-only and, if the
   user enabled it, every `/data/adb/modules/*/disable` marker is created.
-- `setmgr` calls `reboot(0xDEADBEEF, 10006, <uid>, &reply)` → a kprobe in the module intercepts it
-  (`CHANGE_MANAGER_UID`) and sets `ksu_manager_appid`. The manager is restarted, then DirtyVivo waits
-  until `/proc/<pid>/fd` of the manager process contains `anon_inode:[ksu_driver]`. DONE requires both
-  `su -c id` = uid 0 and this fd check.
+- For KernelSU-Next, `setmgr` calls `reboot(0xDEADBEEF, 10006, <uid>, &reply)` → a kprobe in the module
+  intercepts it (`CHANGE_MANAGER_UID`) and sets `ksu_manager_appid`. For official KernelSU, `setmgr` is
+  skipped: the official module crowns its compiled-in manager package (`me.weishu.kernelsu`) automatically
+  from `/data/system/packages.list` (throne tracker) during late-load.
+- The manager is restarted, then DirtyVivo waits until `/proc/<pid>/fd` of the manager process contains
+  `anon_inode:[ksu_driver]`. DONE requires both `su -c id` = uid 0 and this fd check.
 - `AutoRunService` counts failed auto-runs in `autorun_fail_count`; after two failures it disables
   `autorun` and posts a notification (failed-run interlock).
 

@@ -23,7 +23,13 @@ import java.util.regex.Pattern;
  *  6. permissive again, ksud late-load, crown manager
  */
 public final class RootFlow {
+    private static final String KSU_OFFICIAL_PKG = "me.weishu.kernelsu";
+
     private RootFlow() {}
+
+    private static boolean usesOfficialLkm(SuManager.Entry mgr) {
+        return mgr != null && KSU_OFFICIAL_PKG.equals(mgr.packageName);
+    }
 
     public static synchronized boolean isAlreadyRooted() {
         try {
@@ -197,6 +203,10 @@ public final class RootFlow {
             return false;
         }
         log.log("SU manager: " + mgr.label + " (" + mgr.packageName + ")");
+        boolean official = usesOfficialLkm(mgr);
+        String lkmType = official ? "ksu" : "next";
+        String koAsset = official ? "kernelsu_official.ko" : "kernelsu.ko";
+        log.log("LKM: " + (official ? "KernelSU official kernel module" : "KernelSU Next kernel module"));
         SharedPreferences sp = ctx.getSharedPreferences(AutoRunService.PREFS, Context.MODE_PRIVATE);
         boolean disableModules = sp.getBoolean(AutoRunService.PREF_DISABLE_MODULES, false);
 
@@ -227,7 +237,7 @@ public final class RootFlow {
             ShizukuShell.pushAsset(ctx, "hkdprobe", probe, true);
             ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
             ShizukuShell.pushAsset(ctx, "trig", trig, true);
-            ShizukuShell.pushAsset(ctx, "kernelsu.ko", ko, false);
+            ShizukuShell.pushAsset(ctx, koAsset, ko, false);
             ShizukuShell.pushAsset(ctx, "roprotect", roprot, true);
             ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
         }
@@ -329,10 +339,10 @@ public final class RootFlow {
                 return false;
             }
 
-            log.log("--- step 5: loading KernelSU (kernelsu.ko) ---");
+            log.log("--- step 5: loading KernelSU (" + koAsset + ") ---");
             String loadOut = rootShell(exp,
-                    "KPROFILE=" + prof.id + " VERMAGIC=" + prof.kernelRelease + " KSSLIDE=" + slideHex
-                            + " " + loader + " " + ko + " allow_shell=1", 180000, log);
+                    "KSU_LKM=" + lkmType + " KPROFILE=" + prof.id + " VERMAGIC=" + prof.kernelRelease
+                            + " KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
             if (!loadOut.contains("init_module=0")) {
                 log.log("ERROR: init_module failed.");
                 return false;
@@ -375,7 +385,7 @@ public final class RootFlow {
                 sb.append("for d in /data/adb/modules/*; do [ -d \"$d\" ] && touch \"$d/disable\"; done; ");
             }
             sb.append(ksud).append(" late-load --package-name ").append(mgr.packageName).append("; ");
-            sb.append(setmgr).append(" ").append(uid).append("; ");
+            if (!official) sb.append(setmgr).append(" ").append(uid).append("; ");
             sb.append("echo __REPAIR_DONE__");
             String outR = rootShell(exp, sb.toString(), 180000, log);
             log.log("repair script output: " + outR.trim());
@@ -397,8 +407,12 @@ public final class RootFlow {
 
         log.log("--- step 8: SU manager (" + mgr.packageName + ") ---");
         if (!repair) {
-            String out8 = suRoot(setmgr + " " + uid, 30000, log);
-            log.log("setmgr output: " + out8.trim());
+            if (official) {
+                log.log("Official KernelSU crowns its manager automatically (throne tracker); skipping setmgr.");
+            } else {
+                String out8 = suRoot(setmgr + " " + uid, 30000, log);
+                log.log("setmgr output: " + out8.trim());
+            }
         }
         restartManager(mgr.packageName, log);
         boolean fdOk = waitManagerFd(mgr.packageName, 12000);

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Fetch third-party binaries for DirtyVivo assets.
 
-  app/src/main/assets/kernelsu.ko  - KernelSU-Next v3.4.2 LKM (android15-6.6 aarch64),
-                                     with .modinfo vermagic patched to the running kernel.
+  app/src/main/assets/kernelsu.ko          - KernelSU-Next v3.4.2 LKM (android15-6.6 aarch64)
+  app/src/main/assets/kernelsu_official.ko - KernelSU official v3.3.2 LKM (android15-6.6 aarch64)
+Both have .modinfo vermagic patched to the running kernel; ksloader re-patches the release in memory
+for the old firmware profile.
 ksud is no longer bundled: DirtyVivo stages libksud.so from the selected SU
 manager's own APK at runtime (like DirtyFrag/DFRoot). KernelSU-Next is GPL-2.0.
 """
@@ -10,6 +12,8 @@ import os, struct, sys, urllib.request
 
 BASE = "https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2"
 KO_URL = BASE + "/aarch64_android15-6.6_kernelsu.ko"
+KSU_BASE = "https://github.com/tiann/KernelSU/releases/download/v3.3.2"
+KSU_KO_URL = KSU_BASE + "/lkm-aarch64-android15-6.6_kernelsu.ko"
 VERMAGIC = b"vermagic=6.6.127-android15-8-g9219fdbf541a-ab16467006-4k SMP preempt mod_unload modversions aarch64"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,13 +56,18 @@ def patch_vermagic(data: bytearray) -> bytearray:
     return data
 
 
+def fetch_patched(url, name):
+    path = os.path.join(ASSETS, name)
+    print("downloading", url)
+    data = bytearray(urllib.request.urlopen(url).read())
+    data = patch_vermagic(data)
+    open(path, "wb").write(data)
+    print("wrote", path, len(data), "bytes (vermagic patched)")
+
+
 def main():
-    ko_path = os.path.join(ASSETS, "kernelsu.ko")
-    print("downloading", KO_URL)
-    ko = bytearray(urllib.request.urlopen(KO_URL).read())
-    ko = patch_vermagic(ko)
-    open(ko_path, "wb").write(ko)
-    print("wrote", ko_path, len(ko), "bytes (vermagic patched)")
+    fetch_patched(KO_URL, "kernelsu.ko")
+    fetch_patched(KSU_KO_URL, "kernelsu_official.ko")
 
     print("ksud is staged at runtime from the selected SU manager's libksud.so")
     print("note: app/src/main/assets/{vivo_exp,ksloader,hkdprobe,setmgr,trig,roprotect} are built by tools/build.sh")

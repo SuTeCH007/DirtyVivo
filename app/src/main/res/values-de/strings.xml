@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.3</string>
+    <string name="version">v1.4</string>
     <string name="menu_cd">Menü</string>
 
     <string name="pill_ready">BEREIT</string>
@@ -85,7 +85,7 @@
     <string name="menu_language">Sprache</string>
     <string name="menu_about">Über</string>
     <string name="about_title">Über</string>
-    <string name="about_message">DirtyVivo v1.3\n\nTemporärer Root (CVE-2026-99491) + KernelSU Next LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• KernelSU Next Manager (com.rifsxd.ksunext) erteilt Apps im Tab „Superuser“ Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="about_message">DirtyVivo v1.4\n\nTemporärer Root (CVE-2026-99491) + KernelSU Next LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• KernelSU Next Manager (com.rifsxd.ksunext) erteilt Apps im Tab „Superuser“ Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
 
