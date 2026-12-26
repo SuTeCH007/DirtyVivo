@@ -10,7 +10,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,7 +32,9 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import rikka.shizuku.Shizuku;
@@ -44,7 +45,6 @@ public class MainActivity extends Activity {
     private static final int C_LIME = 0xFFAEEA00;
     private static final int C_YELLOW = 0xFFFFC857;
     private static final int C_GREY = 0xFF9AA0A8;
-    private static final int C_RED = 0xFFFF5A5F;
 
     private TextView tvStatusPill;
     private View statusDot;
@@ -81,6 +81,11 @@ public class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -113,7 +118,7 @@ public class MainActivity extends Activity {
         btnOpenKsu.setOnClickListener(v -> openManager());
         statusPill.setOnClickListener(v -> {
             if (!ShizukuShell.isRunning()) {
-                toast("Shizuku nebeží — spusti Shevery (bezdrôtové ladenie).");
+                toast(getString(R.string.toast_shizuku_not_running));
             } else if (!ShizukuShell.isGranted()) {
                 askPermission();
             }
@@ -126,13 +131,13 @@ public class MainActivity extends Activity {
         swAutorun.setOnCheckedChangeListener((b, checked) -> {
             sp.edit().putBoolean(AutoRunService.PREF_AUTORUN, checked).apply();
             if (checked) {
-                RootFlow.flog(this, "Auto-run zapnutý.");
+                RootFlow.flog(this, "Auto-run enabled.");
                 startService(AutoRunService.EXTRA_RUN_NOW, false);
-                toast("Auto-run zapnutý — po štarte počká na Shizuku.");
+                toast(getString(R.string.toast_autorun_on));
             } else {
-                RootFlow.flog(this, "Auto-run vypnutý.");
+                RootFlow.flog(this, "Auto-run disabled.");
                 stopService(new Intent(this, AutoRunService.class));
-                toast("Auto-run vypnutý.");
+                toast(getString(R.string.toast_autorun_off));
             }
         });
 
@@ -170,10 +175,10 @@ public class MainActivity extends Activity {
 
     private void fillDeviceInfo() {
         try {
-            tvDevice.setText("Device: " + Build.MANUFACTURER + " " + Build.MODEL);
-            tvBuild.setText("Android " + Build.VERSION.RELEASE + " · " + Build.DISPLAY);
+            tvDevice.setText(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL));
+            tvBuild.setText(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY));
             String k = System.getProperty("os.version", "6.6.127");
-            tvKernel.setText("Kernel " + k);
+            tvKernel.setText(getString(R.string.kernel_fmt, k));
         } catch (Throwable ignored) {
         }
     }
@@ -205,29 +210,29 @@ public class MainActivity extends Activity {
         String sub;
         if (running) {
             color = C_LIME;
-            pill = "RUNNING";
-            head = "Pracujem…";
-            sub = "Prebieha exploit → KernelSU. Neodchádzaj z appky (môže to trvať 2–4 min).";
+            pill = getString(R.string.pill_running);
+            head = getString(R.string.headline_working);
+            sub = getString(R.string.sub_working);
         } else if (rooted) {
             color = C_LIME;
-            pill = "ROOTED";
-            head = "Root aktívny";
-            sub = "KernelSU + su fungujú • SELinux Permissive • platí do rebootu.";
+            pill = getString(R.string.pill_rooted);
+            head = getString(R.string.headline_rooted);
+            sub = getString(R.string.sub_rooted);
         } else if (!shRun) {
             color = C_YELLOW;
-            pill = "NO SHIZUKU";
-            head = "Temporary root";
-            sub = "Shizuku nebeží — spusti Shevery a server cez bezdrôtové ladenie.";
+            pill = getString(R.string.pill_no_shizuku);
+            head = getString(R.string.headline_temp);
+            sub = getString(R.string.sub_no_shizuku);
         } else if (!granted) {
             color = C_YELLOW;
-            pill = "PERMISSION";
-            head = "Temporary root";
-            sub = "DirtyVivo nemá Shizuku oprávnenie — ťukni sem alebo na RUN EXPLOIT.";
+            pill = getString(R.string.pill_permission);
+            head = getString(R.string.headline_temp);
+            sub = getString(R.string.sub_permission);
         } else {
             color = C_LIME;
-            pill = "READY";
-            head = "Temporary root";
-            sub = "Pripravené — stlač RUN EXPLOIT (exploit → hooks_defend → KernelSU → su).";
+            pill = getString(R.string.pill_ready);
+            head = getString(R.string.headline_temp);
+            sub = getString(R.string.sub_ready);
         }
 
         tvStatusPill.setText(pill);
@@ -241,6 +246,7 @@ public class MainActivity extends Activity {
             stepBox.setVisibility(running ? View.VISIBLE : View.GONE);
             btnRun.setAlpha(running ? 0.5f : 1f);
             btnRun.setEnabled(!running);
+            if (running) tvStep.setText(R.string.step_working);
         }
 
         String ksuMsg;
@@ -252,11 +258,11 @@ public class MainActivity extends Activity {
             ksuInstalled = false;
         }
         if (!ksuInstalled) {
-            ksuMsg = "KernelSU Next Manager (com.rifsxd.ksunext) nie je nainštalovaný.\nNainštaluj KernelSU Next v3.4.x, potom spusti RUN EXPLOIT.";
+            ksuMsg = getString(R.string.ksu_msg_missing);
         } else if (rooted) {
-            ksuMsg = "KernelSU Next Manager je nainštalovaný a aktívny.\nV záložke Superuser povoľ root appkám, ktoré ho potrebujú.";
+            ksuMsg = getString(R.string.ksu_msg_active);
         } else {
-            ksuMsg = "KernelSU Next Manager je nainštalovaný.\nAk pred exploitom ukazuje „Not installed“, je to normálne — modul sa načíta až počas RUN EXPLOIT (krok 5/8).";
+            ksuMsg = getString(R.string.ksu_msg_installed);
         }
         tvKsuDesc.setText(ksuMsg);
     }
@@ -269,7 +275,7 @@ public class MainActivity extends Activity {
                 long len = f.length();
                 long start = Math.max(0, len - 16000);
                 try (FileInputStream in = new FileInputStream(f)) {
-                    long skipped = in.skip(start);
+                    in.skip(start);
                     ByteArrayOutputStream bo = new ByteArrayOutputStream();
                     byte[] b = new byte[4096];
                     int n;
@@ -290,21 +296,8 @@ public class MainActivity extends Activity {
     }
 
     private void updateStepText(String s) {
-        String[] lines = s.split("\n");
-        String step = null;
-        for (int i = lines.length - 1; i >= 0; i--) {
-            String l = lines[i].trim();
-            if (l.contains("--- krok") || l.contains("krok 1b")) {
-                step = l.replace("---", "").trim();
-                break;
-            } else if (l.startsWith("HOTOVO")) {
-                step = "HOTOVO — KernelSU + su aktívne";
-                break;
-            } else if (l.startsWith("CHYBA") || l.startsWith("POZOR")) {
-                step = l;
-            }
-        }
-        if (step != null) tvStep.setText(step);
+        int res = StepMapper.resForLog(s);
+        if (res != 0) tvStep.setText(res);
     }
 
     private void startService(String extra, boolean value) {
@@ -318,54 +311,54 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable e) {
             RootFlow.flog(this, "Service error: " + e);
-            toast("Service sa nepodarilo spustiť: " + e);
+            toast(getString(R.string.toast_service_failed, String.valueOf(e)));
         }
     }
 
     private void askPermission() {
         try {
             if (!Shizuku.pingBinder()) {
-                toast("Shizuku nebeží — spusti Shevery (bezdrôtové ladenie).");
+                toast(getString(R.string.toast_shizuku_not_running));
                 return;
             }
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                toast("Shizuku oprávnenie už je udelené.");
+                toast(getString(R.string.toast_perm_granted));
                 updateStatus();
                 return;
             }
             Shizuku.requestPermission(REQ_PERM);
         } catch (Throwable e) {
-            toast("ERR: " + e);
+            toast(getString(R.string.toast_err, String.valueOf(e)));
         }
     }
 
     private void startFlow() {
         if (RootFlow.isRunning()) {
-            toast("Beh už prebieha…");
+            toast(getString(R.string.toast_run_in_progress));
             return;
         }
         if (!ShizukuShell.isRunning()) {
-            toast("Shizuku nebeží — spusti Shevery a server (bezdrôtové ladenie).");
+            toast(getString(R.string.toast_shizuku_not_running));
             return;
         }
         if (!ShizukuShell.isGranted()) {
             askPermission();
             return;
         }
-        RootFlow.flog(this, "=== Štart: root + KernelSU ===");
+        RootFlow.flog(this, "=== Run started: root + KernelSU ===");
         startService(AutoRunService.EXTRA_RUN_NOW, true);
     }
 
     private void openManager() {
         Intent i = getPackageManager().getLaunchIntentForPackage(KSU_PKG);
         if (i == null) {
-            toast("KernelSU Next Manager nie je nainštalovaný.");
+            toast(getString(R.string.toast_ksu_not_installed));
             return;
         }
         try {
             startActivity(i);
         } catch (Throwable e) {
-            toast("ERR: " + e);
+            toast(getString(R.string.toast_err, String.valueOf(e)));
         }
     }
 
@@ -377,9 +370,9 @@ public class MainActivity extends Activity {
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             cm.setPrimaryClip(ClipData.newPlainText("DirtyVivo log", currentLog()));
-            toast("Log skopírovaný.");
+            toast(getString(R.string.toast_log_copied));
         } catch (Throwable e) {
-            toast("ERR: " + e);
+            toast(getString(R.string.toast_err, String.valueOf(e)));
         }
     }
 
@@ -390,9 +383,9 @@ public class MainActivity extends Activity {
             sp.edit().remove(AutoRunService.PREF_LAST_LOG).apply();
             lastShownLog = "";
             tvLog.setText("");
-            toast("Log vymazaný.");
+            toast(getString(R.string.toast_log_cleared));
         } catch (Throwable e) {
-            toast("ERR: " + e);
+            toast(getString(R.string.toast_err, String.valueOf(e)));
         }
     }
 
@@ -409,49 +402,63 @@ public class MainActivity extends Activity {
                 try (OutputStream os = getContentResolver().openOutputStream(uri)) {
                     os.write(log.getBytes("UTF-8"));
                 }
-                toast("Log uložený do Download/" + name);
+                toast(getString(R.string.toast_log_saved_dl, name));
             } else {
                 File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
                 File out = new File(dir, name);
                 try (FileOutputStream fos = new FileOutputStream(out)) {
                     fos.write(log.getBytes("UTF-8"));
                 }
-                toast("Log uložený: " + out.getAbsolutePath());
+                toast(getString(R.string.toast_log_saved_path, out.getAbsolutePath()));
             }
         } catch (Throwable e) {
-            toast("Uloženie zlyhalo: " + e);
+            toast(getString(R.string.toast_save_failed, String.valueOf(e)));
         }
     }
 
     private void showMenu(View anchor) {
         PopupMenu pm = new PopupMenu(this, anchor);
         Menu m = pm.getMenu();
-        m.add(0, 1, 0, "Skopírovať log");
-        m.add(0, 2, 1, "Uložiť log do Download");
-        m.add(0, 3, 2, "O aplikácii");
+        m.add(0, 1, 0, getString(R.string.menu_copy_log));
+        m.add(0, 2, 1, getString(R.string.menu_save_log));
+        m.add(0, 3, 2, getString(R.string.menu_language));
+        m.add(0, 4, 3, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: copyLog(); return true;
                 case 2: saveLog(); return true;
-                case 3: showAbout(); return true;
+                case 3: showLanguageDialog(); return true;
+                case 4: showAbout(); return true;
             }
             return false;
         });
         pm.show();
     }
 
-    private void showAbout() {
-        String msg = "DirtyVivo v1.1\n\n"
-                + "Temporary root (CVE-2026-99491) + KernelSU Next LKM pre vivo X200 Pro (V2413, 17.2.12.1).\n\n"
-                + "• Root a KernelSU žijú iba do reštartu.\n"
-                + "• KernelSU Next Manager (com.rifsxd.ksunext) prideľuje root appkám v záložke Superuser.\n"
-                + "• Allow shell (allow_shell=1) je zapnuté, takže su funguje aj pre shell/Shizuku.\n"
-                + "• Auto-run po štarte počká na Shizuku (Shevery) a všetko spustí sám.\n\n"
-                + "Používaj iba na vlastnom zariadení.";
+    private void showLanguageDialog() {
+        String[] labels = new String[LocaleHelper.SUPPORTED_TAGS.length + 1];
+        labels[0] = getString(R.string.lang_system);
+        System.arraycopy(LocaleHelper.LANGUAGE_NAMES, 0, labels, 1, LocaleHelper.LANGUAGE_NAMES.length);
+        final int[] selected = {LocaleHelper.dialogIndex(this)};
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("O aplikácii")
-                .setMessage(msg)
-                .setPositiveButton("OK", null)
+                .setTitle(R.string.lang_dialog_title)
+                .setSingleChoiceItems(labels, selected[0], (dialog, which) -> selected[0] = which)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (dialog, which) -> {
+                    String code = LocaleHelper.codeAtDialogIndex(selected[0]);
+                    if (!code.equals(LocaleHelper.getLanguage(this))) {
+                        LocaleHelper.setLanguage(this, code);
+                        recreate();
+                    }
+                })
+                .show();
+    }
+
+    private void showAbout() {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.about_title)
+                .setMessage(getString(R.string.about_message))
+                .setPositiveButton(R.string.ok, null)
                 .show();
     }
 }

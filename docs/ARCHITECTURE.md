@@ -1,103 +1,113 @@
-# Architektúra DirtyVivo
+# DirtyVivo Architecture
 
-Cieľové zariadenie: **vivo X200 Pro (V2413 / PD2405F)**, OriginOS 7, build `PD2405F_EX_A_17.2.12.1.W30`,
+Target device: **vivo X200 Pro (V2413 / PD2405F)**, OriginOS 7, build `PD2405F_EX_A_17.2.12.1.W30`,
 kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (arm64, 4K pages, GKI android15-6.6).
 
-## Prehľad toku
+## Flow overview
 
 ```
 DirtyVivo (Shizuku shell, uid 2000)
    │
    ├─ 1  vivo_exp SCAN=1 SCAND=0 FIXINIT=1     → SELinux Permissive + initialized=5
-   ├─ 1b vivo_exp POKEZERO=<panic_on_oops>     → panic_on_oops = 0 (poistka)
+   ├─ 1b vivo_exp POKEZERO=<panic_on_oops>     → panic_on_oops = 0 (safety)
    ├─ 2  vivo_exp SCAN=1 SCAND=-0xa6ac0        → __tracepoint_sys_exit.funcs = 0 (vr.ko killer off)
-   ├─ 3  root shell: hkdprobe neut             → kprobe read (tracefs) → zoznam cieľov
-   ├─ 4  vivo_exp POKEZERO=<11 adries>         → hooks_defend pre_handlers + module_notify_list.head = 0
-   ├─ 5  root shell: ksloader kernelsu.ko      → init_module (227 symbolov: statická tabuľka + slide)
-   ├─ 6  vivo_exp SCAN=1 SCAND=0 FIXINIT=1     → znova Permissive (pre ksud)
+   ├─ 3  root shell: hkdprobe neut             → kprobe read (tracefs) → target list
+   ├─ 4  vivo_exp POKEZERO=<11 addresses>      → hooks_defend pre_handlers + module_notify_list.head = 0
+   ├─ 5  root shell: ksloader kernelsu.ko      → init_module (227 symbols: static table + slide)
+   ├─ 6  vivo_exp SCAN=1 SCAND=0 FIXINIT=1     → Permissive again (for ksud)
    ├─ 7  root shell: ksud late-load            → /data/adb/ksud, sepolicy, features
    └─ 8  root shell: setmgr <manager uid>      → supercall CHANGE_MANAGER_UID → Manager driver fd
 ```
 
-Všetky kroky bežia v `AutoRunService` (foreground service), ktorý aktualizuje notifikáciu.
+All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels.
 
 ## 1. Exploit — CVE-2026-99491 (`tools/exploit/vivo_exp.c`)
 
-- UHID zariadenia „touch“ a „pad“ (Wacom VID 0x056a) zdieľajú `wacom_wac->shared`;
-  po zničení touch zariadenia ostane `shared->touch_input` dangling.
-- Pad report cez `wacom_report_touch_mute()` zapíše `struct input_value {type, code, value}`
-  do `dev->vals[num_vals++]`. Skb spray (socket buffers) umiestni fake `input_dev` s
-  `vals = cieľ`:
-  - `EV_SYN` event → 8 nulových bajtov (`zero_store_verified`),
-  - `EV_SW/SW_MUTE_DEVICE` event → 8 bajtov `{05 00 0e 00 00 00 00 00}` (`store_verified`).
-- Cred sa nájde cez kmem trace (`prepare_creds` call_site → `g_cred_site`), z ktorého sa
-  počíta KASLR slide: `slide = floor((site - 0xffffffc0800e4070) / 0x200000) * 0x200000`.
-- `FIXEDFIRST`/`ZEROEUID` stampnú cred (uid/gid=0, caps `0x0005000e0005000e`,
-  ambient=0, securebits=0) → dieťa execne root shell.
+- UHID "touch" and "pad" devices (Wacom VID 0x056a) share `wacom_wac->shared`;
+  after destroying the touch device, `shared->touch_input` remains dangling.
+- A pad report through `wacom_report_touch_mute()` writes `struct input_value {type, code, value}`
+  into `dev->vals[num_vals++]`. An skb spray (socket buffers) places a fake `input_dev` with
+  `vals = target`:
+  - `EV_SYN` event → 8 zero bytes (`zero_store_verified`),
+  - `EV_SW/SW_MUTE_DEVICE` event → 8 bytes `{05 00 0e 00 00 00 00 00}` (`store_verified`).
+- The cred is found via kmem trace (`prepare_creds` call_site → `g_cred_site`), from which the
+  KASLR slide is computed: `slide = floor((site - 0xffffffc0800e4070) / 0x200000) * 0x200000`.
+- `FIXEDFIRST`/`ZEROEUID` stamp the cred (uid/gid=0, caps `0x0005000e0005000e`,
+  ambient=0, securebits=0) → the child execs a root shell.
 
 ## 2. SELinux `initialized`
 
-Nulový zápis na `selinux_state` (offset 0) vynuluje **aj** `enforcing` (0), `initialized` (+1) a
-`policycap` (+2..9). S `initialized=0` zlyhávajú context lookupy (servicemanager skryje služby).
-`FIXINIT` preto po nulovom zápise stampne fixed word na `selinux_state+1` → `initialized=0x05`
-(true). Appka overí `fixinit verified=1` aj `service list` (nie „Found 0 services“) a v prípade
-potreby krok zopakuje (aj po načítaní KernelSU v kroku 6).
+A zero write to `selinux_state` (offset 0) clears **both** `enforcing` (0), `initialized` (+1) and
+`policycap` (+2..9). With `initialized=0`, context lookups fail (servicemanager hides services).
+`FIXINIT` therefore stamps a fixed word at `selinux_state+1` after the zero write → `initialized=0x05`
+(true). The app verifies `fixinit verified=1` and `service list` (not "Found 0 services") and
+repeats the step if needed (also after loading KernelSU in step 6).
 
 ## 3. `vr.ko`
 
 Zero `__tracepoint_sys_exit.funcs` (`__tracepoint_sys_exit + 0x48`, runtime = `selinux_state + 1`).
-Vypne sys_exit callback, ktorý zabíja uid-0 procesy. Overuje sa `verified=1`.
+Disables the sys_exit callback that kills uid-0 processes. Verified with `verified=1`.
 
 ## 4. `hooks_defend.ko` (OriginOS 7)
 
-Vivo modul drží kprobes v `.bss` + notifier v `module_notify_list` + re-pin `kptr_restrict`.
-`hkdprobe neut` číta pamäť jadra cez kprobe event (`__arm64_sys_getpid v=@0xADDR:x64`,
+The vivo module keeps kprobes in `.bss` + a notifier in `module_notify_list` + re-pins `kptr_restrict`.
+`hkdprobe neut` reads kernel memory through a kprobe event (`__arm64_sys_getpid v=@0xADDR:x64`,
 `/sys/kernel/tracing/kprobe_events`):
 
-- prejde `kprobe_table` (64 bucketov), vrátane agregačných `list` reťazcov,
-- pre kprobes s `addr` v množine `{load_module, finit_module, init_module, complete_formation,
+- walks `kprobe_table` (64 buckets), including aggregated `list` chains,
+- for kprobes whose `addr` is in `{load_module, finit_module, init_module, complete_formation,
   do_init_module, write_enabled_file_bool, kprobe_seq_start, proc_dointvec_minmax_sysadmin,
-  module_sect_read, modules_open, kallsyms_open}` (static + slide) vytlačí `pre_handler`
-  adresy (`entry+0x40`),
-- pridá `module_notify_list.head` (`0xffffffc0821cc368 + slide`),
+  module_sect_read, modules_open, kallsyms_open}` (static + slide), prints the `pre_handler`
+  addresses (`entry+0x40`),
+- appends `module_notify_list.head` (`0xffffffc0821cc368 + slide`),
   `panic_on_oops` (`0xffffffc08214a8b8 + slide`), `kptr_restrict` (`0xffffffc08213baf8 + slide`).
 
-Appka potom `POKEZERO` (rovnaký write primitive) vynuluje všetky tieto adresy. `panic_on_oops=0`
-je v zozname prvý, aby prípadný oops nespôsobil reboot. Po vyradení je `module_notify_list.head=0`
-a `load_module` pre_handler je NULL.
+The app then uses `POKEZERO` (the same write primitive) to zero all these addresses. `panic_on_oops=0`
+is first in the list so a possible oops does not cause a reboot. After neutralization,
+`module_notify_list.head=0` and the `load_module` pre_handler is NULL.
 
 ## 5. KernelSU Next LKM (`tools/ksloader`, `tools/fetch-deps.py`)
 
-- `kernelsu.ko` = KernelSU-Next v3.4.2 `aarch64_android15-6.6_kernelsu.ko`, `.modinfo`
-  `vermagic` prepísaný na presný reťazec bežiaceho kernelu.
-- `ksloader` prejde ELF symtab a 227 undefined symbolov prepíše na `SHN_ABS` =
-  statická adresa (z kallsyms 12.1, `ksyms_gen.h`) + slide. Zvyšné exportované symboly
-  vyrieši kernel. Potom `init_module(buf, len, "allow_shell=1")`.
-- Modul v late-load režime (pid != 1) spraví `escape_to_root_for_init()` (context `u:r:ksu:s0`)
-  a prepne SELinux na Enforcing (preto krok 6 vráti Permissive).
+- `kernelsu.ko` = KernelSU-Next v3.4.2 `aarch64_android15-6.6_kernelsu.ko`, with the `.modinfo`
+  `vermagic` rewritten to the exact running kernel string.
+- `ksloader` walks the ELF symtab and rewrites 227 undefined symbols to `SHN_ABS` =
+  static address (from 12.1 kallsyms, `ksyms_gen.h`) + slide. Remaining exported symbols
+  are resolved by the kernel. Then `init_module(buf, len, "allow_shell=1")`.
+- In late-load mode (pid != 1) the module runs `escape_to_root_for_init()` (context `u:r:ksu:s0`)
+  and switches SELinux to Enforcing (that is why step 6 sets Permissive again).
 
 ## 6. `ksud` + Manager
 
-- `ksud` = `libksud.so` z KernelSU Next v3.4.2 manager APK; `ksud late-load` nainštaluje
-  `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`, sepolicy a features.
-- `setmgr` zavolá `reboot(0xDEADBEEF, 10006, <uid>, &reply)` → kprobe v module to zachytí
-  (`CHANGE_MANAGER_UID`) a nastaví `ksu_manager_appid`; pri ďalšom štarte Manager dostane
-  driver fd a `su` allowlist.
+- `ksud` = `libksud.so` from the KernelSU Next v3.4.2 manager APK; `ksud late-load` installs
+  `/data/adb/ksud`, `/data/adb/ksu/bin/{busybox,bootctl}`, sepolicy and features.
+- `setmgr` calls `reboot(0xDEADBEEF, 10006, <uid>, &reply)` → a kprobe in the module intercepts it
+  (`CHANGE_MANAGER_UID`) and sets `ksu_manager_appid`; on the next launch, Manager receives the
+  driver fd and the `su` allowlist.
 
-## 7. Prečo retry a `panic_on_oops=0`
+## 7. Why retries and `panic_on_oops=0`
 
-UAF write primitive je štatistický (spray/reclaim), takže jednotlivé zápisy občas „missnú“
-(`verified=0`); appka ich preto opakuje. `panic_on_oops` je predvolene 1 — jedna oops by
-reštartovala telefón; preto ho zero-write nastaví na 0 ešte pred rizikovými krokmi.
+The UAF write primitive is statistical (spray/reclaim), so individual writes occasionally "miss"
+(`verified=0`); the app retries them. `panic_on_oops` defaults to 1 — a single oops would reboot
+the phone, so a zero write sets it to 0 before the risky steps.
 
-## Súbory
+## UI and localization
 
-| Cesta | Obsah |
+- `MainActivity` uses plain framework views (`res/layout/activity_main.xml`) and a dark DirtyFrag-inspired theme.
+- `LocaleHelper` wraps `attachBaseContext` for `MainActivity` and `AutoRunService`: the app follows the system
+  language by default, or a saved override (`app_lang` preference) from **⋮ → Language**.
+- Supported locales: `values` (English), `values-de`, `values-es`, `values-zh-rCN`, `values-fr`,
+  `values-pt`, `values-ru`.
+- `StepMapper` converts RootFlow log markers to localized step labels for notifications and the in-app progress box.
+
+## Files
+
+| Path | Contents |
 |---|---|
-| `tools/exploit/vivo_exp.c` | exploit + POKEZERO/FIXINIT/ROOTSH režimy |
-| `tools/ksloader/` | loader pre `init_module` + `ksyms_gen.h` (227 symbolov) |
-| `tools/hkdprobe/hkdprobe.c` | kprobe-based kernel read + `neut` zoznam cieľov |
+| `tools/exploit/vivo_exp.c` | exploit + POKEZERO/FIXINIT/ROOTSH modes |
+| `tools/ksloader/` | loader for `init_module` + `ksyms_gen.h` (227 symbols) |
+| `tools/hkdprobe/hkdprobe.c` | kprobe-based kernel read + `neut` target list |
 | `tools/setmgr/setmgr.c` | supercall `CHANGE_MANAGER_UID` |
-| `tools/build.sh` | preklad natívnych binárok do `app/src/main/assets` |
-| `tools/fetch-deps.py` | stiahne a pripraví `kernelsu.ko` a `ksud` |
-| `app/src/main/java/com/dirtyvivo/` | `MainActivity`, `RootFlow`, `ShizukuShell`, `AutoRunService`, `BootReceiver` |
+| `tools/build.sh` | compiles native binaries into `app/src/main/assets` |
+| `tools/fetch-deps.py` | downloads and prepares `kernelsu.ko` and `ksud` |
+| `app/src/main/java/com/dirtyvivo/` | `MainActivity`, `RootFlow`, `ShizukuShell`, `AutoRunService`, `BootReceiver`, `LocaleHelper`, `StepMapper` |
+| `app/src/main/res/values*/strings.xml` | English + 6 translations |

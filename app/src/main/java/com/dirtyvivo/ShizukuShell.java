@@ -39,7 +39,7 @@ public final class ShizukuShell {
 
     private static IShizukuService service() throws Exception {
         IBinder b = Shizuku.getBinder();
-        if (b == null) throw new IOException("Shizuku nebeží (binder je null)");
+        if (b == null) throw new IOException("Shizuku is not running (binder is null)");
         return IShizukuService.Stub.asInterface(b);
     }
 

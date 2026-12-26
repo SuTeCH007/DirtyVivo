@@ -50,7 +50,7 @@ public final class RootFlow {
     public static boolean run(Context ctx, ShizukuShell.Logger log) {
         synchronized (RootFlow.class) {
             if (running) {
-                log.log("Beh už prebieha…");
+                log.log("A run is already in progress…");
                 return false;
             }
             running = true;
@@ -104,15 +104,15 @@ public final class RootFlow {
 
     private static boolean runLocked(Context ctx, ShizukuShell.Logger log) throws Exception {
         if (!ShizukuShell.isRunning()) {
-            log.log("Shizuku nebeží — spusti Shevery (bezdrôtové ladenie) a skús znova.");
+            log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;
         }
         if (!ShizukuShell.isGranted()) {
-            log.log("Chýba Shizuku oprávnenie — stlač „Povoliť Shizuku“.");
+            log.log("Missing Shizuku permission — allow it in DirtyVivo.");
             return false;
         }
         if (isAlreadyRooted()) {
-            log.log("KernelSU/su je už aktívne v tomto boote — netreba nič robiť.");
+            log.log("KernelSU/su is already active in this boot — nothing to do.");
             return true;
         }
 
@@ -125,7 +125,7 @@ public final class RootFlow {
         String setmgr = "/data/local/tmp/dv_setmgr_" + tag;
         String trig = "/data/local/tmp/dv_trig_" + tag;
 
-        log.log("--- príprava súborov ---");
+        log.log("--- preparing files ---");
         ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
         ShizukuShell.pushAsset(ctx, "ksloader", loader, true);
         ShizukuShell.pushAsset(ctx, "hkdprobe", probe, true);
@@ -136,7 +136,7 @@ public final class RootFlow {
 
         String slide = null;
 
-        log.log("--- krok 1: SELinux → Permissive ---");
+        log.log("--- step 1: SELinux → Permissive ---");
         boolean ok1 = false;
         for (int attempt = 1; attempt <= 4 && !ok1; attempt++) {
             String out = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
@@ -145,45 +145,45 @@ public final class RootFlow {
             boolean fixOk = verifiedNonZero(out, "fixinit");
             String svc = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
             if (svc.contains("Found 0 services") || !fixOk) {
-                log.log("POZOR: krok 1 neoverený (fixinit=" + fixOk + ", pokus " + attempt + "/4), opakujem");
+                log.log("WARNING: step 1 not verified (fixinit=" + fixOk + ", attempt " + attempt + "/4), retrying");
             } else {
                 ok1 = true;
             }
         }
         if (!ok1) {
-            log.log("CHYBA: krok 1 zlyhal.");
+            log.log("ERROR: step 1 failed.");
             return false;
         }
         if (slide == null) {
-            log.log("CHYBA: nepodarilo sa zistiť KASLR slide.");
+            log.log("ERROR: failed to determine KASLR slide.");
             return false;
         }
         log.log("KASLR slide = " + slide);
         String slideHex = strip0x(slide);
 
-        log.log("--- krok 1b: panic_on_oops → 0 (poistka proti reštartu pri oops) ---");
+        log.log("--- step 1b: panic_on_oops → 0 (reboot safety on oops) ---");
         String pan = runtimeHex(0xffffffc08214a8b8L, slideHex);
         boolean panOk = false;
         for (int attempt = 1; attempt <= 3 && !panOk; attempt++) {
             String o = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + pan + " " + exp, 180000, log);
             panOk = verifiedNonZero(o, "[pz]");
-            if (!panOk) log.log("POZOR: panic_on_oops zápis neoverený, opakujem (" + attempt + "/3)");
+            if (!panOk) log.log("WARNING: panic_on_oops write not verified, retrying (" + attempt + "/3)");
         }
-        if (!panOk) log.log("POZOR: nepodarilo sa overiť panic_on_oops=0 (pokračujem)");
+        if (!panOk) log.log("WARNING: could not verify panic_on_oops=0 (continuing)");
 
-        log.log("--- krok 2: vypnutie vr.ko sys_exit probe ---");
+        log.log("--- step 2: disabling vr.ko sys_exit probe ---");
         boolean ok2 = false;
         for (int attempt = 1; attempt <= 4 && !ok2; attempt++) {
             String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0xfffffffffff59540 " + exp, 180000, log);
             ok2 = verifiedNonZero(o2, "[scan]");
-            if (!ok2) log.log("POZOR: vr.ko zápis neoverený (verified=0), opakujem (" + attempt + "/4)");
+            if (!ok2) log.log("WARNING: vr.ko write not verified (verified=0), retrying (" + attempt + "/4)");
         }
         if (!ok2) {
-            log.log("CHYBA: nepodarilo sa vypnúť vr.ko sys_exit probe.");
+            log.log("ERROR: failed to disable vr.ko sys_exit probe.");
             return false;
         }
 
-        log.log("--- krok 3: hľadám hooks_defend hooky (kprobe read) ---");
+        log.log("--- step 3: finding hooks_defend hooks (kprobe read) ---");
         String probeOut = "";
         Matcher nm = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
@@ -191,19 +191,19 @@ public final class RootFlow {
                     "KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
             nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
             if (nm.find()) break;
-            log.log("POZOR: hkdprobe neut zlyhal (" + attempt + "/3), opakujem");
+            log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), opakujem");
         }
         if (nm == null || !nm.find(0)) {
-            log.log("CHYBA: nepodarilo sa získať zoznam hookov (NEUT).");
+            log.log("ERROR: failed to obtain hook list (NEUT).");
             return false;
         }
         List<String> remaining = new ArrayList<>();
         for (String t : nm.group(1).split(",")) {
             if (!t.isEmpty()) remaining.add("0x" + t);
         }
-        log.log("cieľov na vyradenie: " + remaining.size());
+        log.log("targets to neutralize: " + remaining.size());
 
-        log.log("--- krok 4: vyradenie hooks_defend + príprava modulu ---");
+        log.log("--- step 4: neutralizing hooks_defend + preparing module ---");
         for (int round = 0; round < 4 && !remaining.isEmpty(); round++) {
             String joint = String.join(",", remaining);
             String out = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + joint + " " + exp, 240000, log);
@@ -218,22 +218,22 @@ public final class RootFlow {
                 failed.addAll(remaining);
             }
             remaining = failed;
-            if (!remaining.isEmpty()) log.log("opakujem zápis pre " + remaining.size() + " adries…");
+            if (!remaining.isEmpty()) log.log("retrying write for " + remaining.size() + " addresses…");
         }
         if (!remaining.isEmpty()) {
-            log.log("POZOR: " + remaining.size() + " zápisov sa nepotvrdilo (pokračujem).");
+            log.log("WARNING: " + remaining.size() + " writes were not confirmed (continuing).");
         }
 
-        log.log("--- krok 5: načítanie KernelSU (kernelsu.ko) ---");
+        log.log("--- step 5: loading KernelSU (kernelsu.ko) ---");
         String loadOut = rootShell(exp,
                 "KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
         if (!loadOut.contains("init_module=0")) {
-            log.log("CHYBA: init_module zlyhal.");
+            log.log("ERROR: init_module failed.");
             return false;
         }
-        log.log("KernelSU modul načítaný.");
+        log.log("KernelSU module loaded.");
 
-        log.log("--- krok 6: znova Permissive (pre ksud late-load) ---");
+        log.log("--- step 6: Permissive again (for ksud late-load) ---");
         boolean ok6 = false;
         for (int attempt = 1; attempt <= 5 && !ok6; attempt++) {
             String out6 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
@@ -242,22 +242,22 @@ public final class RootFlow {
             boolean fixOk6 = verifiedNonZero(out6, "fixinit");
             String svc6 = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
             if (svc6.contains("Found 0 services") || !fixOk6) {
-                log.log("POZOR: krok 6 neoverený (fixinit=" + fixOk6 + ", služby: " + svc6.trim()
-                        + "), opakujem (" + attempt + "/5)");
+                log.log("WARNING: step 6 not verified (fixinit=" + fixOk6 + ", services: " + svc6.trim()
+                        + "), retrying (" + attempt + "/5)");
             } else {
                 ok6 = true;
             }
         }
         if (!ok6) {
-            log.log("CHYBA: nepodarilo sa obnoviť selinux initialized v kroku 6.");
+            log.log("ERROR: failed to restore selinux initialized in step 6.");
             return false;
         }
 
-        log.log("--- krok 7: ksud late-load (nastavenie KernelSU) ---");
+        log.log("--- step 7: ksud late-load (KernelSU setup) ---");
         rootShell(exp, ksud + " late-load --package-name com.rifsxd.ksunext", 90000, null);
         Thread.sleep(3000);
 
-        log.log("--- krok 8: KernelSU Next Manager ---");
+        log.log("--- step 8: KernelSU Next Manager ---");
         String pkgs = ShizukuShell.exec("pm list packages -U | grep com.rifsxd.ksunext", 15000, null);
         Matcher um = Pattern.compile("uid:(\\d+)").matcher(pkgs);
         if (um.find()) {
@@ -265,12 +265,12 @@ public final class RootFlow {
             rootShell(exp, setmgr + " " + uid, 30000, log);
             ShizukuShell.exec("am force-stop com.rifsxd.ksunext; am start -n com.rifsxd.ksunext/.ui.MainActivity",
                     15000, null);
-            log.log("Manager uid " + uid + " nastavený.");
+            log.log("Manager uid " + uid + " set.");
         } else {
-            log.log("POZOR: KernelSU Next Manager nie je nainštalovaný (com.rifsxd.ksunext).");
+            log.log("WARNING: KernelSU Next Manager is not installed (com.rifsxd.ksunext).");
         }
 
-        log.log("--- kontrola ---");
+        log.log("--- verification ---");
         String chk = ShizukuShell.exec("/system/bin/su -c id", 15000, log);
         boolean rootOk = chk.contains("uid=0");
         String enf;
@@ -279,11 +279,11 @@ public final class RootFlow {
         } catch (Throwable t) {
             enf = "?";
         }
-        log.log("getenforce = " + enf + " ; su: " + (rootOk ? "OK" : "NIE"));
+        log.log("getenforce = " + enf + " ; su: " + (rootOk ? "OK" : "NO"));
         if (rootOk) {
-            log.log("HOTOVO: KernelSU + su aktívne (do rebootu).");
+            log.log("DONE: KernelSU + su active (until reboot).");
         } else {
-            log.log("CHYBA: su nefunguje.");
+            log.log("ERROR: su does not work.");
         }
         return rootOk;
     }

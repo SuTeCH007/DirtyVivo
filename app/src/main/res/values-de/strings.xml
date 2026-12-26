@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DirtyVivo</string>
+    <string name="version">v1.1</string>
+    <string name="menu_cd">Menü</string>
+
+    <string name="pill_ready">BEREIT</string>
+    <string name="pill_running">LÄUFT</string>
+    <string name="pill_rooted">GEROOTET</string>
+    <string name="pill_no_shizuku">KEIN SHIZUKU</string>
+    <string name="pill_permission">BERECHTIGUNG</string>
+
+    <string name="headline_rooted">Root aktiv</string>
+    <string name="headline_temp">Temporärer Root</string>
+    <string name="headline_working">Arbeitet…</string>
+
+    <string name="sub_rooted">KernelSU + su funktionieren • SELinux Permissive • bis zum Neustart.</string>
+    <string name="sub_working">Exploit → KernelSU läuft. App nicht verlassen (kann 2–4 Min dauern).</string>
+    <string name="sub_no_shizuku">Shizuku läuft nicht — starte Shevery und den Server über kabelloses Debugging.</string>
+    <string name="sub_permission">DirtyVivo hat keine Shizuku-Berechtigung — hier tippen oder RUN EXPLOIT drücken.</string>
+    <string name="sub_ready">Bereit — RUN EXPLOIT drücken (Exploit → hooks_defend → KernelSU → su).</string>
+
+    <string name="device_fmt">Gerät: %1$s %2$s</string>
+    <string name="build_fmt">Android %1$s · %2$s</string>
+    <string name="kernel_fmt">Kernel %1$s</string>
+
+    <string name="run_button">▶  RUN EXPLOIT</string>
+    <string name="run_hint">Startet Exploit → deaktiviert vivo-Hooks → lädt KernelSU → su.</string>
+    <string name="step_working">Arbeitet…</string>
+
+    <string name="su_manager_title">SU-Manager</string>
+    <string name="ksu_msg_missing">KernelSU Next Manager (com.rifsxd.ksunext) ist nicht installiert.\nInstalliere KernelSU Next v3.4.x und drücke dann RUN EXPLOIT.</string>
+    <string name="ksu_msg_active">KernelSU Next Manager ist installiert und aktiv.\nErlaube Root für deine Apps im Tab „Superuser“.</string>
+    <string name="ksu_msg_installed">KernelSU Next Manager ist installiert.\nWenn vor dem Exploit „Not installed“ erscheint, ist das normal — das Modul wird während RUN EXPLOIT geladen (Schritt 5/8).</string>
+    <string name="open_ksu">KERNELSU NEXT ÖFFNEN</string>
+
+    <string name="behaviour_title">Verhalten</string>
+    <string name="autorun_title">Auto-Start beim Booten</string>
+    <string name="autorun_desc">Wartet nach dem Entsperren auf Shizuku (Shevery) und startet Root automatisch.</string>
+
+    <string name="log_title">Protokoll</string>
+    <string name="btn_copy_log">KOPIEREN</string>
+    <string name="btn_clear_log">LEEREN</string>
+    <string name="footer">Temporärer Root • nach Neustart weg\nCVE-2026-99491 / KernelSU Next LKM</string>
+
+    <string name="step_1">Schritt 1/8: SELinux → Permissive</string>
+    <string name="step_1b">Schritt 1b: panic_on_oops → 0</string>
+    <string name="step_2">Schritt 2/8: vr.ko sys_exit-Probe deaktivieren</string>
+    <string name="step_3">Schritt 3/8: hooks_defend-Hooks suchen</string>
+    <string name="step_4">Schritt 4/8: hooks_defend neutralisieren</string>
+    <string name="step_5">Schritt 5/8: KernelSU laden</string>
+    <string name="step_6">Schritt 6/8: wieder Permissive (für ksud)</string>
+    <string name="step_7">Schritt 7/8: ksud late-load</string>
+    <string name="step_8">Schritt 8/8: KernelSU Next Manager</string>
+    <string name="step_verify">Überprüfen…</string>
+    <string name="step_done">FERTIG — KernelSU + su aktiv</string>
+    <string name="step_failed">Fehlgeschlagen — DirtyVivo öffnen und Protokoll prüfen</string>
+
+    <string name="notif_working_title">DirtyVivo arbeitet…</string>
+    <string name="notif_working_text">Schritte laufen (Root + KernelSU)</string>
+    <string name="notif_waiting_title">DirtyVivo wartet auf Shizuku…</string>
+    <string name="notif_waiting_text">Shevery starten → Kabelloses Debugging</string>
+    <string name="notif_done_rooted">Root + KernelSU sind aktiv</string>
+    <string name="notif_done_already">Root / KernelSU ist bereits aktiv</string>
+    <string name="notif_failed">Fehlgeschlagen — DirtyVivo öffnen und Protokoll prüfen</string>
+    <string name="notif_no_shizuku">Shizuku läuft nicht — Shevery starten (kabelloses Debugging)</string>
+    <string name="notif_no_perm">Shizuku-Berechtigung fehlt — DirtyVivo öffnen und erlauben</string>
+
+    <string name="toast_autorun_on">Auto-Start aktiviert — wartet nach dem Booten auf Shizuku.</string>
+    <string name="toast_autorun_off">Auto-Start deaktiviert.</string>
+    <string name="toast_shizuku_not_running">Shizuku läuft nicht — Shevery starten (kabelloses Debugging).</string>
+    <string name="toast_perm_granted">Shizuku-Berechtigung ist bereits erteilt.</string>
+    <string name="toast_log_copied">Protokoll kopiert.</string>
+    <string name="toast_log_cleared">Protokoll geleert.</string>
+    <string name="toast_log_saved_dl">Protokoll gespeichert unter Download/%1$s</string>
+    <string name="toast_log_saved_path">Protokoll gespeichert: %1$s</string>
+    <string name="toast_save_failed">Speichern fehlgeschlagen: %1$s</string>
+    <string name="toast_ksu_not_installed">KernelSU Next Manager ist nicht installiert.</string>
+    <string name="toast_run_in_progress">Ein Lauf ist bereits aktiv…</string>
+    <string name="toast_service_failed">Dienst konnte nicht gestartet werden: %1$s</string>
+    <string name="toast_err">Fehler: %1$s</string>
+
+    <string name="menu_copy_log">Protokoll kopieren</string>
+    <string name="menu_save_log">Protokoll in Download speichern</string>
+    <string name="menu_language">Sprache</string>
+    <string name="menu_about">Über</string>
+    <string name="about_title">Über</string>
+    <string name="about_message">DirtyVivo v1.1\n\nTemporärer Root (CVE-2026-99491) + KernelSU Next LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• KernelSU Next Manager (com.rifsxd.ksunext) erteilt Apps im Tab „Superuser“ Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+
+    <string name="lang_dialog_title">Sprache</string>
+    <string name="lang_system">Systemstandard</string>
+</resources>

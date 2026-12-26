@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DirtyVivo</string>
+    <string name="version">v1.1</string>
+    <string name="menu_cd">菜单</string>
+
+    <!-- status / hero -->
+    <string name="pill_ready">就绪</string>
+    <string name="pill_running">运行中</string>
+    <string name="pill_rooted">已 ROOT</string>
+    <string name="pill_no_shizuku">无 SHIZUKU</string>
+    <string name="pill_permission">需要权限</string>
+
+    <string name="headline_rooted">Root 已激活</string>
+    <string name="headline_temp">临时 Root</string>
+    <string name="headline_working">处理中…</string>
+
+    <string name="sub_rooted">KernelSU + su 正常工作 • SELinux Permissive • 重启后失效。</string>
+    <string name="sub_working">正在执行 exploit → KernelSU。请勿离开应用（可能需要 2–4 分钟）。</string>
+    <string name="sub_no_shizuku">Shizuku 未运行 — 请启动 Shevery 和无线调试服务。</string>
+    <string name="sub_permission">DirtyVivo 没有 Shizuku 权限 — 点按此处或 RUN EXPLOIT。</string>
+    <string name="sub_ready">已就绪 — 按下 RUN EXPLOIT（exploit → hooks_defend → KernelSU → su）。</string>
+
+    <string name="device_fmt">设备：%1$s %2$s</string>
+    <string name="build_fmt">Android %1$s · %2$s</string>
+    <string name="kernel_fmt">内核 %1$s</string>
+
+    <string name="run_button">▶  RUN EXPLOIT</string>
+    <string name="run_hint">执行 exploit → 禁用 vivo hooks → 加载 KernelSU → su。</string>
+    <string name="step_working">处理中…</string>
+
+    <!-- SU manager card -->
+    <string name="su_manager_title">SU 管理器</string>
+    <string name="ksu_msg_missing">未安装 KernelSU Next Manager（com.rifsxd.ksunext）。\n请安装 KernelSU Next v3.4.x，然后按 RUN EXPLOIT。</string>
+    <string name="ksu_msg_active">KernelSU Next Manager 已安装并处于活动状态。\n请在 Superuser 标签页中为应用授予 root。</string>
+    <string name="ksu_msg_installed">KernelSU Next Manager 已安装。\n如果在 exploit 之前显示“Not installed”，这是正常的 — 模块会在 RUN EXPLOIT 过程中加载（步骤 5/8）。</string>
+    <string name="open_ksu">打开 KERNELSU NEXT</string>
+
+    <!-- behaviour card -->
+    <string name="behaviour_title">行为</string>
+    <string name="autorun_title">开机自动运行</string>
+    <string name="autorun_desc">解锁后等待 Shizuku（Shevery）并自动运行 root。</string>
+
+    <!-- log card -->
+    <string name="log_title">日志</string>
+    <string name="btn_copy_log">复制</string>
+    <string name="btn_clear_log">清空</string>
+    <string name="footer">临时 root • 重启后消失\nCVE-2026-99491 / KernelSU Next LKM</string>
+
+    <!-- step labels -->
+    <string name="step_1">步骤 1/8：SELinux → Permissive</string>
+    <string name="step_1b">步骤 1b：panic_on_oops → 0</string>
+    <string name="step_2">步骤 2/8：禁用 vr.ko 的 sys_exit 探针</string>
+    <string name="step_3">步骤 3/8：查找 hooks_defend 钩子</string>
+    <string name="step_4">步骤 4/8：解除 hooks_defend</string>
+    <string name="step_5">步骤 5/8：加载 KernelSU</string>
+    <string name="step_6">步骤 6/8：再次设为 Permissive（供 ksud 使用）</string>
+    <string name="step_7">步骤 7/8：ksud late-load</string>
+    <string name="step_8">步骤 8/8：KernelSU Next Manager</string>
+    <string name="step_verify">正在校验…</string>
+    <string name="step_done">完成 — KernelSU + su 已激活</string>
+    <string name="step_failed">失败 — 请打开 DirtyVivo 查看日志</string>
+
+    <!-- notifications -->
+    <string name="notif_working_title">DirtyVivo 正在处理…</string>
+    <string name="notif_working_text">正在执行步骤（root + KernelSU）</string>
+    <string name="notif_waiting_title">DirtyVivo 正在等待 Shizuku…</string>
+    <string name="notif_waiting_text">启动 Shevery → 无线调试</string>
+    <string name="notif_done_rooted">Root + KernelSU 已激活</string>
+    <string name="notif_done_already">Root / KernelSU 已经激活</string>
+    <string name="notif_failed">失败 — 请打开 DirtyVivo 查看日志</string>
+    <string name="notif_no_shizuku">Shizuku 未运行 — 请启动 Shevery（无线调试）</string>
+    <string name="notif_no_perm">缺少 Shizuku 权限 — 请打开 DirtyVivo 授权</string>
+
+    <!-- toasts -->
+    <string name="toast_autorun_on">已启用自动运行 — 开机后等待 Shizuku。</string>
+    <string name="toast_autorun_off">已关闭自动运行。</string>
+    <string name="toast_shizuku_not_running">Shizuku 未运行 — 请启动 Shevery（无线调试）。</string>
+    <string name="toast_perm_granted">已授予 Shizuku 权限。</string>
+    <string name="toast_log_copied">日志已复制。</string>
+    <string name="toast_log_cleared">日志已清空。</string>
+    <string name="toast_log_saved_dl">日志已保存到 Download/%1$s</string>
+    <string name="toast_log_saved_path">日志已保存：%1$s</string>
+    <string name="toast_save_failed">保存失败：%1$s</string>
+    <string name="toast_ksu_not_installed">未安装 KernelSU Next Manager。</string>
+    <string name="toast_run_in_progress">已有一次运行正在进行…</string>
+    <string name="toast_service_failed">无法启动服务：%1$s</string>
+    <string name="toast_err">错误：%1$s</string>
+
+    <!-- menu -->
+    <string name="menu_copy_log">复制日志</string>
+    <string name="menu_save_log">保存日志到 Download</string>
+    <string name="menu_language">语言</string>
+    <string name="menu_about">关于</string>
+    <string name="about_title">关于</string>
+    <string name="about_message">DirtyVivo v1.1\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU Next LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• KernelSU Next Manager（com.rifsxd.ksunext）在 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+
+    <!-- language picker -->
+    <string name="lang_dialog_title">语言</string>
+    <string name="lang_system">跟随系统</string>
+</resources>

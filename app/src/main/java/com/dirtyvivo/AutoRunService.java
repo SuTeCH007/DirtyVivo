@@ -13,7 +13,7 @@ import android.os.IBinder;
 
 /**
  * Foreground service that runs the root+KernelSU flow (manual "run now" or
- * auto-run once Shizuku is up).  Running in a foreground service prevents the
+ * auto-run once Shizuku is up). Running in a foreground service prevents the
  * app process from being frozen when KernelSU Next Manager is brought to the
  * foreground by ksud late-load.
  */
@@ -31,6 +31,11 @@ public class AutoRunService extends Service {
     private String lastNotifText = "";
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase));
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -41,14 +46,15 @@ public class AutoRunService extends Service {
         }
     }
 
-    private Notification build(String title, String text) {
-        Notification.Builder b;
+    private Notification.Builder builder() {
         if (Build.VERSION.SDK_INT >= 26) {
-            b = new Notification.Builder(this, CHANNEL);
-        } else {
-            b = new Notification.Builder(this);
+            return new Notification.Builder(this, CHANNEL);
         }
-        return b.setContentTitle(title)
+        return new Notification.Builder(this);
+    }
+
+    private Notification build(String title, String text) {
+        return builder().setContentTitle(title)
                 .setContentText(text)
                 .setSmallIcon(android.R.drawable.ic_lock_lock)
                 .setOngoing(true)
@@ -67,8 +73,8 @@ public class AutoRunService extends Service {
             return START_NOT_STICKY;
         }
         Notification n = manualRequested
-                ? build("DirtyVivo pracuje…", "Spúšťam kroky (root + KernelSU)")
-                : build("DirtyVivo čaká na Shizuku…", "Spusti Shevery → bezdrôtové ladenie");
+                ? build(getString(R.string.notif_working_title), getString(R.string.notif_working_text))
+                : build(getString(R.string.notif_waiting_title), getString(R.string.notif_waiting_text));
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
@@ -93,16 +99,17 @@ public class AutoRunService extends Service {
             if (!manual && !enabled) break;
 
             if (manual && !ShizukuShell.isRunning()) {
-                notifyDone("Shizuku nebeží — spusti Shevery (bezdrôtové ladenie)");
+                notifyDone(getString(R.string.notif_no_shizuku));
                 break;
             }
             if (manual && !ShizukuShell.isGranted()) {
-                notifyDone("Chýba Shizuku oprávnenie — otvor DirtyVivo a povoľ ho");
+                notifyDone(getString(R.string.notif_no_perm));
                 break;
             }
             if (ShizukuShell.isRunning() && ShizukuShell.isGranted()) {
                 if (RootFlow.isAlreadyRooted()) {
-                    notifyDone("Root / KernelSU je už aktívne");
+                    RootFlow.flog(ctx, "Root / KernelSU is already active — nothing to do.");
+                    notifyDone(getString(R.string.notif_done_already));
                     if (!manual && enabled) {
                         break;
                     }
@@ -112,29 +119,28 @@ public class AutoRunService extends Service {
                 }
                 attempts++;
                 final StringBuilder log = new StringBuilder();
-                updateNotif("DirtyVivo pracuje…", "Spúšťam kroky (root + KernelSU)");
+                updateNotif(getString(R.string.notif_working_title), getString(R.string.notif_working_text));
                 boolean ok = RootFlow.run(ctx, s -> {
                     log.append(s).append('\n');
-                    String step = extractStep(s);
-                    if (step != null) updateNotif("DirtyVivo pracuje…", step);
+                    int stepRes = StepMapper.resForLog(s);
+                    if (stepRes != 0) {
+                        updateNotif(getString(R.string.notif_working_title), getString(stepRes));
+                    }
                 });
                 sp.edit().putString(PREF_LAST_LOG, log.toString()).apply();
                 if (ok) {
-                    notifyDone("Root + KernelSU sú aktívne");
+                    notifyDone(getString(R.string.notif_done_rooted));
                     break;
                 }
                 RootFlow.flog(ctx, "attempt " + attempts + " failed (manual=" + manual + ")");
                 if (manual || attempts >= 2) {
-                    notifyDone("Zlyhalo — otvor DirtyVivo a pozri log");
+                    notifyDone(getString(R.string.notif_failed));
                     break;
                 }
                 sleepQuiet(15000);
                 continue;
             }
             sleepQuiet(2500);
-        }
-        if (!manualRequested && !stop) {
-            // nothing pending; stop foreground
         }
         stopSelf();
     }
@@ -144,13 +150,7 @@ public class AutoRunService extends Service {
             if (text.equals(lastNotifText)) return;
             lastNotifText = text;
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            Notification.Builder b;
-            if (Build.VERSION.SDK_INT >= 26) {
-                b = new Notification.Builder(this, CHANNEL);
-            } else {
-                b = new Notification.Builder(this);
-            }
-            Notification n = b.setContentTitle(title)
+            Notification n = builder().setContentTitle(title)
                     .setContentText(text)
                     .setStyle(new Notification.BigTextStyle().bigText(text))
                     .setSmallIcon(android.R.drawable.ic_lock_lock)
@@ -159,28 +159,6 @@ public class AutoRunService extends Service {
             nm.notify(NOTIF_ID, n);
         } catch (Throwable ignored) {
         }
-    }
-
-    private static String extractStep(String s) {
-        String[] lines = s.split("\n");
-        String best = null;
-        for (String l0 : lines) {
-            String l = l0.trim();
-            if (l.contains("--- krok")) {
-                String t = l.replace("---", "").trim();
-                if (t.startsWith("krok ")) {
-                    t = "Krok " + t.substring(5);
-                }
-                best = t;
-            } else if (l.startsWith("HOTOVO")) {
-                best = "HOTOVO — KernelSU + su aktívne";
-            } else if (l.startsWith("CHYBA") || l.startsWith("ERR:") || l.startsWith("EXCEPTION")) {
-                best = l;
-            } else if (l.startsWith("POZOR")) {
-                best = l;
-            }
-        }
-        return best;
     }
 
     private void sleepQuiet(long ms) {
@@ -193,20 +171,10 @@ public class AutoRunService extends Service {
 
     private void notifyDone(String text) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        Notification n;
-        if (Build.VERSION.SDK_INT >= 26) {
-            n = new Notification.Builder(this, CHANNEL)
-                    .setContentTitle("DirtyVivo")
-                    .setContentText(text)
-                    .setSmallIcon(android.R.drawable.ic_lock_lock)
-                    .build();
-        } else {
-            n = new Notification.Builder(this)
-                    .setContentTitle("DirtyVivo")
-                    .setContentText(text)
-                    .setSmallIcon(android.R.drawable.ic_lock_lock)
-                    .build();
-        }
+        Notification n = builder().setContentTitle("DirtyVivo")
+                .setContentText(text)
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .build();
         nm.notify(NOTIF_ID + 1, n);
     }
 

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DirtyVivo</string>
+    <string name="version">v1.1</string>
+    <string name="menu_cd">Menu</string>
+
+    <!-- status / hero -->
+    <string name="pill_ready">READY</string>
+    <string name="pill_running">RUNNING</string>
+    <string name="pill_rooted">ROOTED</string>
+    <string name="pill_no_shizuku">NO SHIZUKU</string>
+    <string name="pill_permission">PERMISSION</string>
+
+    <string name="headline_rooted">Root active</string>
+    <string name="headline_temp">Temporary root</string>
+    <string name="headline_working">Working…</string>
+
+    <string name="sub_rooted">KernelSU + su working • SELinux Permissive • until reboot.</string>
+    <string name="sub_working">Running exploit → KernelSU. Don\'t leave the app (may take 2–4 min).</string>
+    <string name="sub_no_shizuku">Shizuku is not running — start Shevery and the wireless debugging server.</string>
+    <string name="sub_permission">DirtyVivo has no Shizuku permission — tap here or RUN EXPLOIT.</string>
+    <string name="sub_ready">Ready — press RUN EXPLOIT (exploit → hooks_defend → KernelSU → su).</string>
+
+    <string name="device_fmt">Device: %1$s %2$s</string>
+    <string name="build_fmt">Android %1$s · %2$s</string>
+    <string name="kernel_fmt">Kernel %1$s</string>
+
+    <string name="run_button">▶  RUN EXPLOIT</string>
+    <string name="run_hint">Runs exploit → neutralizes vivo hooks → loads KernelSU → su.</string>
+    <string name="step_working">Working…</string>
+
+    <!-- SU manager card -->
+    <string name="su_manager_title">SU Manager</string>
+    <string name="ksu_msg_missing">KernelSU Next Manager (com.rifsxd.ksunext) is not installed.\nInstall KernelSU Next v3.4.x, then press RUN EXPLOIT.</string>
+    <string name="ksu_msg_active">KernelSU Next Manager is installed and active.\nAllow root for your apps in the Superuser tab.</string>
+    <string name="ksu_msg_installed">KernelSU Next Manager is installed.\nIf it shows “Not installed” before the exploit, that\'s normal — the module is loaded during RUN EXPLOIT (step 5/8).</string>
+    <string name="open_ksu">OPEN KERNELSU NEXT</string>
+
+    <!-- behaviour card -->
+    <string name="behaviour_title">Behaviour</string>
+    <string name="autorun_title">Auto-run on boot</string>
+    <string name="autorun_desc">After unlocking, it waits for Shizuku (Shevery) and runs root automatically.</string>
+
+    <!-- log card -->
+    <string name="log_title">Log</string>
+    <string name="btn_copy_log">COPY</string>
+    <string name="btn_clear_log">CLEAR</string>
+    <string name="footer">Temporary root • gone after reboot\nCVE-2026-99491 / KernelSU Next LKM</string>
+
+    <!-- step labels (notification + in-app progress) -->
+    <string name="step_1">Step 1/8: SELinux → Permissive</string>
+    <string name="step_1b">Step 1b: panic_on_oops → 0</string>
+    <string name="step_2">Step 2/8: disabling vr.ko sys_exit probe</string>
+    <string name="step_3">Step 3/8: finding hooks_defend hooks</string>
+    <string name="step_4">Step 4/8: neutralizing hooks_defend</string>
+    <string name="step_5">Step 5/8: loading KernelSU</string>
+    <string name="step_6">Step 6/8: Permissive again (for ksud)</string>
+    <string name="step_7">Step 7/8: ksud late-load</string>
+    <string name="step_8">Step 8/8: KernelSU Next Manager</string>
+    <string name="step_verify">Verifying…</string>
+    <string name="step_done">DONE — KernelSU + su active</string>
+    <string name="step_failed">Failed — open DirtyVivo and check the log</string>
+
+    <!-- notifications -->
+    <string name="notif_working_title">DirtyVivo is working…</string>
+    <string name="notif_working_text">Running steps (root + KernelSU)</string>
+    <string name="notif_waiting_title">DirtyVivo is waiting for Shizuku…</string>
+    <string name="notif_waiting_text">Start Shevery → Wireless debugging</string>
+    <string name="notif_done_rooted">Root + KernelSU are active</string>
+    <string name="notif_done_already">Root / KernelSU is already active</string>
+    <string name="notif_failed">Failed — open DirtyVivo and check the log</string>
+    <string name="notif_no_shizuku">Shizuku is not running — start Shevery (wireless debugging)</string>
+    <string name="notif_no_perm">Missing Shizuku permission — open DirtyVivo and allow it</string>
+
+    <!-- toasts -->
+    <string name="toast_autorun_on">Auto-run enabled — after boot it waits for Shizuku.</string>
+    <string name="toast_autorun_off">Auto-run disabled.</string>
+    <string name="toast_shizuku_not_running">Shizuku is not running — start Shevery (wireless debugging).</string>
+    <string name="toast_perm_granted">Shizuku permission is already granted.</string>
+    <string name="toast_log_copied">Log copied.</string>
+    <string name="toast_log_cleared">Log cleared.</string>
+    <string name="toast_log_saved_dl">Log saved to Download/%1$s</string>
+    <string name="toast_log_saved_path">Log saved: %1$s</string>
+    <string name="toast_save_failed">Save failed: %1$s</string>
+    <string name="toast_ksu_not_installed">KernelSU Next Manager is not installed.</string>
+    <string name="toast_run_in_progress">A run is already in progress…</string>
+    <string name="toast_service_failed">Couldn\'t start service: %1$s</string>
+    <string name="toast_err">Error: %1$s</string>
+
+    <!-- menu -->
+    <string name="menu_copy_log">Copy log</string>
+    <string name="menu_save_log">Save log to Download</string>
+    <string name="menu_language">Language</string>
+    <string name="menu_about">About</string>
+    <string name="about_title">About</string>
+    <string name="about_message">DirtyVivo v1.1\n\nTemporary root (CVE-2026-99491) + KernelSU Next LKM for vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root and KernelSU live only until reboot.\n• KernelSU Next Manager (com.rifsxd.ksunext) grants root to apps in the Superuser tab.\n• Allow shell (allow_shell=1) is enabled, so su also works for shell/Shizuku.\n• Auto-run on boot waits for Shizuku (Shevery) and runs everything automatically.\n\nUse only on your own device.</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <!-- language picker -->
+    <string name="lang_dialog_title">Language</string>
+    <string name="lang_system">System default</string>
+</resources>

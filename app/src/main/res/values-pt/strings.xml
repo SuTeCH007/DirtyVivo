@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DirtyVivo</string>
+    <string name="version">v1.1</string>
+    <string name="menu_cd">Menu</string>
+
+    <!-- status / hero -->
+    <string name="pill_ready">PRONTO</string>
+    <string name="pill_running">EXECUTANDO</string>
+    <string name="pill_rooted">ROOT</string>
+    <string name="pill_no_shizuku">SEM SHIZUKU</string>
+    <string name="pill_permission">PERMISSÃO</string>
+
+    <string name="headline_rooted">Root ativo</string>
+    <string name="headline_temp">Root temporário</string>
+    <string name="headline_working">Trabalhando…</string>
+
+    <string name="sub_rooted">KernelSU + su funcionando • SELinux Permissive • até reiniciar.</string>
+    <string name="sub_working">Executando exploit → KernelSU. Não saia do app (pode levar 2–4 min).</string>
+    <string name="sub_no_shizuku">Shizuku não está em execução — inicie o Shevery e o servidor de depuração sem fio.</string>
+    <string name="sub_permission">DirtyVivo não tem permissão do Shizuku — toque aqui ou em RUN EXPLOIT.</string>
+    <string name="sub_ready">Pronto — pressione RUN EXPLOIT (exploit → hooks_defend → KernelSU → su).</string>
+
+    <string name="device_fmt">Dispositivo: %1$s %2$s</string>
+    <string name="build_fmt">Android %1$s · %2$s</string>
+    <string name="kernel_fmt">Kernel %1$s</string>
+
+    <string name="run_button">▶  RUN EXPLOIT</string>
+    <string name="run_hint">Executa o exploit → neutraliza os hooks da vivo → carrega o KernelSU → su.</string>
+    <string name="step_working">Trabalhando…</string>
+
+    <!-- SU manager card -->
+    <string name="su_manager_title">Gerenciador SU</string>
+    <string name="ksu_msg_missing">KernelSU Next Manager (com.rifsxd.ksunext) não está instalado.\nInstale o KernelSU Next v3.4.x e pressione RUN EXPLOIT.</string>
+    <string name="ksu_msg_active">KernelSU Next Manager está instalado e ativo.\nConceda root aos seus apps na aba Superuser.</string>
+    <string name="ksu_msg_installed">KernelSU Next Manager está instalado.\nSe mostrar “Not installed” antes do exploit, é normal — o módulo é carregado durante o RUN EXPLOIT (etapa 5/8).</string>
+    <string name="open_ksu">ABRIR KERNELSU NEXT</string>
+
+    <!-- behaviour card -->
+    <string name="behaviour_title">Comportamento</string>
+    <string name="autorun_title">Executar automaticamente ao iniciar</string>
+    <string name="autorun_desc">Após desbloquear, aguarda o Shizuku (Shevery) e executa o root automaticamente.</string>
+
+    <!-- log card -->
+    <string name="log_title">Registro</string>
+    <string name="btn_copy_log">COPIAR</string>
+    <string name="btn_clear_log">LIMPAR</string>
+    <string name="footer">Root temporário • desaparece ao reiniciar\nCVE-2026-99491 / KernelSU Next LKM</string>
+
+    <!-- step labels -->
+    <string name="step_1">Etapa 1/8: SELinux → Permissive</string>
+    <string name="step_1b">Etapa 1b: panic_on_oops → 0</string>
+    <string name="step_2">Etapa 2/8: desativando a sonda sys_exit do vr.ko</string>
+    <string name="step_3">Etapa 3/8: procurando hooks do hooks_defend</string>
+    <string name="step_4">Etapa 4/8: neutralizando o hooks_defend</string>
+    <string name="step_5">Etapa 5/8: carregando o KernelSU</string>
+    <string name="step_6">Etapa 6/8: Permissive novamente (para o ksud)</string>
+    <string name="step_7">Etapa 7/8: ksud late-load</string>
+    <string name="step_8">Etapa 8/8: KernelSU Next Manager</string>
+    <string name="step_verify">Verificando…</string>
+    <string name="step_done">CONCLUÍDO — KernelSU + su ativos</string>
+    <string name="step_failed">Falhou — abra o DirtyVivo e verifique o registro</string>
+
+    <!-- notifications -->
+    <string name="notif_working_title">DirtyVivo trabalhando…</string>
+    <string name="notif_working_text">Executando etapas (root + KernelSU)</string>
+    <string name="notif_waiting_title">DirtyVivo aguardando o Shizuku…</string>
+    <string name="notif_waiting_text">Inicie o Shevery → Depuração sem fio</string>
+    <string name="notif_done_rooted">Root + KernelSU estão ativos</string>
+    <string name="notif_done_already">Root / KernelSU já está ativo</string>
+    <string name="notif_failed">Falhou — abra o DirtyVivo e verifique o registro</string>
+    <string name="notif_no_shizuku">Shizuku não está em execução — inicie o Shevery (depuração sem fio)</string>
+    <string name="notif_no_perm">Permissão do Shizuku ausente — abra o DirtyVivo e conceda</string>
+
+    <!-- toasts -->
+    <string name="toast_autorun_on">Execução automática ativada — aguarda o Shizuku após iniciar.</string>
+    <string name="toast_autorun_off">Execução automática desativada.</string>
+    <string name="toast_shizuku_not_running">Shizuku não está em execução — inicie o Shevery (depuração sem fio).</string>
+    <string name="toast_perm_granted">A permissão do Shizuku já foi concedida.</string>
+    <string name="toast_log_copied">Registro copiado.</string>
+    <string name="toast_log_cleared">Registro limpo.</string>
+    <string name="toast_log_saved_dl">Registro salvo em Download/%1$s</string>
+    <string name="toast_log_saved_path">Registro salvo: %1$s</string>
+    <string name="toast_save_failed">Falha ao salvar: %1$s</string>
+    <string name="toast_ksu_not_installed">KernelSU Next Manager não está instalado.</string>
+    <string name="toast_run_in_progress">Já existe uma execução em andamento…</string>
+    <string name="toast_service_failed">Não foi possível iniciar o serviço: %1$s</string>
+    <string name="toast_err">Erro: %1$s</string>
+
+    <!-- menu -->
+    <string name="menu_copy_log">Copiar registro</string>
+    <string name="menu_save_log">Salvar registro em Download</string>
+    <string name="menu_language">Idioma</string>
+    <string name="menu_about">Sobre</string>
+    <string name="about_title">Sobre</string>
+    <string name="about_message">DirtyVivo v1.1\n\nRoot temporário (CVE-2026-99491) + KernelSU Next LKM para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root e KernelSU existem apenas até reiniciar.\n• KernelSU Next Manager (com.rifsxd.ksunext) concede root aos apps na aba Superuser.\n• Allow shell (allow_shell=1) está ativado, então o su também funciona para shell/Shizuku.\n• A execução automática aguarda o Shizuku (Shevery) e faz tudo sozinha.\n\nUse apenas no seu próprio dispositivo.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
+
+    <!-- language picker -->
+    <string name="lang_dialog_title">Idioma</string>
+    <string name="lang_system">Padrão do sistema</string>
+</resources>

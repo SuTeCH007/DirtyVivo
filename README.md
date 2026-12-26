@@ -1,7 +1,7 @@
 # DirtyVivo
 
-**Temporary root + KernelSU Next pre vivo X200 Pro (V2413 / PD2405F) — Android 17 / OriginOS 7 (17.2.12.1).**
-Root cez CVE-2026-99491, vyradenie vivo `hooks_defend` ochrany a načítanie KernelSU Next LKM — potom `su` funguje v bežných aplikáciách. Po rebooťe všetko zmizne (temporary root).
+**Temporary root + KernelSU Next for the vivo X200 Pro (V2413 / PD2405F) — Android 17 / OriginOS 7 (17.2.12.1).**
+Root via CVE-2026-99491, neutralization of vivo's `hooks_defend` gate, and loading the KernelSU Next LKM — after that, `su` works in regular apps. Everything disappears after a reboot (temporary root).
 
 <p align="center">
   <img src="docs/screenshots/main.png" width="300" alt="DirtyVivo main screen" />
@@ -11,95 +11,101 @@ Root cez CVE-2026-99491, vyradenie vivo `hooks_defend` ochrany a načítanie Ker
 
 ---
 
-## Funkcie
+## Features
 
-- **One-tap exploit** — `▶ RUN EXPLOIT` spraví celý reťazec: SELinux Permissive → vyradí `vr.ko` → nájde a vyradí `hooks_defend.ko` → načíta `kernelsu.ko` → spustí `ksud late-load` → nastaví KernelSU Next Manager.
-- **KernelSU + `su` pre appky** — KernelSU Next Manager (`com.rifsxd.ksunext`) prideľuje root appkám v záložke **Superuser**; `allow_shell=1` je zapnuté, takže `su` funguje aj pre shell/Shizuku.
-- **Auto-run po štarte** — po odomknutí počká na Shizuku (Shevery) a celý proces spustí sám.
-- **Notifikácie s postupom** — foreground notifikácia ukazuje aktuálny krok (Krok 1/8 … 8/8, HOTOVO / chyba).
-- **Log** — monospace log v appke, kopírovanie, uloženie do Download, vyčistenie.
-- **Bez AndroidX** — čistý Android framework (Java + XML), malá APK (~9,5 MB).
-- **Vlastný ochranný mechanizmus** — `panic_on_oops=0` ešte pred rizikovými krokmi (žiadne reštarty pri oops), všetky zápisy sa overujú (`verified=1`) a opakujú.
+- **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure KernelSU Next Manager.
+- **KernelSU + `su` for apps** — KernelSU Next Manager (`com.rifsxd.ksunext`) grants root to apps in the **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
+- **Auto-run on boot** — after unlocking, it waits for Shizuku (Shevery) and runs the whole process automatically.
+- **Step notifications** — the foreground notification shows the current step (Step 1/8 … 8/8, DONE / failed).
+- **7 languages** — English, German, Spanish, Simplified Chinese, French, Portuguese and Russian. Follows the system language by default; change it any time in **⋮ → Language**.
+- **Log** — monospace log view with copy, save to Download, and clear.
+- **No AndroidX** — plain Android framework (Java + XML), small APK (~9.5 MB).
+- **Safety first** — `panic_on_oops=0` is written before risky steps (no reboots on oops), every write is verified (`verified=1`) and retried.
 
-## Požiadavky
+## Requirements
 
-| Čo | Detail |
+| Item | Detail |
 |---|---|
-| Zariadenie | vivo X200 Pro (V2413 / PD2405F), OriginOS 7, build **17.2.12.1** |
-| Kernel | **6.6.127-android15-8-g9219fdbf541a-ab16467006-4k** (adresy v exploite sú pre tento build) |
-| Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) nainštalované, povolené bezdrôtové ladenie, server spustený |
-| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) nainštalovaný |
+| Device | vivo X200 Pro (V2413 / PD2405F), OriginOS 7, build **17.2.12.1** |
+| Kernel | **6.6.127-android15-8-g9219fdbf541a-ab16467006-4k** (the exploit addresses are for this build) |
+| Shizuku | [Shevery](https://github.com/HmnDev-Tech/shevery) (Shizuku fork) installed, wireless debugging enabled, server running |
+| SU Manager | [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) **v3.4.x** (`com.rifsxd.ksunext`) installed |
 | Android | 17 (API 37), minSdk 28 |
 
-> ⚠️ **Iba tento build!** Exploit aj neutralizácia `hooks_defend` používajú adresy a tabuľku symbolov konkrétneho kernelu `6.6.127-android15-8-g9219fdbf541a`. Na inom buildi to nebude fungovať (a môže spôsobiť kernel panic).
+> ⚠️ **This build only!** The exploit and the `hooks_defend` neutralization use addresses and a symbol table for the specific kernel `6.6.127-android15-8-g9219fdbf541a`. They will not work on another build (and may cause a kernel panic).
 
-## Inštalácia
+## Installation
 
-1. Nainštaluj **Shevery** a **KernelSU Next Manager v3.4.x**.
-2. Nainštaluj DirtyVivo APK (build nižšie, alebo z Releases).
-3. Zapni v Shevery **bezdrôtové ladenie** a spusti server cez bezdrôtové ladenie.
+1. Install **Shevery** and **KernelSU Next Manager v3.4.x**.
+2. Install the DirtyVivo APK (build it below, or download it from Releases).
+3. Enable **wireless debugging** in Shevery and start the server.
 
-## Použitie
+## Usage
 
-1. Otvor **DirtyVivo**.
-2. Ak treba, ťukni na stavový pill / `RUN EXPLOIT` a povoľ **Shizuku oprávnenie**.
-3. Stlač **▶ RUN EXPLOIT** (alebo len počkaj, ak máš zapnutý **Auto-run po štarte** a Shevery už beží).
-4. Sleduj notifikáciu / log — kroky:
-   - `1/8` SELinux → Permissive + obnova `initialized`
-   - `1b` `panic_on_oops → 0` (poistka)
-   - `2/8` vypnutie `vr.ko` sys_exit probe
-   - `3/8` hľadanie `hooks_defend` hookov (kprobe read)
-   - `4/8` vyradenie hookov + notifieru
-   - `5/8` načítanie `kernelsu.ko`
-   - `6/8` návrat do Permissive (pre `ksud`)
+1. Open **DirtyVivo**.
+2. If needed, tap the status pill / `RUN EXPLOIT` and allow the **Shizuku permission**.
+3. Press **▶ RUN EXPLOIT** (or just wait if **Auto-run on boot** is enabled and Shevery is already running).
+4. Watch the notification / log — the steps are:
+   - `1/8` SELinux → Permissive + restore `initialized`
+   - `1b` `panic_on_oops → 0` (safety)
+   - `2/8` disable the `vr.ko` sys_exit probe
+   - `3/8` find `hooks_defend` hooks (kprobe read)
+   - `4/8` neutralize hooks + notifier
+   - `5/8` load `kernelsu.ko`
+   - `6/8` Permissive again (for `ksud`)
    - `7/8` `ksud late-load`
-   - `8/8` nastavenie KernelSU Next Manager
-   - `kontrola` `getenforce = Permissive ; su: OK` → **HOTOVO**
-5. Otvor **KernelSU Next** → **Superuser** → povoľ root appkám, ktoré ho potrebujú (napr. Root Checker Basic).
-6. Otestuj: `su -c id` → `uid=0(root)`, context `u:r:ksu:s0`.
+   - `8/8` configure KernelSU Next Manager
+   - `verification` `getenforce = Permissive ; su: OK` → **DONE**
+5. Open **KernelSU Next** → **Superuser** → allow root for the apps that need it (e.g. Root Checker Basic).
+6. Test: `su -c id` → `uid=0(root)`, context `u:r:ksu:s0`.
 
-> **Poznámka:** Kým exploit neprebehne, KernelSU Next Manager ukazuje **„Not installed“** — to je normálne, modul `kernelsu.ko` sa načíta až v kroku 5/8.
+> **Note:** Before the exploit runs, KernelSU Next Manager shows **"Not installed"** — that is normal; the `kernelsu.ko` module is only loaded in step 5/8.
 
-### Auto-run po štarte
+### Auto-run on boot
 
-- Zapni prepínač **Auto-run po štarte**.
-- Po rebooťe: **odomkni telefón** (bez odomknutia sa appky nespustia), spusti **Shevery** + server cez bezdrôtové ladenie.
-- DirtyVivo (foreground service) čaká na Shizuku a potom sám spustí všetky kroky; notifikácia ukazuje postup.
-- Ak niečo zlyhá, telefón sa **nereštartuje** (panic_on_oops=0) — appka to skúsi ešte raz, prípadne ťukni na RUN EXPLOIT a pozri log.
+- Enable the **Auto-run on boot** switch.
+- After a reboot: **unlock the phone** (apps cannot start while locked), then start **Shevery** and the wireless debugging server.
+- DirtyVivo (foreground service) waits for Shizuku and then runs all steps by itself; the notification shows progress.
+- If something fails, the phone does **not** reboot (`panic_on_oops=0`) — the app retries once, or press RUN EXPLOIT and check the log.
 
-## Riešenie problémov
+### Language
 
-| Problém | Riešenie |
+- By default the app follows your system language (if it is one of the supported locales, otherwise English).
+- To change it: **⋮ → Language** → pick one of the 7 languages → **OK**. The choice is saved for the app only.
+
+## Troubleshooting
+
+| Problem | Fix |
 |---|---|
-| KernelSU Next píše „Not installed“ pred exploitom | Normálne — modul sa načíta počas kroku 5/8. |
-| `NO SHIZUKU` / Shizuku nebeží | Spusti Shevery → bezdrôtové ladenie → server. |
-| `PERMISSION` | Ťukni na stavový pill alebo RUN EXPLOIT a povoľ Shizuku oprávnenie. |
-| Appka dlho pracuje (2–4 min) | Exploit zápisy sú flaky — appka ich overuje a opakuje; nechaj to bežať. |
-| Systém je rozbitý (`Found 0 services`, nejde bežný reštart) | Podrž **Power + Volume Down** ~10–15 s (hardvérový reboot). |
-| `su` funguje len pre shell | V KernelSU Next → Superuser povoľ konkrétnu appku. |
-| Root zmizol po rebooťe | Temporary root — spusti exploit znova (alebo zapni Auto-run). |
+| KernelSU Next shows "Not installed" before the exploit | Normal — the module is loaded in step 5/8. |
+| `NO SHIZUKU` / Shizuku is not running | Start Shevery → Wireless debugging → server. |
+| `PERMISSION` | Tap the status pill or RUN EXPLOIT and allow the Shizuku permission. |
+| The app works for a long time (2–4 min) | Exploit writes are flaky — the app verifies and retries them; let it run. |
+| System is broken (`Found 0 services`, normal reboot fails) | Hold **Power + Volume Down** for ~10–15 s (hardware reboot). |
+| `su` works only for shell | In KernelSU Next → Superuser, allow the specific app. |
+| Root disappeared after reboot | Temporary root — run the exploit again (or enable Auto-run). |
 
-## Ako to funguje (skrátene)
+## How it works (short version)
 
-1. **CVE-2026-99491** — uhid fake Wacom touch+pad → UAF `input_dev` → skb spray → write primitive (8 nulových bajtov alebo fixed word na ľubovoľnú kernel adresu).
-2. **SELinux** — zero `selinux_state.enforcing` (+ obnova `initialized=0x05` fixed wordom na `selinux_state+1`).
-3. **`vr.ko`** — zero `__tracepoint_sys_exit.funcs` (zabije sys_exit killer pre uid 0).
-4. **`hooks_defend.ko`** — kprobe-based kernel read cez tracefs (`@adresa` fetcharg) nájde jeho kprobes/notifier; zero `pre_handler` polí, `module_notify_list.head`, `panic_on_oops`.
-5. **KernelSU Next LKM** — `kernelsu.ko` s upraveným vermagic; vlastný loader vyrieši 227 neexportovaných symbolov cez statickú tabuľku + KASLR slide a zavolá `init_module`.
-6. **`ksud late-load`** — nainštaluje `/data/adb/ksud`, sepolicy, feature inicializáciu.
-7. **Manager** — supercall `CHANGE_MANAGER_UID` nastaví UID KernelSU Next Manager (`com.rifsxd.ksunext`), ten dostane driver fd a spravuje allowlist.
+1. **CVE-2026-99491** — UHID fake Wacom touch+pad → `input_dev` UAF → skb spray → write primitive (8 zero bytes or a fixed word to an arbitrary kernel address).
+2. **SELinux** — zero `selinux_state.enforcing` (+ restore `initialized=0x05` with a fixed word at `selinux_state+1`).
+3. **`vr.ko`** — zero `__tracepoint_sys_exit.funcs` (disables the sys_exit killer for uid 0).
+4. **`hooks_defend.ko`** — kprobe-based kernel read via tracefs (`@address` fetcharg) finds its kprobes/notifier; zero the `pre_handler` fields, `module_notify_list.head`, `panic_on_oops`.
+5. **KernelSU Next LKM** — `kernelsu.ko` with patched vermagic; a custom loader resolves 227 non-exported symbols via a static table + KASLR slide and calls `init_module`.
+6. **`ksud late-load`** — installs `/data/adb/ksud`, sepolicy, feature initialization.
+7. **Manager** — supercall `CHANGE_MANAGER_UID` sets the KernelSU Next Manager UID (`com.rifsxd.ksunext`), which then receives the driver fd and manages the allowlist.
 
-Viac v [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Build
 
-Požiadavky: JDK 17, Android SDK (compileSdk 36), Android NDK r28, Python 3.
+Requirements: JDK 17, Android SDK (compileSdk 36), Android NDK r28, Python 3.
 
 ```bash
-# 1) závislosti (kernelsu.ko z KernelSU-Next v3.4.2 + vermagic patch, ksud z manager APK)
+# 1) dependencies (kernelsu.ko from KernelSU-Next v3.4.2 + vermagic patch, ksud from manager APK)
 python3 tools/fetch-deps.py
 
-# 2) natívne binárky do app/src/main/assets
+# 2) native binaries into app/src/main/assets
 ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/28.2.13676358" bash tools/build.sh
 
 # 3) APK
@@ -109,17 +115,17 @@ JAVA_HOME=/path/to/jdk17 ./gradlew :app:assembleDebug
 
 ## Credits
 
-- **gsmchen** — [CVE-2026-99491-SAMSUNG-S25-POC](https://github.com/gsmchen/CVE-2026-99491-SAMSUNG-S25-POC), z ktorého je adaptovaný exploit (`vivo_exp.c`).
-- **ShiYue207** — [vivo-gate-research](https://github.com/ShiYue207/vivo-gate-research) (analýza `hooks_defend.ko` / `bsp_security`).
-- **kailashrs** — [pd2454-kernelsu-runner](https://github.com/kailashrs/pd2454-kernelsu-runner) (inšpirácia pre neutralizáciu `hooks_defend` a late-load KernelSU).
+- **gsmchen** — [CVE-2026-99491-SAMSUNG-S25-POC](https://github.com/gsmchen/CVE-2026-99491-SAMSUNG-S25-POC), the exploit adapted in `vivo_exp.c`.
+- **ShiYue207** — [vivo-gate-research](https://github.com/ShiYue207/vivo-gate-research) (analysis of `hooks_defend.ko` / `bsp_security`).
+- **kailashrs** — [pd2454-kernelsu-runner](https://github.com/kailashrs/pd2454-kernelsu-runner) (inspiration for neutralizing `hooks_defend` and KernelSU late-load).
 - **KernelSU-Next** — LKM `kernelsu.ko`, `ksud`, Manager (GPL-2.0).
-- **Shizuku / Shevery** — shell (uid 2000) prístup.
-- **Dirty Frag** — inšpirácia pre UI.
+- **Shizuku / Shevery** — shell (uid 2000) access.
+- **Dirty Frag** — UI inspiration.
 
-## Licencia
+## License
 
-GPL-2.0-only — viď [LICENSE](LICENSE).
+GPL-2.0-only — see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-Projekt je určený na vzdelávacie a výskumné účely na **vlastnom zariadení**. Temporary root je efemérny (zmizne po rebooťe), môže spôsobiť nestabilitu systému alebo stratu dát. Autor neručí za žiadne škody ani za porušenie záruk či zákonov. Nepoužívaj na zariadeniach, ktoré nevlastníš.
+This project is for educational and research purposes on **your own device**. Temporary root is ephemeral (gone after reboot) and may cause system instability or data loss. The author is not responsible for any damage or for warranty/law violations. Do not use it on devices you do not own.
