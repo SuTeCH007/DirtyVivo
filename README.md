@@ -30,7 +30,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 
 ## Features
 
-- **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu.ko` → run `ksud late-load` → configure the SU manager.
+- **One-tap exploit** — `▶ RUN EXPLOIT` runs the whole chain: SELinux Permissive → disable `vr.ko` → find and neutralize `hooks_defend.ko` → load `kernelsu*.ko` → run `ksud late-load` → configure the SU manager.
 - **KernelSU + `su` for apps** — grants root to apps in the manager's **Superuser** tab; `allow_shell=1` is enabled, so `su` also works for shell/Shizuku.
 - **Profiles + hard build gate** — refuses to run unless the device is vivo V2413 on a supported firmware profile:
   - `PD2405F_EX_A_17.2.12.1.W30` — kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`) — **tested on a real device by the author**
@@ -83,7 +83,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
    - `2/8` disable the `vr.ko` sys_exit probe
    - `3/8` find `hooks_defend` hooks (kprobe read; expects 11 targets)
    - `4/8` neutralize hooks + notifier
-   - `5/8` load `kernelsu.ko`
+   - `5/8` load `kernelsu*.ko`
    - `6/8` Permissive again (for `ksud`)
    - `7/8` RO protection, optional module disable, `ksud late-load`
    - `8/8` configure SU manager + verify it received the `ksu_driver` fd

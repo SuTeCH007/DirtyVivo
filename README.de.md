@@ -30,7 +30,7 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 
 ## Funktionen
 
-- **Ein-Tap-Exploit** — `▶ RUN EXPLOIT` führt die ganze Kette aus: SELinux Permissive → `vr.ko` deaktivieren → `hooks_defend.ko` finden und neutralisieren → `kernelsu.ko` laden → `ksud late-load` ausführen → SU-Manager konfigurieren.
+- **Ein-Tap-Exploit** — `▶ RUN EXPLOIT` führt die ganze Kette aus: SELinux Permissive → `vr.ko` deaktivieren → `hooks_defend.ko` finden und neutralisieren → `kernelsu*.ko` laden → `ksud late-load` ausführen → SU-Manager konfigurieren.
 - **KernelSU + `su` für Apps** — erteilt Root für Apps im Tab **Superuser** des Managers; `allow_shell=1` ist aktiv, daher funktioniert `su` auch für Shell/Shizuku.
 - **Profile + hartes Build-Gate** — verweigert die Ausführung, außer das Gerät ist ein vivo V2413 mit unterstütztem Firmware-Profil:
   - `PD2405F_EX_A_17.2.12.1.W30` — Kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`) — **vom Autor auf einem echten Gerät getestet**
