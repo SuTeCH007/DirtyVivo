@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.2</string>
+    <string name="version">v1.6.3</string>
     <string name="menu_cd">菜单</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">语言</string>
     <string name="menu_about">关于</string>
     <string name="about_title">关于</string>
-    <string name="about_message">DirtyVivo v1.6.2\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="about_message">DirtyVivo v1.6.3\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
 
@@ -116,4 +116,40 @@
     <string name="manager_badge_fmt">当前 SU 管理器：%1$s\n%2$s · %3$s</string>
     <string name="lkm_official_label">官方 KernelSU LKM</string>
     <string name="lkm_next_label">KernelSU Next LKM</string>
+    <string name="quick_actions_title">快捷操作</string>
+    <string name="qa_copy_cmd">复制 su -c id</string>
+    <string name="qa_clean_temp">清理临时文件</string>
+    <string name="qa_clean_ksu">清理 KernelSU 数据</string>
+    <string name="qa_copied">命令已复制。</string>
+    <string name="qa_temp_cleaned">临时文件已清理。</string>
+    <string name="qa_temp_clean_failed">清理临时文件失败。</string>
+    <string name="qa_ksu_confirm_title">清理 KernelSU 数据？</string>
+    <string name="qa_ksu_confirm_msg">将删除 /data/adb/ksu 和 /data/adb/ksud（白名单、配置、ksud）。/data/adb/modules 中已安装的模块会保留。Root 在重启前仍然有效。</string>
+    <string name="qa_ksu_cleaned">KernelSU 数据已清理。Root 在重启前仍然有效。</string>
+    <string name="qa_ksu_clean_failed">清理 KernelSU 数据失败。</string>
+    <string name="log_filter_hint">筛选日志…</string>
+    <string name="log_mode_full">完整</string>
+    <string name="log_mode_steps">步骤</string>
+    <string name="log_steps_empty">没有匹配的日志行。</string>
+    <string name="menu_amoled">AMOLED 纯黑</string>
+    <string name="toast_amoled_on">已启用 AMOLED 纯黑。</string>
+    <string name="toast_amoled_off">已关闭 AMOLED 纯黑。</string>
+    <string name="menu_check_updates">检查更新</string>
+    <string name="update_up_to_date">已是最新版本（%1$s）。</string>
+    <string name="update_available_title">有可用更新</string>
+    <string name="update_available_msg">新版本 %1$s 可用（当前已安装：%2$s）。</string>
+    <string name="update_open">打开 Release</string>
+    <string name="update_check_failed">检查更新失败：%1$s</string>
+    <string name="menu_share_diag">分享诊断信息</string>
+    <string name="share_diag_title">分享诊断信息</string>
+    <string name="menu_cleanup_guide">清理 / 卸载指南</string>
+    <string name="cleanup_guide_title">清理 / 卸载指南</string>
+    <string name="cleanup_guide_msg">卸载 DirtyVivo 时 Android 会自动删除其应用数据。重启前可以清理：
+
+• /data/local/tmp 中的临时文件 — 下方按钮。
+• KernelSU 持久数据 /data/adb/ksu 和 /data/adb/ksud — 快捷操作 → 清理 KernelSU 数据。
+• /data/adb/modules 中已安装的模块 — 请手动保留或删除。
+
+重启后内核模块、root、Permissive 模式和 RO 保护都会消失。Bootloader 保持锁定。</string>
+    <string name="cleanup_open_app_info">应用信息</string>
 </resources>

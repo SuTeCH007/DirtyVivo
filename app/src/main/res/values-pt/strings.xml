@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.2</string>
+    <string name="version">v1.6.3</string>
     <string name="menu_cd">Menu</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">Idioma</string>
     <string name="menu_about">Sobre</string>
     <string name="about_title">Sobre</string>
-    <string name="about_message">DirtyVivo v1.6.2\n\nRoot temporário (CVE-2026-99491) + LKM KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root e KernelSU existem apenas até reiniciar.\n• Gerenciadores SU suportados: KernelSU oficial v3.3.x (me.weishu.kernelsu) e KernelSU Next v3.4.x (com.rifsxd.ksunext). A aba Superuser deles concede root aos apps.\n• Allow shell (allow_shell=1) está ativado, então o su também funciona para shell/Shizuku.\n• A execução automática aguarda o Shizuku (Shevery) e faz tudo sozinha.\n\nUse apenas no seu próprio dispositivo.</string>
+    <string name="about_message">DirtyVivo v1.6.3\n\nRoot temporário (CVE-2026-99491) + LKM KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root e KernelSU existem apenas até reiniciar.\n• Gerenciadores SU suportados: KernelSU oficial v3.3.x (me.weishu.kernelsu) e KernelSU Next v3.4.x (com.rifsxd.ksunext). A aba Superuser deles concede root aos apps.\n• Allow shell (allow_shell=1) está ativado, então o su também funciona para shell/Shizuku.\n• A execução automática aguarda o Shizuku (Shevery) e faz tudo sozinha.\n\nUse apenas no seu próprio dispositivo.</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
 
@@ -116,4 +116,40 @@
     <string name="manager_badge_fmt">Gerenciador SU ativo: %1$s\n%2$s · %3$s</string>
     <string name="lkm_official_label">LKM oficial do KernelSU</string>
     <string name="lkm_next_label">LKM do KernelSU Next</string>
+    <string name="quick_actions_title">Ações rápidas</string>
+    <string name="qa_copy_cmd">COPIAR su -c id</string>
+    <string name="qa_clean_temp">LIMPAR ARQUIVOS TEMP</string>
+    <string name="qa_clean_ksu">LIMPAR DADOS DO KERNELSU</string>
+    <string name="qa_copied">Comando copiado.</string>
+    <string name="qa_temp_cleaned">Arquivos temporários limpos.</string>
+    <string name="qa_temp_clean_failed">Falha ao limpar arquivos temporários.</string>
+    <string name="qa_ksu_confirm_title">Limpar dados do KernelSU?</string>
+    <string name="qa_ksu_confirm_msg">Apaga /data/adb/ksu e /data/adb/ksud (allowlist, perfis, ksud). Os módulos instalados em /data/adb/modules são mantidos. O root permanece ativo até reiniciar.</string>
+    <string name="qa_ksu_cleaned">Dados do KernelSU limpos. O root permanece ativo até reiniciar.</string>
+    <string name="qa_ksu_clean_failed">Falha ao limpar dados do KernelSU.</string>
+    <string name="log_filter_hint">Filtrar registro…</string>
+    <string name="log_mode_full">COMPLETO</string>
+    <string name="log_mode_steps">ETAPAS</string>
+    <string name="log_steps_empty">Nenhuma linha correspondente.</string>
+    <string name="menu_amoled">Preto AMOLED</string>
+    <string name="toast_amoled_on">Preto AMOLED ativado.</string>
+    <string name="toast_amoled_off">Preto AMOLED desativado.</string>
+    <string name="menu_check_updates">Verificar atualizações</string>
+    <string name="update_up_to_date">Você está atualizado (%1$s).</string>
+    <string name="update_available_title">Atualização disponível</string>
+    <string name="update_available_msg">A nova versão %1$s está disponível (instalada: %2$s).</string>
+    <string name="update_open">Abrir release</string>
+    <string name="update_check_failed">Falha ao verificar atualizações: %1$s</string>
+    <string name="menu_share_diag">Compartilhar diagnóstico</string>
+    <string name="share_diag_title">Compartilhar diagnóstico</string>
+    <string name="menu_cleanup_guide">Guia de limpeza / desinstalação</string>
+    <string name="cleanup_guide_title">Guia de limpeza / desinstalação</string>
+    <string name="cleanup_guide_msg">Desinstalar o DirtyVivo remove automaticamente os dados do app. Antes de reiniciar você pode limpar:
+
+• Arquivos temporários em /data/local/tmp — botão abaixo.
+• Dados do KernelSU /data/adb/ksu e /data/adb/ksud — Ações rápidas → Limpar dados do KernelSU.
+• Módulos instalados em /data/adb/modules — mantenha ou remova manualmente.
+
+Após reiniciar, o módulo do kernel, o root, o modo Permissive e a proteção RO desaparecem. O bootloader continua bloqueado.</string>
+    <string name="cleanup_open_app_info">Info do app</string>
 </resources>

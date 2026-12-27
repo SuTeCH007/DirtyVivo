@@ -59,6 +59,7 @@ public final class RootFlow {
                 return false;
             }
             running = true;
+            runStartMs = System.currentTimeMillis();
         }
         ShizukuShell.Logger fl = s -> {
             flog(ctx, s);
@@ -74,14 +75,18 @@ public final class RootFlow {
         } finally {
             flog(ctx, "=== end run ===");
             running = false;
+            runStartMs = 0;
             // Leave no staged binaries, /data/local/tmp/ksud copy or legacy debug files behind.
             cleanupOldTmp();
         }
     }
 
     private static volatile boolean running = false;
+    private static volatile long runStartMs = 0;
 
     public static boolean isRunning() { return running; }
+
+    public static long runStartMs() { return runStartMs; }
 
     /** Runs a command as real root through KernelSU's su (allow_shell=1). */
     private static String suRoot(String cmd, long timeoutMs, ShizukuShell.Logger log) throws Exception {
@@ -166,14 +171,17 @@ public final class RootFlow {
         log.log("KernelSU modules disabled: " + out.trim());
     }
 
-    private static void cleanupOldTmp() {
+    /** Removes staged /data/local/tmp files and legacy debug artifacts; returns true on success. */
+    public static boolean cleanupOldTmp() {
         try {
             ShizukuShell.exec("rm -f /data/local/tmp/dv_* "
                     + "/data/local/tmp/kslide /data/local/tmp/raw_dump.bin "
                     + "/data/local/tmp/child_state.txt /data/local/tmp/root_result.txt "
                     + "/data/local/tmp/trace_dump.txt /data/local/tmp/audit_x "
                     + "/data/local/tmp/boot_a.bin", 15000, null);
-        } catch (Throwable ignored) {
+            return true;
+        } catch (Throwable t) {
+            return false;
         }
     }
 

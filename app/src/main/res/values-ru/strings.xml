@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.2</string>
+    <string name="version">v1.6.3</string>
     <string name="menu_cd">Меню</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.6.2\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.6.3\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -116,4 +116,40 @@
     <string name="manager_badge_fmt">Активный SU-менеджер: %1$s\n%2$s · %3$s</string>
     <string name="lkm_official_label">официальный LKM KernelSU</string>
     <string name="lkm_next_label">LKM KernelSU Next</string>
+    <string name="quick_actions_title">Быстрые действия</string>
+    <string name="qa_copy_cmd">КОПИРОВАТЬ su -c id</string>
+    <string name="qa_clean_temp">ОЧИСТИТЬ ВРЕМЕННЫЕ ФАЙЛЫ</string>
+    <string name="qa_clean_ksu">ОЧИСТИТЬ ДАННЫЕ KERNELSU</string>
+    <string name="qa_copied">Команда скопирована.</string>
+    <string name="qa_temp_cleaned">Временные файлы очищены.</string>
+    <string name="qa_temp_clean_failed">Не удалось очистить временные файлы.</string>
+    <string name="qa_ksu_confirm_title">Очистить данные KernelSU?</string>
+    <string name="qa_ksu_confirm_msg">Удаляет /data/adb/ksu и /data/adb/ksud (allowlist, профили, ksud). Установленные модули в /data/adb/modules сохраняются. Root остаётся активным до перезагрузки.</string>
+    <string name="qa_ksu_cleaned">Данные KernelSU очищены. Root остаётся активным до перезагрузки.</string>
+    <string name="qa_ksu_clean_failed">Не удалось очистить данные KernelSU.</string>
+    <string name="log_filter_hint">Фильтр журнала…</string>
+    <string name="log_mode_full">ПОЛНЫЙ</string>
+    <string name="log_mode_steps">ШАГИ</string>
+    <string name="log_steps_empty">Нет подходящих строк.</string>
+    <string name="menu_amoled">AMOLED-чёрный</string>
+    <string name="toast_amoled_on">AMOLED-чёрный включён.</string>
+    <string name="toast_amoled_off">AMOLED-чёрный выключен.</string>
+    <string name="menu_check_updates">Проверить обновления</string>
+    <string name="update_up_to_date">У вас актуальная версия (%1$s).</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_available_msg">Доступна новая версия %1$s (установлена: %2$s).</string>
+    <string name="update_open">Открыть релиз</string>
+    <string name="update_check_failed">Ошибка проверки обновлений: %1$s</string>
+    <string name="menu_share_diag">Поделиться диагностикой</string>
+    <string name="share_diag_title">Поделиться диагностикой</string>
+    <string name="menu_cleanup_guide">Очистка / удаление</string>
+    <string name="cleanup_guide_title">Очистка / удаление</string>
+    <string name="cleanup_guide_msg">При удалении DirtyVivo Android автоматически удаляет данные приложения. Перед перезагрузкой можно очистить:
+
+• Временные файлы в /data/local/tmp — кнопка ниже.
+• Данные KernelSU /data/adb/ksu и /data/adb/ksud — Быстрые действия → Очистить данные KernelSU.
+• Установленные модули в /data/adb/modules — оставьте или удалите вручную.
+
+После перезагрузки модуль ядра, root, Permissive и RO-защита исчезнут. Загрузчик останется заблокированным.</string>
+    <string name="cleanup_open_app_info">О приложении</string>
 </resources>

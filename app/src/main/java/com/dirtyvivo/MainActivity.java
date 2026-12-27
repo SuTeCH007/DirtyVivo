@@ -8,6 +8,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.net.Uri;
@@ -17,8 +18,16 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.text.Editable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
+import android.view.HapticFeedbackConstants;
 import android.view.Menu;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
@@ -31,12 +40,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import rikka.shizuku.Shizuku;
 
@@ -46,6 +60,9 @@ public class MainActivity extends Activity {
     private static final int C_YELLOW = 0xFFFFC857;
     private static final int C_GREY = 0xFF9AA0A8;
     private static final int C_RED = 0xFFFF5A5F;
+    private static final int C_WHITE = 0xFFF2F3F5;
+    private static final String PREF_AMOLED = "amoled";
+    private static final String PREF_LOG_STEPS = "log_steps_only";
 
     private TextView tvStatusPill;
     private View statusDot;
@@ -58,6 +75,7 @@ public class MainActivity extends Activity {
     private View stepBox;
     private TextView tvStep;
     private TextView tvStepPercent;
+    private TextView tvStepTimer;
     private ProgressBar progressBar;
     private int lastStepRes = 0;
     private int lastPercent = 0;
@@ -66,6 +84,14 @@ public class MainActivity extends Activity {
     private TextView tvManagerInfo;
     private TextView btnOpenKsu;
     private TextView btnPickManager;
+    private View cardQuickActions;
+    private View cardHero, cardManager, cardBehaviour, cardLog;
+    private ScrollView rootScroll;
+    private TextView btnQaOpen, btnQaCopyCmd, btnQaCleanTemp, btnQaCleanKsu;
+    private EditText etLogFilter;
+    private TextView btnLogMode;
+    private boolean logStepsOnly = false;
+    private String lastRawLog = "";
     private Switch swAutorun;
     private Switch swDisableModules;
     private SuManager.Entry suManager;
@@ -110,12 +136,25 @@ public class MainActivity extends Activity {
         stepBox = findViewById(R.id.stepBox);
         tvStep = findViewById(R.id.tvStep);
         tvStepPercent = findViewById(R.id.tvStepPercent);
+        tvStepTimer = findViewById(R.id.tvStepTimer);
         progressBar = findViewById(R.id.progressBar);
         btnRun = findViewById(R.id.btnRun);
         tvKsuDesc = findViewById(R.id.tvKsuDesc);
         tvManagerInfo = findViewById(R.id.tvManagerInfo);
         btnOpenKsu = findViewById(R.id.btnOpenKsu);
         btnPickManager = findViewById(R.id.btnPickManager);
+        cardQuickActions = findViewById(R.id.cardQuickActions);
+        cardHero = findViewById(R.id.cardHero);
+        cardManager = findViewById(R.id.cardManager);
+        cardBehaviour = findViewById(R.id.cardBehaviour);
+        cardLog = findViewById(R.id.cardLog);
+        rootScroll = findViewById(R.id.rootScroll);
+        btnQaOpen = findViewById(R.id.btnQaOpen);
+        btnQaCopyCmd = findViewById(R.id.btnQaCopyCmd);
+        btnQaCleanTemp = findViewById(R.id.btnQaCleanTemp);
+        btnQaCleanKsu = findViewById(R.id.btnQaCleanKsu);
+        etLogFilter = findViewById(R.id.etLogFilter);
+        btnLogMode = findViewById(R.id.btnLogMode);
         swAutorun = findViewById(R.id.swAutorun);
         swDisableModules = findViewById(R.id.swDisableModules);
         tvLog = findViewById(R.id.tvLog);
@@ -126,9 +165,31 @@ public class MainActivity extends Activity {
 
         fillDeviceInfo();
 
-        btnRun.setOnClickListener(v -> startFlow());
+        applyTheme();
+        btnRun.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            startFlow();
+        });
         btnOpenKsu.setOnClickListener(v -> openManager());
+        tvManagerInfo.setOnClickListener(v -> openManager());
         btnPickManager.setOnClickListener(v -> showManagerDialog());
+        btnQaOpen.setOnClickListener(v -> openManager());
+        btnQaCopyCmd.setOnClickListener(v -> copyText("su -c id", getString(R.string.qa_copied)));
+        btnQaCleanTemp.setOnClickListener(v -> cleanTempFiles());
+        btnQaCleanKsu.setOnClickListener(v -> confirmCleanKsuData());
+        logStepsOnly = sp.getBoolean(PREF_LOG_STEPS, false);
+        btnLogMode.setText(logStepsOnly ? R.string.log_mode_steps : R.string.log_mode_full);
+        btnLogMode.setOnClickListener(v -> {
+            logStepsOnly = !logStepsOnly;
+            sp.edit().putBoolean(PREF_LOG_STEPS, logStepsOnly).apply();
+            btnLogMode.setText(logStepsOnly ? R.string.log_mode_steps : R.string.log_mode_full);
+            applyLogFilter();
+        });
+        etLogFilter.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int s, int e, int a) {}
+            @Override public void onTextChanged(CharSequence c, int s, int e, int a) {}
+            @Override public void afterTextChanged(Editable e) { applyLogFilter(); }
+        });
         statusPill.setOnClickListener(v -> {
             if (!ShizukuShell.isRunning()) {
                 toast(getString(R.string.toast_shizuku_not_running));
@@ -198,12 +259,26 @@ public class MainActivity extends Activity {
 
     private void fillDeviceInfo() {
         try {
-            tvDevice.setText(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL));
-            tvBuild.setText(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY));
+            String dev = Build.MANUFACTURER + " " + Build.MODEL;
+            tvDevice.setText(highlightValue(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL), dev));
+            tvBuild.setText(highlightValue(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY), Build.DISPLAY));
             String k = System.getProperty("os.version", "6.6.127");
-            tvKernel.setText(getString(R.string.kernel_fmt, k));
+            tvKernel.setText(highlightValue(getString(R.string.kernel_fmt, k), k));
         } catch (Throwable ignored) {
         }
+    }
+
+    /** Label stays white; only the value part is highlighted yellow. */
+    private CharSequence highlightValue(String full, String value) {
+        SpannableString ss = new SpannableString(full);
+        int idx = value == null || value.isEmpty() ? -1 : full.indexOf(value);
+        if (idx < 0) {
+            ss.setSpan(new ForegroundColorSpan(C_WHITE), 0, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return ss;
+        }
+        if (idx > 0) ss.setSpan(new ForegroundColorSpan(C_WHITE), 0, idx, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new ForegroundColorSpan(C_YELLOW), idx, idx + value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return ss;
     }
 
     private void toast(String s) {
@@ -213,6 +288,16 @@ public class MainActivity extends Activity {
     private void tick() {
         updateStatus();
         refreshLogFromFile();
+        updateRunTimer();
+    }
+
+    private void updateRunTimer() {
+        if (RootFlow.isRunning() && RootFlow.runStartMs() > 0) {
+            long sec = Math.max(0, (System.currentTimeMillis() - RootFlow.runStartMs()) / 1000);
+            tvStepTimer.setText(String.format(Locale.US, "%02d:%02d", sec / 60, sec % 60));
+        } else {
+            tvStepTimer.setText("00:00");
+        }
     }
 
     private void refreshManager() {
@@ -323,6 +408,7 @@ public class MainActivity extends Activity {
                 tvStepPercent.setText("0%");
                 tvStepPercent.setAlpha(1f);
                 progressBar.setProgress(0);
+                tvStepTimer.setText("00:00");
                 stepBox.animate().cancel();
                 stepBox.setVisibility(View.VISIBLE);
                 stepBox.setAlpha(0f);
@@ -349,6 +435,7 @@ public class MainActivity extends Activity {
             ksuMsg = getString(R.string.ksu_msg_installed);
         }
         tvKsuDesc.setText(ksuMsg);
+        cardQuickActions.setVisibility(rooted && supported ? View.VISIBLE : View.GONE);
     }
 
     private void refreshLogFromFile() {
@@ -371,9 +458,9 @@ public class MainActivity extends Activity {
             }
             if (!s.equals(lastShownLog)) {
                 lastShownLog = s;
-                tvLog.setText(s);
+                lastRawLog = s;
+                applyLogFilter();
                 updateStepText(s);
-                logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
             }
         } catch (Throwable ignored) {
         }
@@ -499,7 +586,8 @@ public class MainActivity extends Activity {
             if (f.exists()) f.delete();
             sp.edit().remove(AutoRunService.PREF_LAST_LOG).apply();
             lastShownLog = "";
-            tvLog.setText("");
+            lastRawLog = "";
+            applyLogFilter();
             toast(getString(R.string.toast_log_cleared));
         } catch (Throwable e) {
             toast(getString(R.string.toast_err, String.valueOf(e)));
@@ -507,7 +595,7 @@ public class MainActivity extends Activity {
     }
 
     private void saveLog() {
-        String log = currentLog();
+        String log = lastRawLog != null && !lastRawLog.isEmpty() ? lastRawLog : currentLog();
         String name = "dirtyvivo-log-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".txt";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -533,24 +621,258 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void applyLogFilter() {
+        if (tvLog == null) return;
+        String raw = lastRawLog == null ? "" : lastRawLog;
+        String q = etLogFilter == null || etLogFilter.getText() == null ? ""
+                : etLogFilter.getText().toString().trim().toLowerCase(Locale.ROOT);
+        StringBuilder out = new StringBuilder();
+        for (String line : raw.split("\n")) {
+            if (logStepsOnly && !isStepLine(line)) continue;
+            if (!q.isEmpty() && !line.toLowerCase(Locale.ROOT).contains(q)) continue;
+            out.append(line).append('\n');
+        }
+        tvLog.setText(out.length() == 0 ? (raw.isEmpty() ? "" : getString(R.string.log_steps_empty)) : out.toString());
+        logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private static boolean isStepLine(String line) {
+        String l = line.toLowerCase(Locale.ROOT);
+        return l.contains("--- step") || l.contains("--- repair") || l.contains("=== start run")
+                || l.contains("=== end run") || l.contains("done:") || l.contains("error:")
+                || l.contains("warning:") || l.contains("root shell") || l.contains("targets to neutralize")
+                || l.contains("selinux permissive") || l.contains("kernelsu module loaded")
+                || l.contains("su manager:") || l.contains("profile:") || l.contains("lkm:")
+                || l.contains("getenforce") || l.contains("[loader]") || l.contains("retrying write");
+    }
+
+    private void applyTheme() {
+        if (!sp.getBoolean(PREF_AMOLED, false)) return;
+        rootScroll.setBackgroundColor(0xFF000000);
+        for (View v : new View[]{cardHero, cardManager, cardQuickActions, cardBehaviour, cardLog}) {
+            if (v != null && v.getBackground() != null) v.getBackground().mutate().setTint(0xFF000000);
+        }
+        if (logScroll.getBackground() != null) logScroll.getBackground().mutate().setTint(0xFF000000);
+        if (stepBox.getBackground() != null) stepBox.getBackground().mutate().setTint(0xFF080808);
+        if (etLogFilter.getBackground() != null) etLogFilter.getBackground().mutate().setTint(0xFF060606);
+    }
+
+    private void copyText(String text, String toastText) {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("DirtyVivo", text));
+            toast(toastText);
+        } catch (Throwable e) {
+            toast(getString(R.string.toast_err, String.valueOf(e)));
+        }
+    }
+
+    private void cleanTempFiles() {
+        if (!ShizukuShell.isRunning() || !ShizukuShell.isGranted()) {
+            toast(getString(R.string.toast_shizuku_not_running));
+            return;
+        }
+        new Thread(() -> {
+            boolean ok = RootFlow.cleanupOldTmp();
+            runOnUiThread(() -> toast(getString(ok ? R.string.qa_temp_cleaned : R.string.qa_temp_clean_failed)));
+        }, "dv-clean-temp").start();
+    }
+
+    private void confirmCleanKsuData() {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.qa_ksu_confirm_title)
+                .setMessage(R.string.qa_ksu_confirm_msg)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (d, w) -> cleanKsuData())
+                .show();
+    }
+
+    private void cleanKsuData() {
+        if (!ShizukuShell.isRunning() || !ShizukuShell.isGranted()) {
+            toast(getString(R.string.toast_shizuku_not_running));
+            return;
+        }
+        new Thread(() -> {
+            boolean ok;
+            try {
+                String out = ShizukuShell.exec("/system/bin/su -c 'rm -rf /data/adb/ksu /data/adb/ksud; echo done'", 15000, null);
+                ok = out.contains("done");
+            } catch (Throwable t) {
+                ok = false;
+            }
+            final boolean res = ok;
+            runOnUiThread(() -> toast(getString(res ? R.string.qa_ksu_cleaned : R.string.qa_ksu_clean_failed)));
+        }, "dv-clean-ksu").start();
+    }
+
+    private String currentVersionName() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pi.versionName == null ? getString(R.string.version) : pi.versionName;
+        } catch (Throwable t) {
+            return getString(R.string.version);
+        }
+    }
+
+    private String loadRawLog() {
+        if (lastRawLog != null && !lastRawLog.isEmpty()) return lastRawLog;
+        try {
+            File f = new File(getFilesDir(), "flow.log");
+            if (f.exists()) {
+                try (FileInputStream in = new FileInputStream(f)) {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] b = new byte[4096];
+                    int n;
+                    while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+                    return new String(bo.toByteArray(), "UTF-8");
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return "";
+    }
+
+    private void shareDiagnostics() {
+        String log = loadRawLog();
+        if (log.length() > 20000) log = log.substring(log.length() - 20000);
+        DeviceSupport.Profile prof = DeviceSupport.current();
+        StringBuilder sb = new StringBuilder();
+        sb.append("DirtyVivo diagnostics\n");
+        sb.append("Version: ").append(currentVersionName()).append('\n');
+        sb.append(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL)).append('\n');
+        sb.append(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY)).append('\n');
+        sb.append(getString(R.string.kernel_fmt, DeviceSupport.kernelRelease())).append('\n');
+        sb.append("Profile: ").append(prof == null ? "unsupported" : prof.id + " / " + prof.kernelRelease).append('\n');
+        if (suManager != null) {
+            String lkm = getString(SuManager.usesOfficialLkm(suManager.packageName)
+                    ? R.string.lkm_official_label : R.string.lkm_next_label);
+            sb.append("SU manager: ").append(suManager.label).append(" (").append(suManager.packageName)
+                    .append(") / ").append(lkm).append('\n');
+        }
+        sb.append('\n').append("--- flow.log tail ---\n").append(log);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_SUBJECT, "DirtyVivo diagnostics");
+        send.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.share_diag_title)));
+        } catch (Throwable e) {
+            toast(getString(R.string.toast_err, String.valueOf(e)));
+        }
+    }
+
+    private static int compareVersions(String a, String b) {
+        String[] pa = a.replaceAll("^[vV]", "").split("[^0-9]+");
+        String[] pb = b.replaceAll("^[vV]", "").split("[^0-9]+");
+        int n = Math.max(pa.length, pb.length);
+        for (int i = 0; i < n; i++) {
+            int x = 0, y = 0;
+            try { x = i < pa.length && !pa[i].isEmpty() ? Integer.parseInt(pa[i]) : 0; } catch (Throwable ignored) {}
+            try { y = i < pb.length && !pb[i].isEmpty() ? Integer.parseInt(pb[i]) : 0; } catch (Throwable ignored) {}
+            if (x != y) return Integer.compare(x, y);
+        }
+        return 0;
+    }
+
+    private void checkUpdates() {
+        final String current = currentVersionName();
+        new Thread(() -> {
+            try {
+                URL url = new URL("https://api.github.com/repos/SuTeCH007/DirtyVivo/releases/latest");
+                HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                c.setRequestProperty("User-Agent", "DirtyVivo/" + current);
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                String body;
+                try (InputStream in = c.getInputStream()) {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] b = new byte[4096];
+                    int n;
+                    while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+                    body = new String(bo.toByteArray(), "UTF-8");
+                } finally {
+                    c.disconnect();
+                }
+                Matcher tm = Pattern.compile("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+                Matcher hm = Pattern.compile("\"html_url\"\\s*:\\s*\"([^\"]+)\"").matcher(body);
+                if (!tm.find()) throw new Exception("no tag_name");
+                final String latest = tm.group(1);
+                final String html = hm.find() ? hm.group(1) : "https://github.com/SuTeCH007/DirtyVivo/releases/latest";
+                runOnUiThread(() -> {
+                    if (compareVersions(latest, current) > 0) {
+                        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                                .setTitle(R.string.update_available_title)
+                                .setMessage(getString(R.string.update_available_msg, latest, current))
+                                .setNegativeButton(R.string.cancel, null)
+                                .setPositiveButton(R.string.update_open, (d, w) -> {
+                                    try {
+                                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(html)));
+                                    } catch (Throwable e) {
+                                        toast(getString(R.string.toast_err, String.valueOf(e)));
+                                    }
+                                }).show();
+                    } else {
+                        toast(getString(R.string.update_up_to_date, current));
+                    }
+                });
+            } catch (Throwable t) {
+                runOnUiThread(() -> toast(getString(R.string.update_check_failed, String.valueOf(t))));
+            }
+        }, "dv-update-check").start();
+    }
+
+    private void showCleanupGuide() {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.cleanup_guide_title)
+                .setMessage(R.string.cleanup_guide_msg)
+                .setNeutralButton(R.string.qa_clean_temp, (d, w) -> cleanTempFiles())
+                .setPositiveButton(R.string.cleanup_open_app_info, (d, w) -> {
+                    try {
+                        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } catch (Throwable e) {
+                        toast(getString(R.string.toast_err, String.valueOf(e)));
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
     private void showMenu(View anchor) {
         PopupMenu pm = new PopupMenu(this, anchor);
         Menu m = pm.getMenu();
         m.add(0, 1, 0, getString(R.string.menu_copy_log));
         m.add(0, 2, 1, getString(R.string.menu_save_log));
-        m.add(0, 3, 2, getString(R.string.menu_language));
-        m.add(0, 4, 3, getString(R.string.menu_about));
+        m.add(0, 3, 2, getString(R.string.menu_share_diag));
+        m.add(0, 4, 3, getString(R.string.menu_language));
+        m.add(0, 5, 4, getString(R.string.menu_check_updates));
+        m.add(0, 6, 5, getString(R.string.menu_amoled));
+        m.add(0, 7, 6, getString(R.string.menu_cleanup_guide));
+        m.add(0, 8, 7, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: copyLog(); return true;
                 case 2: saveLog(); return true;
-                case 3: showLanguageDialog(); return true;
-                case 4: showAbout(); return true;
+                case 3: shareDiagnostics(); return true;
+                case 4: showLanguageDialog(); return true;
+                case 5: checkUpdates(); return true;
+                case 6: {
+                    boolean on = !sp.getBoolean(PREF_AMOLED, false);
+                    sp.edit().putBoolean(PREF_AMOLED, on).apply();
+                    toast(getString(on ? R.string.toast_amoled_on : R.string.toast_amoled_off));
+                    recreate();
+                    return true;
+                }
+                case 7: showCleanupGuide(); return true;
+                case 8: showAbout(); return true;
             }
             return false;
         });
         pm.show();
     }
+
 
     private void showLanguageDialog() {
         String[] labels = new String[LocaleHelper.SUPPORTED_TAGS.length + 1];

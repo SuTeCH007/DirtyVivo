@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.2</string>
+    <string name="version">v1.6.3</string>
     <string name="menu_cd">Menu</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">Language</string>
     <string name="menu_about">About</string>
     <string name="about_title">About</string>
-    <string name="about_message">DirtyVivo v1.6.2\n\nTemporary root (CVE-2026-99491) + KernelSU LKM for vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root and KernelSU live only until reboot.\n• Supported SU managers: official KernelSU v3.3.x (me.weishu.kernelsu) and KernelSU Next v3.4.x (com.rifsxd.ksunext). Their Superuser tab grants root to apps.\n• Allow shell (allow_shell=1) is enabled, so su also works for shell/Shizuku.\n• Auto-run on boot waits for Shizuku (Shevery) and runs everything automatically.\n\nUse only on your own device.</string>
+    <string name="about_message">DirtyVivo v1.6.3\n\nTemporary root (CVE-2026-99491) + KernelSU LKM for vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root and KernelSU live only until reboot.\n• Supported SU managers: official KernelSU v3.3.x (me.weishu.kernelsu) and KernelSU Next v3.4.x (com.rifsxd.ksunext). Their Superuser tab grants root to apps.\n• Allow shell (allow_shell=1) is enabled, so su also works for shell/Shizuku.\n• Auto-run on boot waits for Shizuku (Shevery) and runs everything automatically.\n\nUse only on your own device.</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
 
@@ -116,4 +116,40 @@
     <string name="manager_badge_fmt">Active SU manager: %1$s\n%2$s · %3$s</string>
     <string name="lkm_official_label">official KernelSU LKM</string>
     <string name="lkm_next_label">KernelSU Next LKM</string>
+    <string name="quick_actions_title">Quick actions</string>
+    <string name="qa_copy_cmd">COPY su -c id</string>
+    <string name="qa_clean_temp">CLEAN TEMP FILES</string>
+    <string name="qa_clean_ksu">CLEAN KERNELSU DATA</string>
+    <string name="qa_copied">Command copied.</string>
+    <string name="qa_temp_cleaned">Temporary files cleaned.</string>
+    <string name="qa_temp_clean_failed">Failed to clean temp files.</string>
+    <string name="qa_ksu_confirm_title">Clean KernelSU data?</string>
+    <string name="qa_ksu_confirm_msg">This deletes /data/adb/ksu and /data/adb/ksud (allowlist, profiles, ksud). Installed modules in /data/adb/modules are kept. Root stays active until reboot.</string>
+    <string name="qa_ksu_cleaned">KernelSU data cleaned. Root stays active until reboot.</string>
+    <string name="qa_ksu_clean_failed">Failed to clean KernelSU data.</string>
+    <string name="log_filter_hint">Filter log…</string>
+    <string name="log_mode_full">FULL</string>
+    <string name="log_mode_steps">STEPS</string>
+    <string name="log_steps_empty">No matching log lines.</string>
+    <string name="menu_amoled">AMOLED black</string>
+    <string name="toast_amoled_on">AMOLED black enabled.</string>
+    <string name="toast_amoled_off">AMOLED black disabled.</string>
+    <string name="menu_check_updates">Check for updates</string>
+    <string name="update_up_to_date">You are up to date (%1$s).</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_msg">New version %1$s is available (installed: %2$s).</string>
+    <string name="update_open">Open release</string>
+    <string name="update_check_failed">Update check failed: %1$s</string>
+    <string name="menu_share_diag">Share diagnostics</string>
+    <string name="share_diag_title">Share diagnostics</string>
+    <string name="menu_cleanup_guide">Cleanup / uninstall guide</string>
+    <string name="cleanup_guide_title">Cleanup / uninstall guide</string>
+    <string name="cleanup_guide_msg">Uninstalling DirtyVivo removes its own app data automatically. Before rebooting you can clean:
+
+• Temporary files in /data/local/tmp — button below.
+• KernelSU persistent data /data/adb/ksu and /data/adb/ksud — Quick actions → Clean KernelSU data.
+• Installed KernelSU modules in /data/adb/modules — keep or remove manually.
+
+After a reboot the kernel module, root, Permissive mode and RO protection disappear. The bootloader stays locked.</string>
+    <string name="cleanup_open_app_info">App info</string>
 </resources>

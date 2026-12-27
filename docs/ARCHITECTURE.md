@@ -159,6 +159,8 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - Supported locales: `values` (English), `values-de`, `values-es`, `values-zh-rCN`, `values-fr`,
   `values-pt`, `values-ru`.
 - `StepMapper` converts RootFlow log markers to localized step labels for notifications and the in-app progress box.
+- Hero info: labels stay white, only the values (`vivo V2413`, build id, kernel release) and the app version are yellow.
+- UI extras (v1.6.3): live `mm:ss` run timer, logo next to the title, highlighted active SU manager + LKM badge (tap opens the manager), Quick actions card when rooted (open manager, copy `su -c id`, clean temp files, clean KernelSU data), log filter + FULL/STEPS mode, AMOLED black toggle, diagnostics share, GitHub release update check, and cleanup/uninstall guide.
 
 ## Files
 
