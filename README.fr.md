@@ -21,13 +21,11 @@ Le root est **éphémère** : un redémarrage remet le téléphone dans un état
 > **Réalité :** malgré l'inspiration DirtyFrag/DFRoot, DirtyVivo **n'est pas sans Shizuku** aujourd'hui. CVE-2026-99491 exige `/dev/uhid` et tracefs brut, inaccessibles à une application non fiable sur ce build, et le chemin accessible aux applications CVE-2026-43284 est déjà corrigé dans ce noyau. Voir [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="300" alt="Écran principal DirtyVivo" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/log.png" width="300" alt="Journal DirtyVivo" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/light.png" width="300" alt="Thème clair DirtyVivo" />
+  <img src="docs/screenshots/main.png" width="200" alt="Écran principal DirtyVivo" />
+  &nbsp;
+  <img src="docs/screenshots/log.png" width="200" alt="Journal DirtyVivo" />
+  &nbsp;
+  <img src="docs/screenshots/light.png" width="200" alt="Thème clair DirtyVivo" />
 </p>
 
 ---

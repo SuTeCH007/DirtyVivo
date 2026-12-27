@@ -21,13 +21,11 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 > **Realitätscheck:** Trotz der DirtyFrag/DFRoot-Inspiration ist DirtyVivo heute **nicht Shizuku-frei**. CVE-2026-99491 benötigt `/dev/uhid` und rohes Tracefs, worauf eine nicht vertrauenswürdige App auf diesem Build nicht zugreifen kann, und der app-zugängliche Weg CVE-2026-43284 ist in diesem Kernel bereits gepatcht. Siehe [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="300" alt="DirtyVivo Hauptbildschirm" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/log.png" width="300" alt="DirtyVivo Protokoll" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/light.png" width="300" alt="DirtyVivo helles Thema" />
+  <img src="docs/screenshots/main.png" width="200" alt="DirtyVivo Hauptbildschirm" />
+  &nbsp;
+  <img src="docs/screenshots/log.png" width="200" alt="DirtyVivo Protokoll" />
+  &nbsp;
+  <img src="docs/screenshots/light.png" width="200" alt="DirtyVivo helles Thema" />
 </p>
 
 ---

@@ -21,13 +21,11 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 > **实际情况：** 尽管受到 DirtyFrag/DFRoot 启发，DirtyVivo 目前**仍离不开 Shizuku**。CVE-2026-99491 需要 `/dev/uhid` 和原始 tracefs，普通应用在此版本上无法访问；而普通应用可用的 CVE-2026-43284 路径已在此内核中修复。详见 [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md)。
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="300" alt="DirtyVivo 主界面" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/log.png" width="300" alt="DirtyVivo 日志" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/light.png" width="300" alt="DirtyVivo 浅色主题" />
+  <img src="docs/screenshots/main.png" width="200" alt="DirtyVivo 主界面" />
+  &nbsp;
+  <img src="docs/screenshots/log.png" width="200" alt="DirtyVivo 日志" />
+  &nbsp;
+  <img src="docs/screenshots/light.png" width="200" alt="DirtyVivo 浅色主题" />
 </p>
 
 ---

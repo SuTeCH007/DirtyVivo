@@ -21,13 +21,11 @@ Root **временный**: перезагрузка возвращает те�
 > **Реальность:** несмотря на вдохновение DirtyFrag/DFRoot, DirtyVivo сегодня **не работает без Shizuku**. CVE-2026-99491 требует `/dev/uhid` и сырой tracefs, недоступные обычному приложению на этой сборке, а доступный приложениям путь CVE-2026-43284 уже исправлен в этом ядре. См. [docs/NO-SHIZUKU.md](docs/NO-SHIZUKU.md).
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="300" alt="Главный экран DirtyVivo" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/log.png" width="300" alt="Журнал DirtyVivo" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/light.png" width="300" alt="Светлая тема DirtyVivo" />
+  <img src="docs/screenshots/main.png" width="200" alt="Главный экран DirtyVivo" />
+  &nbsp;
+  <img src="docs/screenshots/log.png" width="200" alt="Журнал DirtyVivo" />
+  &nbsp;
+  <img src="docs/screenshots/light.png" width="200" alt="Светлая тема DirtyVivo" />
 </p>
 
 ---
