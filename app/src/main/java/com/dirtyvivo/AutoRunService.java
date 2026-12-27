@@ -23,6 +23,7 @@ public class AutoRunService extends Service {
     public static final String PREF_LAST_LOG = "last_log";
     public static final String PREF_DISABLE_MODULES = "disable_modules";
     public static final String PREF_AUTORUN_FAILS = "autorun_fail_count";
+    public static final String PREF_PARKED = "parked";
     public static final String EXTRA_RUN_NOW = "run_now";
     private static final String CHANNEL = "dirtyvivo_autorun";
     private static final int NOTIF_ID = 1001;
@@ -105,6 +106,12 @@ public class AutoRunService extends Service {
                 notifyDone(getString(R.string.notif_unsupported));
                 break;
             }
+            DeviceSupport.Profile devProf = DeviceSupport.current();
+            if (!manual && devProf != null && !devProf.tested) {
+                RootFlow.flog(ctx, "auto-run skipped: untested firmware profile " + devProf.id);
+                notifyDone(getString(R.string.notif_untested));
+                break;
+            }
             if (!manual && sp.getInt(PREF_AUTORUN_FAILS, 0) >= 2) {
                 sp.edit().putBoolean(PREF_AUTORUN, false).apply();
                 notifyDone(getString(R.string.notif_autorun_disabled));
@@ -140,7 +147,9 @@ public class AutoRunService extends Service {
                         updateNotif(getString(R.string.notif_working_title), getString(stepRes));
                     }
                 });
-                sp.edit().putString(PREF_LAST_LOG, log.toString()).apply();
+                String fullLog = log.toString();
+                if (fullLog.length() > 32768) fullLog = fullLog.substring(fullLog.length() - 32768);
+                sp.edit().putString(PREF_LAST_LOG, fullLog).apply();
                 if (ok) {
                     sp.edit().putInt(PREF_AUTORUN_FAILS, 0).apply();
                     notifyDone(getString(R.string.notif_done_rooted));
@@ -148,7 +157,8 @@ public class AutoRunService extends Service {
                 }
                 RootFlow.flog(ctx, "attempt " + attempts + " failed (manual=" + manual + ")");
                 if (manual) {
-                    notifyDone(getString(R.string.notif_failed));
+                    boolean parked = sp.getBoolean(PREF_PARKED, false);
+                    notifyDone(getString(parked ? R.string.notif_parked : R.string.notif_failed));
                     break;
                 }
                 int fails = sp.getInt(PREF_AUTORUN_FAILS, 0) + 1;
@@ -156,7 +166,8 @@ public class AutoRunService extends Service {
                 if (fails >= 2 || attempts >= 2) {
                     sp.edit().putBoolean(PREF_AUTORUN, false).apply();
                     RootFlow.flog(ctx, "auto-run disabled after " + fails + " failed run(s)");
-                    notifyDone(getString(R.string.notif_autorun_disabled));
+                    boolean parked = sp.getBoolean(PREF_PARKED, false);
+                    notifyDone(getString(parked ? R.string.notif_parked : R.string.notif_autorun_disabled));
                     break;
                 }
                 sleepQuiet(15000);

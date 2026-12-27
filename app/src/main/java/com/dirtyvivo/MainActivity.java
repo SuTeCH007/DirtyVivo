@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
     private TextView tvDevice;
     private TextView tvBuild;
     private TextView tvKernel;
+    private TextView tvProfile;
     private View stepBox;
     private TextView tvStep;
     private TextView tvStepPercent;
@@ -86,6 +87,9 @@ public class MainActivity extends Activity {
     private TextView btnLogMode;
     private boolean logStepsOnly = false;
     private String lastRawLog = "";
+    private boolean cachedRooted = false;
+    private long lastRootCheckMs = 0;
+    private boolean parkedDialogShown = false;
     private Switch swAutorun;
     private Switch swDisableModules;
     private SuManager.Entry suManager;
@@ -128,6 +132,7 @@ public class MainActivity extends Activity {
         tvDevice = findViewById(R.id.tvDevice);
         tvBuild = findViewById(R.id.tvBuild);
         tvKernel = findViewById(R.id.tvKernel);
+        tvProfile = findViewById(R.id.tvProfile);
         stepBox = findViewById(R.id.stepBox);
         tvStep = findViewById(R.id.tvStep);
         tvStepPercent = findViewById(R.id.tvStepPercent);
@@ -243,6 +248,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        lastRootCheckMs = 0;
+        parkedDialogShown = false;
         refreshManager();
         ui.post(poller);
     }
@@ -260,6 +267,10 @@ public class MainActivity extends Activity {
             tvBuild.setText(highlightValue(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY), Build.DISPLAY));
             String k = System.getProperty("os.version", "6.6.127");
             tvKernel.setText(highlightValue(getString(R.string.kernel_fmt, k), k));
+            DeviceSupport.Profile prof = DeviceSupport.current();
+            String pv = prof == null ? getString(R.string.profile_unsupported_value)
+                    : getString(prof.tested ? R.string.profile_new_value : R.string.profile_old_value);
+            tvProfile.setText(highlightValue(getString(R.string.profile_fmt, pv), pv));
         } catch (Throwable ignored) {
         }
     }
@@ -285,6 +296,7 @@ public class MainActivity extends Activity {
         updateStatus();
         refreshLogFromFile();
         updateRunTimer();
+        maybeShowParkedDialog();
     }
 
     private void updateRunTimer() {
@@ -303,8 +315,10 @@ public class MainActivity extends Activity {
             tvManagerInfo.setText(R.string.manager_not_found);
         } else {
             boolean official = SuManager.usesOfficialLkm(suManager.packageName);
-            String lkm = getString(official ? R.string.lkm_official_label : R.string.lkm_next_label);
-            tvManagerInfo.setTextColor(getColor(R.color.lime));
+            boolean known = SuManager.isKnownManager(suManager.packageName);
+            String lkm = getString(official ? R.string.lkm_official_label
+                    : (known ? R.string.lkm_next_label : R.string.lkm_untested_label));
+            tvManagerInfo.setTextColor(getColor(known ? R.color.lime : R.color.yellow));
             tvManagerInfo.setText(getString(R.string.manager_badge_fmt,
                     suManager.label, suManager.packageName, lkm));
         }
@@ -344,10 +358,18 @@ public class MainActivity extends Activity {
         boolean granted = ShizukuShell.isGranted();
         boolean rooted = false;
         if (!running && granted && supported) {
-            try {
-                rooted = RootFlow.isAlreadyRooted();
-            } catch (Throwable ignored) {
+            long now = System.currentTimeMillis();
+            if (lastRootCheckMs == 0 || now - lastRootCheckMs > 5000) {
+                try {
+                    cachedRooted = RootFlow.isAlreadyRooted();
+                } catch (Throwable ignored) {
+                    cachedRooted = false;
+                }
+                lastRootCheckMs = now;
             }
+            rooted = cachedRooted;
+        } else {
+            cachedRooted = false;
         }
 
         int color;
@@ -394,6 +416,7 @@ public class MainActivity extends Activity {
 
         if (running != lastRunning) {
             lastRunning = running;
+            lastRootCheckMs = 0;
             if (running) {
                 lastStepRes = 0;
                 lastPercent = 0;
@@ -529,6 +552,20 @@ public class MainActivity extends Activity {
             toast(getString(R.string.toast_run_in_progress));
             return;
         }
+        DeviceSupport.Profile prof = DeviceSupport.current();
+        if (prof != null && !prof.tested) {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(R.string.untested_title)
+                    .setMessage(R.string.untested_msg)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.untested_continue, (d, w) -> doStartFlow())
+                    .show();
+            return;
+        }
+        doStartFlow();
+    }
+
+    private void doStartFlow() {
         if (suManager == null) {
             toast(getString(R.string.manager_not_found));
             return;
@@ -543,6 +580,26 @@ public class MainActivity extends Activity {
         }
         RootFlow.flog(this, "=== Run started: root + KernelSU ===");
         startService(AutoRunService.EXTRA_RUN_NOW, true);
+    }
+
+    private void maybeShowParkedDialog() {
+        if (parkedDialogShown || RootFlow.isRunning()) return;
+        if (!sp.getBoolean(AutoRunService.PREF_PARKED, false)) {
+            parkedDialogShown = false;
+            return;
+        }
+        parkedDialogShown = true;
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.parked_title)
+                .setMessage(R.string.parked_msg)
+                .setPositiveButton(R.string.parked_repair, (d, w) -> {
+                    parkedDialogShown = false;
+                    RootFlow.requestRepair();
+                    startFlow();
+                })
+                .setNeutralButton(R.string.parked_open_manager, (d, w) -> openManager())
+                .setNegativeButton(R.string.parked_later, null)
+                .show();
     }
 
     private void openManager() {
@@ -895,7 +952,9 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 case 9: {
-                    ThemeHelper.setLight(this, !light);
+                    boolean newLight = !light;
+                    ThemeHelper.setLight(this, newLight);
+                    if (newLight) ThemeHelper.setAmoled(this, false);
                     recreate();
                     return true;
                 }

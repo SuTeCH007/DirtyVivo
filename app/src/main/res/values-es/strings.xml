@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.4</string>
+    <string name="version">v1.6.6</string>
     <string name="menu_cd">Menú</string>
 
     <!-- status / hero -->
@@ -17,7 +17,7 @@
 
     <string name="sub_rooted">KernelSU + su funcionando • SELinux Permissive • hasta reiniciar.</string>
     <string name="sub_working">Ejecutando exploit → KernelSU. No salgas de la app (puede tardar 2–4 min).</string>
-    <string name="sub_no_shizuku">Shizuku no está en ejecución — inicia Shevery y el servidor de depuración inalámbrica.</string>
+    <string name="sub_no_shizuku">Shizuku no está en ejecución — inicia Shizuku (p. ej. Shevery) y el servidor de depuración inalámbrica.</string>
     <string name="sub_permission">DirtyVivo no tiene permiso de Shizuku — toca aquí o pulsa RUN EXPLOIT.</string>
     <string name="sub_ready">Listo — pulsa RUN EXPLOIT (exploit → hooks_defend → KernelSU → su).</string>
 
@@ -38,7 +38,7 @@
     <!-- behaviour card -->
     <string name="behaviour_title">Comportamiento</string>
     <string name="autorun_title">Auto-inicio al arrancar</string>
-    <string name="autorun_desc">Tras desbloquear, espera a Shizuku (Shevery) y ejecuta root automáticamente.</string>
+    <string name="autorun_desc">Tras desbloquear, espera a Shizuku (p. ej. Shizuku (p. ej. Shevery)) y ejecuta root automáticamente.</string>
 
     <!-- log card -->
     <string name="log_title">Registro</string>
@@ -64,17 +64,17 @@
     <string name="notif_working_title">DirtyVivo está trabajando…</string>
     <string name="notif_working_text">Ejecutando pasos (root + KernelSU)</string>
     <string name="notif_waiting_title">DirtyVivo espera a Shizuku…</string>
-    <string name="notif_waiting_text">Inicia Shevery → Depuración inalámbrica</string>
+    <string name="notif_waiting_text">Inicia Shizuku (p. ej. Shevery) → Depuración inalámbrica</string>
     <string name="notif_done_rooted">Root + KernelSU están activos</string>
     <string name="notif_done_already">Root / KernelSU ya está activo</string>
     <string name="notif_failed">Error — abre DirtyVivo y revisa el registro</string>
-    <string name="notif_no_shizuku">Shizuku no está en ejecución — inicia Shevery (depuración inalámbrica)</string>
+    <string name="notif_no_shizuku">Shizuku no está en ejecución — inicia Shizuku (p. ej. Shevery) (depuración inalámbrica)</string>
     <string name="notif_no_perm">Falta el permiso de Shizuku — abre DirtyVivo y concédelo</string>
 
     <!-- toasts -->
     <string name="toast_autorun_on">Auto-inicio activado — tras arrancar espera a Shizuku.</string>
     <string name="toast_autorun_off">Auto-inicio desactivado.</string>
-    <string name="toast_shizuku_not_running">Shizuku no está en ejecución — inicia Shevery (depuración inalámbrica).</string>
+    <string name="toast_shizuku_not_running">Shizuku no está en ejecución — inicia Shizuku (p. ej. Shevery) (depuración inalámbrica).</string>
     <string name="toast_perm_granted">El permiso de Shizuku ya está concedido.</string>
     <string name="toast_log_copied">Registro copiado.</string>
     <string name="toast_log_cleared">Registro borrado.</string>
@@ -92,7 +92,7 @@
     <string name="menu_language">Idioma</string>
     <string name="menu_about">Acerca de</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_message">DirtyVivo v1.6.4\n\nRoot temporal (CVE-2026-99491) + LKM de KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• Gestores SU compatibles: KernelSU oficial v3.3.x (me.weishu.kernelsu) y KernelSU Next v3.4.x (com.rifsxd.ksunext). Su pestaña Superuser concede root a las apps.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (Shevery) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
+    <string name="about_message">DirtyVivo v1.6.6\n\nRoot temporal (CVE-2026-99491) + LKM de KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• Gestores SU compatibles: KernelSU oficial v3.3.x (me.weishu.kernelsu) y KernelSU Next v3.4.x (com.rifsxd.ksunext). Su pestaña Superuser concede root a las apps.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (p. ej. Shizuku (p. ej. Shevery)) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
 
@@ -154,4 +154,19 @@ Tras reiniciar desaparecen el módulo del kernel, el root, el modo Permissive y 
     <string name="cleanup_open_app_info">Info de la app</string>
     <string name="theme_toggle_cd">Cambiar tema oscuro/claro</string>
     <string name="menu_light_theme">Tema claro</string>
+    <string name="lkm_untested_label">gestor no probado · LKM de KernelSU Next</string>
+    <string name="profile_fmt">Perfil: %1$s</string>
+    <string name="profile_new_value">nuevo (probado)</string>
+    <string name="profile_old_value">antiguo (no probado)</string>
+    <string name="profile_unsupported_value">no compatible</string>
+    <string name="untested_title">Perfil de firmware no probado</string>
+    <string name="untested_msg">Este perfil se derivó solo de imágenes completas de firmware y el autor nunca lo probó en un dispositivo real. La ejecución puede fallar, dejar el sistema inestable o causar un kernel panic. Continúa bajo tu propio riesgo.</string>
+    <string name="untested_continue">Continuar</string>
+    <string name="notif_untested">Perfil de firmware no probado — abre DirtyVivo e inicia manualmente</string>
+    <string name="notif_parked">Estado parcial de root (PARKED) — abre DirtyVivo, no reinicies aún</string>
+    <string name="parked_title">PARKED — estado parcial de root</string>
+    <string name="parked_msg">El módulo KernelSU ya está cargado en este arranque, pero su o la configuración del gestor SU no terminó. No reinicies aún. Puedes intentar Reparar (ejecuta ksud/gestor sin el exploit), abrir el gestor SU o compartir el diagnóstico.</string>
+    <string name="parked_repair">Reparar</string>
+    <string name="parked_open_manager">Abrir gestor</string>
+    <string name="parked_later">Más tarde</string>
 </resources>

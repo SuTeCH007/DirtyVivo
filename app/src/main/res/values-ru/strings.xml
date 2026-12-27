@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.4</string>
+    <string name="version">v1.6.6</string>
     <string name="menu_cd">Меню</string>
 
     <!-- status / hero -->
@@ -17,7 +17,7 @@
 
     <string name="sub_rooted">KernelSU + su работают • SELinux Permissive • до перезагрузки.</string>
     <string name="sub_working">Выполняется exploit → KernelSU. Не выходите из приложения (может занять 2–4 мин).</string>
-    <string name="sub_no_shizuku">Shizuku не запущен — запустите Shevery и сервер беспроводной отладки.</string>
+    <string name="sub_no_shizuku">Shizuku не запущен — запустите Shizuku (например, Shevery) и сервер беспроводной отладки.</string>
     <string name="sub_permission">У DirtyVivo нет разрешения Shizuku — нажмите сюда или RUN EXPLOIT.</string>
     <string name="sub_ready">Готово — нажмите RUN EXPLOIT (exploit → hooks_defend → KernelSU → su).</string>
 
@@ -38,7 +38,7 @@
     <!-- behaviour card -->
     <string name="behaviour_title">Поведение</string>
     <string name="autorun_title">Автозапуск после загрузки</string>
-    <string name="autorun_desc">После разблокировки ждёт Shizuku (Shevery) и автоматически запускает root.</string>
+    <string name="autorun_desc">После разблокировки ждёт Shizuku (например, Shizuku (например, Shevery)) и автоматически запускает root.</string>
 
     <!-- log card -->
     <string name="log_title">Журнал</string>
@@ -64,17 +64,17 @@
     <string name="notif_working_title">DirtyVivo работает…</string>
     <string name="notif_working_text">Выполняются шаги (root + KernelSU)</string>
     <string name="notif_waiting_title">DirtyVivo ждёт Shizuku…</string>
-    <string name="notif_waiting_text">Запустите Shevery → Беспроводная отладка</string>
+    <string name="notif_waiting_text">Запустите Shizuku (например, Shevery) → Беспроводная отладка</string>
     <string name="notif_done_rooted">Root + KernelSU активны</string>
     <string name="notif_done_already">Root / KernelSU уже активен</string>
     <string name="notif_failed">Ошибка — откройте DirtyVivo и проверьте журнал</string>
-    <string name="notif_no_shizuku">Shizuku не запущен — запустите Shevery (беспроводная отладка)</string>
+    <string name="notif_no_shizuku">Shizuku не запущен — запустите Shizuku (например, Shevery) (беспроводная отладка)</string>
     <string name="notif_no_perm">Нет разрешения Shizuku — откройте DirtyVivo и разрешите</string>
 
     <!-- toasts -->
     <string name="toast_autorun_on">Автозапуск включён — после загрузки ждёт Shizuku.</string>
     <string name="toast_autorun_off">Автозапуск выключен.</string>
-    <string name="toast_shizuku_not_running">Shizuku не запущен — запустите Shevery (беспроводная отладка).</string>
+    <string name="toast_shizuku_not_running">Shizuku не запущен — запустите Shizuku (например, Shevery) (беспроводная отладка).</string>
     <string name="toast_perm_granted">Разрешение Shizuku уже выдано.</string>
     <string name="toast_log_copied">Журнал скопирован.</string>
     <string name="toast_log_cleared">Журнал очищен.</string>
@@ -92,7 +92,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.6.4\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.6.6\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (например, Shizuku (например, Shevery)) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -154,4 +154,19 @@
     <string name="cleanup_open_app_info">О приложении</string>
     <string name="theme_toggle_cd">Переключить тёмную/светлую тему</string>
     <string name="menu_light_theme">Светлая тема</string>
+    <string name="lkm_untested_label">непроверенный менеджер · LKM KernelSU Next</string>
+    <string name="profile_fmt">Профиль: %1$s</string>
+    <string name="profile_new_value">новый (проверен)</string>
+    <string name="profile_old_value">старый (не проверен)</string>
+    <string name="profile_unsupported_value">не поддерживается</string>
+    <string name="untested_title">Непроверенный профиль прошивки</string>
+    <string name="untested_msg">Этот профиль получен только из полных образов прошивки и никогда не тестировался автором на реальном устройстве. Запуск может не сработать, дестабилизировать систему или вызвать kernel panic. Продолжайте на свой страх и риск.</string>
+    <string name="untested_continue">Продолжить</string>
+    <string name="notif_untested">Непроверенный профиль прошивки — откройте DirtyVivo и запустите вручную</string>
+    <string name="notif_parked">Частичное состояние root (PARKED) — откройте DirtyVivo, пока не перезагружайте</string>
+    <string name="parked_title">PARKED — частичное состояние root</string>
+    <string name="parked_msg">Модуль KernelSU уже загружен в этой загрузке, но настройка su или SU-менеджера не завершена. Пока не перезагружайте. Можно попробовать «Восстановить» (ksud/менеджер без exploit), открыть SU-менеджер или поделиться диагностикой.</string>
+    <string name="parked_repair">Восстановить</string>
+    <string name="parked_open_manager">Открыть менеджер</string>
+    <string name="parked_later">Позже</string>
 </resources>

@@ -15,14 +15,16 @@ public final class DeviceSupport {
         public final String[] builds;
         public final long panicOnOops;
         public final String vrScanDeltaHex;
+        public final boolean tested;
 
         Profile(String id, String kernelRelease, String[] builds,
-                long panicOnOops, String vrScanDeltaHex) {
+                long panicOnOops, String vrScanDeltaHex, boolean tested) {
             this.id = id;
             this.kernelRelease = kernelRelease;
             this.builds = builds;
             this.panicOnOops = panicOnOops;
             this.vrScanDeltaHex = vrScanDeltaHex;
+            this.tested = tested;
         }
     }
 
@@ -32,7 +34,8 @@ public final class DeviceSupport {
             "6.6.127-android15-8-g9219fdbf541a-ab16467006-4k",
             new String[]{"PD2405F_EX_A_17.2.12.1.W30"},
             0xffffffc08214a8b8L,
-            "0xfffffffffff59540");
+            "0xfffffffffff59540",
+            true);
 
     /** 17.2.11.3 W20/W30 and 16.1.18.6 W30 share the same older kernel. */
     private static final Profile OLD_PROFILE = new Profile(
@@ -44,7 +47,8 @@ public final class DeviceSupport {
                     "PD2405F_EX_A_16.1.18.6.W30"
             },
             0xffffffc08214a8b8L,
-            "0xfffffffffff59540");
+            "0xfffffffffff59540",
+            false);
 
     private static final Profile[] PROFILES = {NEW_PROFILE, OLD_PROFILE};
 

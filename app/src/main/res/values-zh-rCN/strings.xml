@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.4</string>
+    <string name="version">v1.6.6</string>
     <string name="menu_cd">菜单</string>
 
     <!-- status / hero -->
@@ -17,7 +17,7 @@
 
     <string name="sub_rooted">KernelSU + su 正常工作 • SELinux Permissive • 重启后失效。</string>
     <string name="sub_working">正在执行 exploit → KernelSU。请勿离开应用（可能需要 2–4 分钟）。</string>
-    <string name="sub_no_shizuku">Shizuku 未运行 — 请启动 Shevery 和无线调试服务。</string>
+    <string name="sub_no_shizuku">Shizuku 未运行 — 请启动 Shizuku (例如 Shevery) 和无线调试服务。</string>
     <string name="sub_permission">DirtyVivo 没有 Shizuku 权限 — 点按此处或 RUN EXPLOIT。</string>
     <string name="sub_ready">已就绪 — 按下 RUN EXPLOIT（exploit → hooks_defend → KernelSU → su）。</string>
 
@@ -38,7 +38,7 @@
     <!-- behaviour card -->
     <string name="behaviour_title">行为</string>
     <string name="autorun_title">开机自动运行</string>
-    <string name="autorun_desc">解锁后等待 Shizuku（Shevery）并自动运行 root。</string>
+    <string name="autorun_desc">解锁后等待 Shizuku（Shizuku (例如 Shevery)）并自动运行 root。</string>
 
     <!-- log card -->
     <string name="log_title">日志</string>
@@ -64,17 +64,17 @@
     <string name="notif_working_title">DirtyVivo 正在处理…</string>
     <string name="notif_working_text">正在执行步骤（root + KernelSU）</string>
     <string name="notif_waiting_title">DirtyVivo 正在等待 Shizuku…</string>
-    <string name="notif_waiting_text">启动 Shevery → 无线调试</string>
+    <string name="notif_waiting_text">启动 Shizuku (例如 Shevery) → 无线调试</string>
     <string name="notif_done_rooted">Root + KernelSU 已激活</string>
     <string name="notif_done_already">Root / KernelSU 已经激活</string>
     <string name="notif_failed">失败 — 请打开 DirtyVivo 查看日志</string>
-    <string name="notif_no_shizuku">Shizuku 未运行 — 请启动 Shevery（无线调试）</string>
+    <string name="notif_no_shizuku">Shizuku 未运行 — 请启动 Shizuku (例如 Shevery)（无线调试）</string>
     <string name="notif_no_perm">缺少 Shizuku 权限 — 请打开 DirtyVivo 授权</string>
 
     <!-- toasts -->
     <string name="toast_autorun_on">已启用自动运行 — 开机后等待 Shizuku。</string>
     <string name="toast_autorun_off">已关闭自动运行。</string>
-    <string name="toast_shizuku_not_running">Shizuku 未运行 — 请启动 Shevery（无线调试）。</string>
+    <string name="toast_shizuku_not_running">Shizuku 未运行 — 请启动 Shizuku (例如 Shevery)（无线调试）。</string>
     <string name="toast_perm_granted">已授予 Shizuku 权限。</string>
     <string name="toast_log_copied">日志已复制。</string>
     <string name="toast_log_cleared">日志已清空。</string>
@@ -92,7 +92,7 @@
     <string name="menu_language">语言</string>
     <string name="menu_about">关于</string>
     <string name="about_title">关于</string>
-    <string name="about_message">DirtyVivo v1.6.4\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shevery）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="about_message">DirtyVivo v1.6.6\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shizuku (例如 Shevery)）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
 
@@ -154,4 +154,19 @@
     <string name="cleanup_open_app_info">应用信息</string>
     <string name="theme_toggle_cd">切换深色/浅色主题</string>
     <string name="menu_light_theme">浅色主题</string>
+    <string name="lkm_untested_label">未测试的管理器 · KernelSU Next LKM</string>
+    <string name="profile_fmt">配置：%1$s</string>
+    <string name="profile_new_value">新（已测试）</string>
+    <string name="profile_old_value">旧（未测试）</string>
+    <string name="profile_unsupported_value">不支持</string>
+    <string name="untested_title">未测试的固件配置</string>
+    <string name="untested_msg">此配置仅从完整固件镜像推导，作者从未在真实设备上测试过。运行可能失败、导致系统不稳定或内核崩溃。继续操作风险自负。</string>
+    <string name="untested_continue">继续</string>
+    <string name="notif_untested">未测试的固件配置 — 请打开 DirtyVivo 手动启动</string>
+    <string name="notif_parked">部分 root 状态（PARKED）— 请打开 DirtyVivo，暂不要重启</string>
+    <string name="parked_title">PARKED — 部分 root 状态</string>
+    <string name="parked_msg">KernelSU 模块已在本次启动中加载，但 su 或 SU 管理器配置尚未完成。请不要重启。可以尝试修复（不运行 exploit，只执行 ksud/管理器配置）、打开 SU 管理器或分享诊断信息。</string>
+    <string name="parked_repair">修复</string>
+    <string name="parked_open_manager">打开管理器</string>
+    <string name="parked_later">稍后</string>
 </resources>

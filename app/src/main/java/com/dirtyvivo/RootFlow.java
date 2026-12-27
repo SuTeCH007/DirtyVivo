@@ -5,9 +5,7 @@ import android.content.SharedPreferences;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.PrintWriter;
-import java.io.OutputStreamWriter;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -39,17 +37,39 @@ public final class RootFlow {
         }
     }
 
+    private static final long LOG_MAX_BYTES = 256 * 1024;
+    private static final long LOG_KEEP_BYTES = 128 * 1024;
+
     public static void flog(Context ctx, String s) {
-        try {
-            File f = new File(ctx.getFilesDir(), "flow.log");
-            FileOutputStream fo = new FileOutputStream(f, true);
-            PrintWriter pw = new PrintWriter(new OutputStreamWriter(fo, "UTF-8"), true);
-            String ts = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(new java.util.Date());
-            pw.println(ts + " " + s);
-            pw.close();
-            fo.close();
-        } catch (Throwable ignored) {
+        synchronized (RootFlow.class) {
+            try {
+                File f = new File(ctx.getFilesDir(), "flow.log");
+                RandomAccessFile raf = new RandomAccessFile(f, "rw");
+                try {
+                    if (raf.length() > LOG_MAX_BYTES) {
+                        long keep = Math.min(raf.length(), LOG_KEEP_BYTES);
+                        byte[] tail = new byte[(int) keep];
+                        raf.seek(raf.length() - keep);
+                        raf.readFully(tail);
+                        raf.setLength(0);
+                        raf.write(tail);
+                    }
+                    raf.seek(raf.length());
+                    String ts = new java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US)
+                            .format(new java.util.Date());
+                    raf.write((ts + " " + s + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                } finally {
+                    raf.close();
+                }
+            } catch (Throwable ignored) {
+            }
         }
+    }
+
+    private static volatile boolean forceRepairRequested = false;
+
+    public static void requestRepair() {
+        forceRepairRequested = true;
     }
 
     public static boolean run(Context ctx, ShizukuShell.Logger log) {
@@ -65,14 +85,21 @@ public final class RootFlow {
             flog(ctx, s);
             log.log(s);
         };
+        boolean ok = false;
         try {
             flog(ctx, "=== start run ===");
-            return runLocked(ctx, fl);
+            ok = runLocked(ctx, fl);
+            return ok;
         } catch (Throwable t) {
             flog(ctx, "EXCEPTION: " + t);
             log.log("ERR: " + t);
             return false;
         } finally {
+            SharedPreferences sp = ctx.getSharedPreferences(AutoRunService.PREFS, Context.MODE_PRIVATE);
+            boolean parked = !ok && ShizukuShell.isRunning() && moduleLoaded();
+            sp.edit().putBoolean(AutoRunService.PREF_PARKED, parked).apply();
+            if (parked) flog(ctx, "PARKED: module is loaded but bootstrap/manager is incomplete — do not reboot, run repair.");
+            else if (ok) flog(ctx, "PARKED cleared: root + manager active.");
             flog(ctx, "=== end run ===");
             running = false;
             runStartMs = 0;
@@ -193,7 +220,7 @@ public final class RootFlow {
                     + DeviceSupport.supportedSummary() + ".");
             return false;
         }
-        log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")");
+        log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")" + (prof.tested ? "" : " [UNTESTED]"));
         if (!ShizukuShell.isRunning()) {
             log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;
@@ -202,7 +229,9 @@ public final class RootFlow {
             log.log("Missing Shizuku permission — allow it in DirtyVivo.");
             return false;
         }
-        if (isAlreadyRooted()) {
+        boolean forceRepair = forceRepairRequested;
+        forceRepairRequested = false;
+        if (isAlreadyRooted() && !forceRepair) {
             log.log("KernelSU/su is already active in this boot — nothing to do.");
             return true;
         }
@@ -214,13 +243,18 @@ public final class RootFlow {
         }
         log.log("SU manager: " + mgr.label + " (" + mgr.packageName + ")");
         boolean official = usesOfficialLkm(mgr);
-        String lkmType = official ? "ksu" : "next";
+        boolean knownManager = SuManager.isKnownManager(mgr.packageName);
+        String lkmType = SuManager.lkmTypeId(mgr.packageName);
         String koAsset = official ? "kernelsu_official.ko" : "kernelsu.ko";
         log.log("LKM: " + (official ? "KernelSU official kernel module" : "KernelSU Next kernel module"));
+        if (!knownManager) {
+            log.log("WARNING: untested SU manager " + mgr.packageName
+                    + " — using the KernelSU Next LKM; compatibility is not guaranteed.");
+        }
         SharedPreferences sp = ctx.getSharedPreferences(AutoRunService.PREFS, Context.MODE_PRIVATE);
         boolean disableModules = sp.getBoolean(AutoRunService.PREF_DISABLE_MODULES, false);
 
-        boolean repair = moduleLoaded();
+        boolean repair = moduleLoaded() || forceRepair;
         String tag = Long.toString(System.currentTimeMillis() & 0xffffffffL, 36);
         String exp = "/data/local/tmp/dv_exp_" + tag;
         String loader = "/data/local/tmp/dv_ksl_" + tag;
@@ -450,7 +484,12 @@ public final class RootFlow {
             sb.append(ksud).append(" late-load --package-name ").append(mgr.packageName).append("; ");
             if (!official) sb.append(setmgr).append(" ").append(uid).append("; ");
             sb.append("echo __REPAIR_DONE__");
-            String outR = rootShell(exp, sb.toString(), 180000, log);
+            String outR;
+            if (isAlreadyRooted()) {
+                outR = suRoot(sb.toString(), 120000, log);
+            } else {
+                outR = rootShell(exp, sb.toString(), 180000, log);
+            }
             log.log("repair script output: " + outR.trim());
         } else {
             log.log("--- step 7: ksud late-load (KernelSU setup) ---");

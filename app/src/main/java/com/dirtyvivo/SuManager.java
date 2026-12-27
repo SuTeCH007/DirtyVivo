@@ -19,9 +19,20 @@ public final class SuManager {
     public static final String PREF_MANAGER = "su_manager";
     private static final String PREFERRED = "com.rifsxd.ksunext";
     public static final String OFFICIAL_PACKAGE = "me.weishu.kernelsu";
+    public static final String NEXT_PACKAGE = "com.rifsxd.ksunext";
+
+    /** Known manager packages: tested or expected to match one of the bundled LKMs. */
+    public static boolean isKnownManager(String pkg) {
+        return OFFICIAL_PACKAGE.equals(pkg) || NEXT_PACKAGE.equals(pkg);
+    }
 
     public static boolean usesOfficialLkm(String pkg) {
         return OFFICIAL_PACKAGE.equals(pkg);
+    }
+
+    /** ksloader KSU_LKM value: "ksu" for official KernelSU, "next" otherwise. */
+    public static String lkmTypeId(String pkg) {
+        return usesOfficialLkm(pkg) ? "ksu" : "next";
     }
 
     public static final class Entry {
