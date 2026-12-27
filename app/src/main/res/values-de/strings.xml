@@ -35,7 +35,7 @@
 
     <string name="behaviour_title">Verhalten</string>
     <string name="autorun_title">Auto-Start beim Booten</string>
-    <string name="autorun_desc">Wartet nach dem Entsperren auf Shizuku (z. B. Shizuku (z. B. Shevery)) und startet Root automatisch.</string>
+    <string name="autorun_desc">Wartet nach dem Entsperren auf Shizuku (z. B. Shevery) und startet Root automatisch.</string>
 
     <string name="log_title">Protokoll</string>
     <string name="btn_copy_log">KOPIEREN</string>
@@ -84,7 +84,7 @@
     <string name="menu_language">Sprache</string>
     <string name="menu_about">Über</string>
     <string name="about_title">Über</string>
-    <string name="about_message">DirtyVivo v1.6.5\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (z. B. Shizuku (z. B. Shevery)) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="about_message">DirtyVivo v1.6.5\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (z. B. Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
 
@@ -160,4 +160,9 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="parked_repair">Reparieren</string>
     <string name="parked_open_manager">Manager öffnen</string>
     <string name="parked_later">Später</string>
+    <string name="label_device">Gerät</string>
+    <string name="label_android_fmt">Android %1$s</string>
+    <string name="label_kernel">Kernel</string>
+    <string name="label_profile">Profil</string>
+    <string name="active_manager_caption">Aktiver SU-Manager</string>
 </resources>

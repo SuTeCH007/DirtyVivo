@@ -169,4 +169,9 @@
     <string name="parked_repair">修复</string>
     <string name="parked_open_manager">打开管理器</string>
     <string name="parked_later">稍后</string>
+    <string name="label_device">设备</string>
+    <string name="label_android_fmt">Android %1$s</string>
+    <string name="label_kernel">内核</string>
+    <string name="label_profile">配置</string>
+    <string name="active_manager_caption">当前 SU 管理器</string>
 </resources>

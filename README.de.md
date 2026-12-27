@@ -28,7 +28,7 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 
 ---
 
-- **UI & Werkzeuge** — Live-Timer, gelbe Wert-Hervorhebung, Logo in der Titelleiste, hervorgehobenes Aktiv-SU-Manager/LKM-Badge (Tippen öffnet den Manager), Schnellaktionen bei Root, Protokollfilter + VOLL/SCHRITTE-Modus, Dark/Light-Themenwechsel und AMOLED-Schwarz, Diagnose teilen, GitHub-Update-Prüfung und Bereinigungs-/Deinstallationshilfe.
+- **UI & Werkzeuge** — Live-Timer, gelbe Wert-Hervorhebung, gruppierte Gerätekarte mit farbigen Icons, Logo in der Titelleiste, Aktiv-SU-Manager-Karte mit echtem App-Icon + LKM-Chip (Tippen öffnet den Manager), App-Icons in der Manager-Auswahl, Schnellaktionen bei Root, Protokollfilter + VOLL/SCHRITTE-Modus, Dark/Light-Themenwechsel und AMOLED-Schwarz, Diagnose teilen, GitHub-Update-Prüfung und Bereinigungs-/Deinstallationshilfe.
 
 ## Funktionen
 

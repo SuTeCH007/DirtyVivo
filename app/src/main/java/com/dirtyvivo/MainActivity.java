@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -25,10 +26,13 @@ import android.text.Spanned;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.view.HapticFeedbackConstants;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -63,10 +67,12 @@ public class MainActivity extends Activity {
     private View statusPill;
     private TextView tvHeadline;
     private TextView tvSub;
+    private TextView tvLabelAndroid;
     private TextView tvDevice;
     private TextView tvBuild;
     private TextView tvKernel;
     private TextView tvProfile;
+    private View devicePanel;
     private View stepBox;
     private TextView tvStep;
     private TextView tvStepPercent;
@@ -76,13 +82,19 @@ public class MainActivity extends Activity {
     private int lastPercent = 0;
     private TextView btnRun;
     private TextView tvKsuDesc;
-    private TextView tvManagerInfo;
-    private TextView btnOpenKsu;
-    private TextView btnPickManager;
+    private View managerPanel;
+    private ImageView ivManagerIcon;
+    private TextView tvManagerCaption;
+    private TextView tvManagerName;
+    private TextView tvManagerPkg;
+    private TextView tvManagerLkm;
+    private TextView tvManagerMissing;
+    private View btnOpenKsu;
+    private View btnPickManager;
     private View cardQuickActions;
     private View cardHero, cardManager, cardBehaviour, cardLog;
     private ScrollView rootScroll;
-    private TextView btnQaOpen, btnQaCopyCmd, btnQaCleanTemp, btnQaCleanKsu;
+    private View btnQaOpen, btnQaCopyCmd, btnQaCleanTemp, btnQaCleanKsu;
     private EditText etLogFilter;
     private TextView btnLogMode;
     private boolean logStepsOnly = false;
@@ -129,10 +141,12 @@ public class MainActivity extends Activity {
         statusPill = (View) tvStatusPill.getParent();
         tvHeadline = findViewById(R.id.tvHeadline);
         tvSub = findViewById(R.id.tvSub);
+        tvLabelAndroid = findViewById(R.id.tvLabelAndroid);
         tvDevice = findViewById(R.id.tvDevice);
         tvBuild = findViewById(R.id.tvBuild);
         tvKernel = findViewById(R.id.tvKernel);
         tvProfile = findViewById(R.id.tvProfile);
+        devicePanel = findViewById(R.id.devicePanel);
         stepBox = findViewById(R.id.stepBox);
         tvStep = findViewById(R.id.tvStep);
         tvStepPercent = findViewById(R.id.tvStepPercent);
@@ -140,7 +154,13 @@ public class MainActivity extends Activity {
         progressBar = findViewById(R.id.progressBar);
         btnRun = findViewById(R.id.btnRun);
         tvKsuDesc = findViewById(R.id.tvKsuDesc);
-        tvManagerInfo = findViewById(R.id.tvManagerInfo);
+        managerPanel = findViewById(R.id.managerPanel);
+        ivManagerIcon = findViewById(R.id.ivManagerIcon);
+        tvManagerCaption = findViewById(R.id.tvManagerCaption);
+        tvManagerName = findViewById(R.id.tvManagerName);
+        tvManagerPkg = findViewById(R.id.tvManagerPkg);
+        tvManagerLkm = findViewById(R.id.tvManagerLkm);
+        tvManagerMissing = findViewById(R.id.tvManagerMissing);
         btnOpenKsu = findViewById(R.id.btnOpenKsu);
         btnPickManager = findViewById(R.id.btnPickManager);
         cardQuickActions = findViewById(R.id.cardQuickActions);
@@ -172,7 +192,8 @@ public class MainActivity extends Activity {
             startFlow();
         });
         btnOpenKsu.setOnClickListener(v -> openManager());
-        tvManagerInfo.setOnClickListener(v -> openManager());
+        managerPanel.setOnClickListener(v -> openManager());
+        tvManagerMissing.setOnClickListener(v -> openManager());
         btnPickManager.setOnClickListener(v -> showManagerDialog());
         btnQaOpen.setOnClickListener(v -> openManager());
         btnQaCopyCmd.setOnClickListener(v -> copyText("su -c id", getString(R.string.qa_copied)));
@@ -262,15 +283,14 @@ public class MainActivity extends Activity {
 
     private void fillDeviceInfo() {
         try {
-            String dev = Build.MANUFACTURER + " " + Build.MODEL;
-            tvDevice.setText(highlightValue(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL), dev));
-            tvBuild.setText(highlightValue(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY), Build.DISPLAY));
-            String k = System.getProperty("os.version", "6.6.127");
-            tvKernel.setText(highlightValue(getString(R.string.kernel_fmt, k), k));
+            tvDevice.setText(Build.MANUFACTURER + " " + Build.MODEL);
+            tvLabelAndroid.setText(getString(R.string.label_android_fmt, Build.VERSION.RELEASE));
+            tvBuild.setText(Build.DISPLAY);
+            tvKernel.setText(System.getProperty("os.version", "6.6.127"));
             DeviceSupport.Profile prof = DeviceSupport.current();
             String pv = prof == null ? getString(R.string.profile_unsupported_value)
                     : getString(prof.tested ? R.string.profile_new_value : R.string.profile_old_value);
-            tvProfile.setText(highlightValue(getString(R.string.profile_fmt, pv), pv));
+            tvProfile.setText(pv);
         } catch (Throwable ignored) {
         }
     }
@@ -311,17 +331,48 @@ public class MainActivity extends Activity {
     private void refreshManager() {
         suManager = SuManager.selected(this);
         if (suManager == null) {
-            tvManagerInfo.setTextColor(getColor(R.color.yellow));
-            tvManagerInfo.setText(R.string.manager_not_found);
-        } else {
-            boolean official = SuManager.usesOfficialLkm(suManager.packageName);
-            boolean known = SuManager.isKnownManager(suManager.packageName);
-            String lkm = getString(official ? R.string.lkm_official_label
-                    : (known ? R.string.lkm_next_label : R.string.lkm_untested_label));
-            tvManagerInfo.setTextColor(getColor(known ? R.color.lime : R.color.yellow));
-            tvManagerInfo.setText(getString(R.string.manager_badge_fmt,
-                    suManager.label, suManager.packageName, lkm));
+            managerPanel.setVisibility(View.GONE);
+            tvManagerMissing.setVisibility(View.VISIBLE);
+            tvManagerMissing.setText(R.string.manager_not_found);
+            return;
         }
+        managerPanel.setVisibility(View.VISIBLE);
+        tvManagerMissing.setVisibility(View.GONE);
+        boolean official = SuManager.usesOfficialLkm(suManager.packageName);
+        boolean known = SuManager.isKnownManager(suManager.packageName);
+        String lkm = getString(official ? R.string.lkm_official_label
+                : (known ? R.string.lkm_next_label : R.string.lkm_untested_label));
+        Drawable icon = loadAppIcon(suManager.packageName);
+        if (icon != null) {
+            ivManagerIcon.setImageTintList(null);
+            ivManagerIcon.setImageDrawable(icon);
+        } else {
+            ivManagerIcon.setImageResource(R.drawable.ic_manager);
+            ivManagerIcon.setImageTintList(ColorStateList.valueOf(getColor(known ? R.color.lime : R.color.yellow)));
+        }
+        tvManagerCaption.setText(R.string.active_manager_caption);
+        tvManagerName.setText(suManager.label);
+        tvManagerPkg.setText(suManager.packageName);
+        tvManagerLkm.setText(lkm);
+        tvManagerLkm.setTextColor(getColor(known ? R.color.chip_lime_text : R.color.yellow));
+    }
+
+    private Drawable loadAppIcon(String pkg) {
+        try {
+            return getPackageManager().getApplicationIcon(pkg);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private int dialogTheme() {
+        return ThemeHelper.isLight(this)
+                ? android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Dialog_Alert;
     }
 
     private void showManagerDialog() {
@@ -330,25 +381,38 @@ public class MainActivity extends Activity {
             toast(getString(R.string.manager_not_found));
             return;
         }
-        String[] labels = new String[list.size()];
-        int checked = 0;
         String cur = suManager == null ? "" : suManager.packageName;
-        for (int i = 0; i < list.size(); i++) {
-            SuManager.Entry e = list.get(i);
-            labels[i] = e.label + " (" + e.packageName + ")";
-            if (e.packageName.equals(cur)) checked = i;
-        }
-        final int[] selected = {checked};
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(6);
+        container.setPadding(pad, pad, pad, pad);
+        LayoutInflater inflater = LayoutInflater.from(this);
+        AlertDialog dialog = new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.manager_dialog_title)
-                .setSingleChoiceItems(labels, checked, (d, which) -> selected[0] = which)
+                .setView(container)
                 .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.ok, (d, which) -> {
-                    SuManager.setSelectedPackage(this, list.get(selected[0]).packageName);
-                    refreshManager();
-                    updateStatus();
-                })
-                .show();
+                .create();
+        for (SuManager.Entry e : list) {
+            View row = inflater.inflate(R.layout.dialog_manager_item, container, false);
+            ImageView iv = row.findViewById(R.id.ivItemIcon);
+            Drawable icon = loadAppIcon(e.packageName);
+            if (icon != null) {
+                iv.setImageTintList(null);
+                iv.setImageDrawable(icon);
+            }
+            ((TextView) row.findViewById(R.id.tvItemLabel)).setText(e.label);
+            ((TextView) row.findViewById(R.id.tvItemPackage)).setText(e.packageName);
+            row.findViewById(R.id.ivItemCheck).setVisibility(
+                    e.packageName.equals(cur) ? View.VISIBLE : View.INVISIBLE);
+            row.setOnClickListener(v -> {
+                SuManager.setSelectedPackage(this, e.packageName);
+                refreshManager();
+                updateStatus();
+                dialog.dismiss();
+            });
+            container.addView(row);
+        }
+        dialog.show();
     }
 
     private void updateStatus() {
@@ -554,7 +618,7 @@ public class MainActivity extends Activity {
         }
         DeviceSupport.Profile prof = DeviceSupport.current();
         if (prof != null && !prof.tested) {
-            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            new AlertDialog.Builder(this, dialogTheme())
                     .setTitle(R.string.untested_title)
                     .setMessage(R.string.untested_msg)
                     .setNegativeButton(R.string.cancel, null)
@@ -589,7 +653,7 @@ public class MainActivity extends Activity {
             return;
         }
         parkedDialogShown = true;
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.parked_title)
                 .setMessage(R.string.parked_msg)
                 .setPositiveButton(R.string.parked_repair, (d, w) -> {
@@ -718,12 +782,15 @@ public class MainActivity extends Activity {
         }
         btnTheme.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-            ThemeHelper.setLight(this, !ThemeHelper.isLight(this));
+            boolean nextLight = !ThemeHelper.isLight(this);
+            ThemeHelper.setLight(this, nextLight);
+            if (nextLight) ThemeHelper.setAmoled(this, false);
             recreate();
         });
         if (!amoled) return;
         rootScroll.setBackgroundColor(0xFF000000);
-        for (View v : new View[]{cardHero, cardManager, cardQuickActions, cardBehaviour, cardLog}) {
+        for (View v : new View[]{cardHero, cardManager, cardQuickActions, cardBehaviour, cardLog,
+                devicePanel, managerPanel, tvManagerMissing, ivManagerIcon}) {
             if (v != null && v.getBackground() != null) v.getBackground().mutate().setTint(0xFF000000);
         }
         if (logScroll.getBackground() != null) logScroll.getBackground().mutate().setTint(0xFF000000);
@@ -753,7 +820,7 @@ public class MainActivity extends Activity {
     }
 
     private void confirmCleanKsuData() {
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.qa_ksu_confirm_title)
                 .setMessage(R.string.qa_ksu_confirm_msg)
                 .setNegativeButton(R.string.cancel, null)
@@ -875,7 +942,7 @@ public class MainActivity extends Activity {
                 final String html = hm.find() ? hm.group(1) : "https://github.com/SuTeCH007/DirtyVivo/releases/latest";
                 runOnUiThread(() -> {
                     if (compareVersions(latest, current) > 0) {
-                        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        new AlertDialog.Builder(this, dialogTheme())
                                 .setTitle(R.string.update_available_title)
                                 .setMessage(getString(R.string.update_available_msg, latest, current))
                                 .setNegativeButton(R.string.cancel, null)
@@ -897,7 +964,7 @@ public class MainActivity extends Activity {
     }
 
     private void showCleanupGuide() {
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.cleanup_guide_title)
                 .setMessage(R.string.cleanup_guide_msg)
                 .setNeutralButton(R.string.qa_clean_temp, (d, w) -> cleanTempFiles())
@@ -971,7 +1038,7 @@ public class MainActivity extends Activity {
         labels[0] = getString(R.string.lang_system);
         System.arraycopy(LocaleHelper.LANGUAGE_NAMES, 0, labels, 1, LocaleHelper.LANGUAGE_NAMES.length);
         final int[] selected = {LocaleHelper.dialogIndex(this)};
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.lang_dialog_title)
                 .setSingleChoiceItems(labels, selected[0], (dialog, which) -> selected[0] = which)
                 .setNegativeButton(R.string.cancel, null)
@@ -986,7 +1053,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAbout() {
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.about_title)
                 .setMessage(getString(R.string.about_message))
                 .setPositiveButton(R.string.ok, null)

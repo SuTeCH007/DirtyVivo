@@ -16,4 +16,18 @@
     <color name="badge_bg">#FF1B2414</color>
     <color name="badge_stroke">#66AEEA00</color>
     <color name="button_text">#FF0F1115</color>
+    <color name="panel_bg">#FF141518</color>
+    <color name="divider">#FF2B2E34</color>
+    <color name="icon_blue">#FF5AB4FF</color>
+    <color name="icon_blue_bg">#265AB4FF</color>
+    <color name="icon_green">#FF45D96B</color>
+    <color name="icon_green_bg">#2645D96B</color>
+    <color name="icon_purple">#FFCF8BFF</color>
+    <color name="icon_purple_bg">#26CF8BFF</color>
+    <color name="icon_amber">#FFFFC857</color>
+    <color name="icon_amber_bg">#26FFC857</color>
+    <color name="red_dim">#26FF5A5F</color>
+    <color name="chip_lime_bg">#FF1B2414</color>
+    <color name="chip_lime_text">#FFBEEB58</color>
+    <color name="chip_lime_stroke">#66AEEA00</color>
 </resources>

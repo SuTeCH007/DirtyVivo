@@ -38,7 +38,7 @@
     <!-- behaviour card -->
     <string name="behaviour_title">Поведение</string>
     <string name="autorun_title">Автозапуск после загрузки</string>
-    <string name="autorun_desc">После разблокировки ждёт Shizuku (например, Shizuku (например, Shevery)) и автоматически запускает root.</string>
+    <string name="autorun_desc">После разблокировки ждёт Shizuku (например, Shevery) и автоматически запускает root.</string>
 
     <!-- log card -->
     <string name="log_title">Журнал</string>
@@ -92,7 +92,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.6.5\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (например, Shizuku (например, Shevery)) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.6.5\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (например, Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -169,4 +169,9 @@
     <string name="parked_repair">Восстановить</string>
     <string name="parked_open_manager">Открыть менеджер</string>
     <string name="parked_later">Позже</string>
+    <string name="label_device">Устройство</string>
+    <string name="label_android_fmt">Android %1$s</string>
+    <string name="label_kernel">Ядро</string>
+    <string name="label_profile">Профиль</string>
+    <string name="active_manager_caption">Активный SU-менеджер</string>
 </resources>

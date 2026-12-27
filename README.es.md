@@ -28,7 +28,7 @@ El root es **efímero**: reiniciar devuelve el teléfono a un estado limpio sin 
 
 ---
 
-- **UI y herramientas** — temporizador en vivo, valores resaltados en amarillo, logo en la barra de título, insignia destacada del gestor SU/LKM activo (tocar abre el gestor), acciones rápidas con root, filtro de registro + modo COMPLETO/PASOS, cambio de tema oscuro/claro y negro AMOLED, compartir diagnóstico, comprobación de actualizaciones en GitHub y guía de limpieza/desinstalación.
+- **UI y herramientas** — temporizador en vivo, valores resaltados en amarillo, tarjeta de dispositivo agrupada con iconos de color, logo en la barra de título, tarjeta del gestor SU activo con el icono real de la app + chip LKM (tocar abre el gestor), iconos de apps en el selector de gestor, acciones rápidas con root, filtro de registro + modo COMPLETO/PASOS, cambio de tema oscuro/claro y negro AMOLED, compartir diagnóstico, comprobación de actualizaciones en GitHub y guía de limpieza/desinstalación.
 
 ## Funciones
 

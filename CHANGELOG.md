@@ -1,6 +1,7 @@
 # Changelog
 
 ## v1.6.5
+- UI refresh (grouped-inset / SwiftUI-docs inspired): device info is a grouped panel with colored icon tiles (device, Android, kernel, profile) and hairline dividers; SU Manager shows the real app icon of the active manager with a compact LKM chip; the manager picker shows app icons; Quick actions tiles have colored icons; dialogs follow the light/dark app theme; fixed duplicated "Shizuku (e.g. ...)" strings.
 - Release signing: added local release keystore + `signing.properties` (ignored, not in git) and Gradle `release` signing config; Releases APK is now signed with `CN=DirtyVivo Release` instead of the debug certificate. See `docs/SIGNING.md`.
 - Performance/cleanup hardening:
   - Root status cached for 5 s (no `su` spawn every 800 ms).
