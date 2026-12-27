@@ -33,7 +33,7 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 ---
 
 - **界面与工具** — 实时计时器、数值黄色高亮、彩色图标的设备信息分组卡片、标题栏标志、带真实应用图标和 LKM 标签的当前 SU 管理器卡片（点按打开管理器）、管理器选择器中的应用图标、有 root 时的快捷操作、日志筛选 + 完整/步骤模式、深色/浅色主题切换和 AMOLED 纯黑、分享诊断信息、GitHub 更新检查以及清理/卸载指南。
-- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。
+- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。 还包括 Shizuku 要求横幅/对话框（自动检测 helper 应用）、可读的预检失败摘要、滚动位置修复以及手动运行后自动返回 DirtyVivo。
 
 ## 功能
 
