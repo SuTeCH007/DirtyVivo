@@ -35,7 +35,17 @@ DirtyVivo (Shizuku shell, uid 2000)
 
 Before any step the app checks `DeviceSupport` (exact model/build/kernel) and refuses to run on anything else. If `/proc/modules` already lists `kernelsu`, RootFlow enters **repair mode** instead of re-running the exploit.
 
-All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels. `MainActivity` shows the current step + percentage + determinate progress bar in the hero card and fades it out when the run ends.
+All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels.
+
+### Performance refactor (v1.6.1)
+
+Earlier versions re-ran the whole exploit for every root command (hkdprobe, ksloader, step 6), so a flaky write could turn a run into 5+ minutes. Current flow:
+
+- `RootShellSession` keeps **one persistent uid-0 shell** (one exploit run) for step 3 (`hkdprobe`) and step 5 (`ksloader`); hkdprobe retries inside that shell without re-exploiting.
+- `vivo_exp` with `ROOTSH` checks `euid==0` before exec'ing the shell (fails fast), and `ROOTSH_HOLD=1` makes the exploit parent wait for the shell so Shizuku keeps the pipes open.
+- Step 4 passes `PZ_ABORT=3`: three consecutive failed `zero_store_verified` writes abort the stale UAF run, and `RootFlow` retries only the unverified targets with a fresh exploit.
+- Step 6 uses KernelSU `su` (`echo 0 > /sys/fs/selinux/enforce`) instead of another exploit run, with the old `SCAN/FIXINIT` loop kept as fallback.
+- Observed clean-boot auto-run (official KernelSU, `17.2.12.1.W30`): **~59 s total** (step 1: 6 s, 1b: 21 s, 2: 18 s, root shell + hkdprobe: ~1 s, POKEZERO: 9 s, loader: <1 s, ksud/manager: 4 s), ending with `DONE`, manager fd OK and `/data/local/tmp` clean. `MainActivity` shows the current step + percentage + determinate progress bar in the hero card and fades it out when the run ends.
 
 ## 1. Exploit — CVE-2026-99491 (`tools/exploit/vivo_exp.c`)
 

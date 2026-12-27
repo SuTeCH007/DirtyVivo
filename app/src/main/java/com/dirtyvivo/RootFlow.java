@@ -296,66 +296,119 @@ public final class RootFlow {
                 return false;
             }
 
-            log.log("--- step 3: finding hooks_defend hooks (kprobe read) ---");
-            String probeOut = "";
-            Matcher nm = null;
-            for (int attempt = 1; attempt <= 3; attempt++) {
-                probeOut = rootShell(exp,
-                        "KPROFILE=" + prof.id + " KSSLIDE=" + slideHex + " TRIG=" + trig + " " + probe + " neut", 240000, log);
-                nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
-                if (nm.find()) break;
-                log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), retrying");
-            }
-            if (nm == null || !nm.find(0)) {
-                log.log("ERROR: failed to obtain hook list (NEUT).");
-                return false;
-            }
-            List<String> remaining = new ArrayList<>();
-            for (String t : nm.group(1).split(",")) {
-                if (!t.isEmpty()) remaining.add("0x" + t);
-            }
-            log.log("targets to neutralize: " + remaining.size());
-            if (remaining.size() != 11) {
-                log.log("ERROR: unexpected hooks_defend layout: got " + remaining.size()
-                        + " targets, expected 11. Refusing to write (wrong kernel or modified hook).");
-                return false;
-            }
-
-            log.log("--- step 4: neutralizing hooks_defend + preparing module ---");
-            for (int round = 0; round < 4 && !remaining.isEmpty(); round++) {
-                String joint = String.join(",", remaining);
-                String out = ShizukuShell.exec("FIXEDFIRST=1 POKEZERO=" + joint + " " + exp, 240000, log);
-                List<String> failed = new ArrayList<>();
-                Matcher pm = Pattern.compile("\\[pz\\] tgt=(0x[0-9a-fA-F]+) verified=(\\d+)").matcher(out);
-                int seen = 0;
-                while (pm.find()) {
-                    seen++;
-                    if ("0".equals(pm.group(2))) failed.add(pm.group(1));
+            RootShellSession rootSession = null;
+            try {
+                // One exploit run gives us a persistent uid-0 shell for step 3 (hkdprobe)
+                // and step 5 (ksloader). Retrying hkdprobe no longer re-runs the exploit.
+                for (int attempt = 1; attempt <= 2 && rootSession == null; attempt++) {
+                    try {
+                        RootShellSession s = RootShellSession.start(exp);
+                        RootShellSession.Result ready = s.run(
+                                "test \"$(id -u)\" = 0 && echo ROOT_OK || echo ROOT_FAIL", 180000, log);
+                        if (ready.output.contains("ROOT_OK")) {
+                            rootSession = s;
+                            log.log("Root shell ready (single exploit).");
+                        } else {
+                            log.log("WARNING: root shell failed (attempt " + attempt + "/2), retrying");
+                            s.close();
+                        }
+                    } catch (Throwable t) {
+                        log.log("WARNING: root shell failed (attempt " + attempt + "/2): " + t);
+                    }
                 }
-                if (seen == 0) {
-                    failed.addAll(remaining);
+                if (rootSession == null) {
+                    log.log("ERROR: failed to obtain persistent root shell.");
+                    return false;
                 }
-                remaining = failed;
-                if (!remaining.isEmpty()) log.log("retrying write for " + remaining.size() + " addresses…");
-            }
-            if (!remaining.isEmpty()) {
-                log.log("ERROR: " + remaining.size() + " hooks_defend writes were not confirmed. Aborting before module load.");
-                return false;
-            }
 
-            log.log("--- step 5: loading KernelSU (" + koAsset + ") ---");
-            String loadOut = rootShell(exp,
-                    "KSU_LKM=" + lkmType + " KPROFILE=" + prof.id + " VERMAGIC=" + prof.kernelRelease
-                            + " KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1", 180000, log);
-            if (!loadOut.contains("init_module=0")) {
-                log.log("ERROR: init_module failed.");
-                return false;
+                log.log("--- step 3: finding hooks_defend hooks (kprobe read) ---");
+                String probeOut = "";
+                Matcher nm = null;
+                for (int attempt = 1; attempt <= 3; attempt++) {
+                    try {
+                        probeOut = rootSession.run(
+                                "KPROFILE=" + prof.id + " KSSLIDE=" + slideHex + " TRIG=" + trig
+                                        + " " + probe + " neut", 90000, log).output;
+                    } catch (Throwable t) {
+                        log.log("WARNING: hkdprobe command failed: " + t);
+                        break;
+                    }
+                    nm = Pattern.compile("NEUT=([0-9a-fA-F,]+)").matcher(probeOut);
+                    if (nm.find()) break;
+                    log.log("WARNING: hkdprobe neut failed (" + attempt + "/3), retrying");
+                    try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                }
+                if (nm == null || !nm.find(0)) {
+                    log.log("ERROR: failed to obtain hook list (NEUT).");
+                    return false;
+                }
+                List<String> remaining = new ArrayList<>();
+                for (String t : nm.group(1).split(",")) {
+                    if (!t.isEmpty()) remaining.add("0x" + t);
+                }
+                log.log("targets to neutralize: " + remaining.size());
+                if (remaining.size() != 11) {
+                    log.log("ERROR: unexpected hooks_defend layout: got " + remaining.size()
+                            + " targets, expected 11. Refusing to write (wrong kernel or modified hook).");
+                    return false;
+                }
+
+                log.log("--- step 4: neutralizing hooks_defend + preparing module ---");
+                for (int round = 0; round < 4 && !remaining.isEmpty(); round++) {
+                    String joint = String.join(",", remaining);
+                    String out = ShizukuShell.exec(
+                            "FIXEDFIRST=1 PZ_ABORT=3 POKEZERO=" + joint + " " + exp, 240000, log);
+                    java.util.Set<String> verified = new java.util.HashSet<>();
+                    Matcher pm = Pattern.compile("\\[pz\\] tgt=(0x[0-9a-fA-F]+) verified=([1-9]\\d*)").matcher(out);
+                    while (pm.find()) verified.add(pm.group(1).toLowerCase(java.util.Locale.US));
+                    List<String> failed = new ArrayList<>();
+                    for (String t : remaining) {
+                        if (!verified.contains(t.toLowerCase(java.util.Locale.US))) failed.add(t);
+                    }
+                    remaining = failed;
+                    if (!remaining.isEmpty()) log.log("retrying write for " + remaining.size() + " addresses…");
+                }
+                if (!remaining.isEmpty()) {
+                    log.log("ERROR: " + remaining.size() + " hooks_defend writes were not confirmed. Aborting before module load.");
+                    return false;
+                }
+
+                log.log("--- step 5: loading KernelSU (" + koAsset + ") ---");
+                String loadOut;
+                try {
+                    loadOut = rootSession.run(
+                            "KSU_LKM=" + lkmType + " KPROFILE=" + prof.id + " VERMAGIC=" + prof.kernelRelease
+                                    + " KSSLIDE=" + slideHex + " " + loader + " " + ko + " allow_shell=1",
+                            120000, log).output;
+                } catch (Throwable t) {
+                    log.log("ERROR: ksloader command failed: " + t);
+                    return false;
+                }
+                if (!loadOut.contains("init_module=0")) {
+                    log.log("ERROR: init_module failed.");
+                    return false;
+                }
+                log.log("KernelSU module loaded.");
+            } finally {
+                if (rootSession != null) rootSession.close();
             }
-            log.log("KernelSU module loaded.");
 
             log.log("--- step 6: Permissive again (for ksud late-load) ---");
             boolean ok6 = false;
-            for (int attempt = 1; attempt <= 5 && !ok6; attempt++) {
+            try {
+                // With the module already loaded, real root (su) can simply set enforce=0;
+                // no second exploit run is needed. Keep the old SCAN fallback just in case.
+                suRoot("echo 0 > /sys/fs/selinux/enforce", 15000, log);
+                String svc6 = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
+                String enf6 = ShizukuShell.exec("getenforce", 10000, null).trim();
+                if ("Permissive".equals(enf6) && !svc6.contains("Found 0 services")) {
+                    ok6 = true;
+                    log.log("SELinux Permissive via KernelSU su.");
+                }
+            } catch (Throwable t) {
+                log.log("WARNING: su setenforce failed, falling back to exploit: " + t);
+            }
+            for (int attempt = 1; attempt <= 4 && !ok6; attempt++) {
                 String out6 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=0 FIXINIT=1 " + exp, 180000, log);
                 Matcher m6 = Pattern.compile("slide=(0x[0-9a-fA-F]+)").matcher(out6);
                 if (m6.find()) slide = m6.group(1);
@@ -363,7 +416,7 @@ public final class RootFlow {
                 String svc6 = ShizukuShell.exec("service list 2>/dev/null | head -1", 15000, null);
                 if (svc6.contains("Found 0 services") || !fixOk6) {
                     log.log("WARNING: step 6 not verified (fixinit=" + fixOk6 + ", services: " + svc6.trim()
-                            + "), retrying (" + attempt + "/5)");
+                            + "), retrying (" + attempt + "/4)");
                 } else {
                     ok6 = true;
                 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6</string>
+    <string name="version">v1.6.1</string>
     <string name="menu_cd">Menú</string>
 
     <!-- status / hero -->
@@ -93,7 +93,7 @@
     <string name="menu_language">Idioma</string>
     <string name="menu_about">Acerca de</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_message">DirtyVivo v1.6\n\nRoot temporal (CVE-2026-99491) + LKM de KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• Gestores SU compatibles: KernelSU oficial v3.3.x (me.weishu.kernelsu) y KernelSU Next v3.4.x (com.rifsxd.ksunext). Su pestaña Superuser concede root a las apps.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (Shevery) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
+    <string name="about_message">DirtyVivo v1.6.1\n\nRoot temporal (CVE-2026-99491) + LKM de KernelSU para vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root y KernelSU solo viven hasta reiniciar.\n• Gestores SU compatibles: KernelSU oficial v3.3.x (me.weishu.kernelsu) y KernelSU Next v3.4.x (com.rifsxd.ksunext). Su pestaña Superuser concede root a las apps.\n• Allow shell (allow_shell=1) está activado, así que su también funciona para shell/Shizuku.\n• El auto-inicio espera a Shizuku (Shevery) y lo ejecuta todo automáticamente.\n\nÚsalo solo en tu propio dispositivo.</string>
     <string name="cancel">Cancelar</string>
     <string name="ok">OK</string>
 
