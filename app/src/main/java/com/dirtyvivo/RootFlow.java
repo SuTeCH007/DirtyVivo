@@ -76,6 +76,8 @@ public final class RootFlow {
         } finally {
             flog(ctx, "=== end run ===");
             running = false;
+            // Leave no staged binaries, /data/local/tmp/ksud copy or legacy debug files behind.
+            cleanupOldTmp();
         }
     }
 
@@ -168,9 +170,11 @@ public final class RootFlow {
 
     private static void cleanupOldTmp() {
         try {
-            ShizukuShell.exec("rm -f /data/local/tmp/dv_exp_* /data/local/tmp/dv_ksl_* "
-                    + "/data/local/tmp/dv_hkd_* /data/local/tmp/dv_ksu_* /data/local/tmp/dv_ksud_* "
-                    + "/data/local/tmp/dv_setmgr_* /data/local/tmp/dv_trig_*", 15000, null);
+            ShizukuShell.exec("rm -f /data/local/tmp/dv_* "
+                    + "/data/local/tmp/kslide /data/local/tmp/raw_dump.bin "
+                    + "/data/local/tmp/child_state.txt /data/local/tmp/root_result.txt "
+                    + "/data/local/tmp/trace_dump.txt /data/local/tmp/audit_x "
+                    + "/data/local/tmp/boot_a.bin", 15000, null);
         } catch (Throwable ignored) {
         }
     }

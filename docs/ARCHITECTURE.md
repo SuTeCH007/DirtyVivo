@@ -120,6 +120,17 @@ accessible to `untrusted_app`), and the app-accessible DirtyFrag path CVE-2026-4
 `esp_input`/`esp6_input` on this kernel. DirtyVivo therefore uses Shizuku/Shevery as the uid-2000
 bridge for the current exploit.
 
+## 6b. Temporary files and cleanup
+
+Every run stages `vivo_exp`, `ksloader`, `hkdprobe`, the selected LKM, the manager's `libksud.so`
+copy and helper binaries under `/data/local/tmp/dv_*_<tag>`. `RootFlow` removes all `dv_*` files and
+legacy debug files (`kslide`, `raw_dump.bin`, `child_state.txt`, `root_result.txt`, `trace_dump.txt`,
+`audit_x`, `boot_a.bin`) both **before** and **after** every run (in `finally`), so uninstalling
+DirtyVivo does not leave its staged files behind. `vivo_exp` only writes debug dumps when
+`DV_DEBUG=1` is set explicitly; normal runs write none. Persistent KernelSU data (`/data/adb/ksud`,
+`/data/adb/ksu`, `/data/adb/modules`) is owned by KernelSU and is intentionally not removed by
+DirtyVivo.
+
 ## 7. Why retries and `panic_on_oops=0`
 
 The UAF write primitive is statistical (spray/reclaim), so individual writes occasionally "miss"
