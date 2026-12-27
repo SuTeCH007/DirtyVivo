@@ -133,24 +133,12 @@ public final class DeviceSupport {
         return PROFILES.clone();
     }
 
-    private static boolean buildMatches(String build, String expected) {
-        return build != null && (build.equals(expected) || build.startsWith(expected + "."));
-    }
-
-    private static boolean modelMatches(Profile p, String model) {
-        if (model == null) return false;
-        for (String m : p.models) {
-            if (m.equals(model)) return true;
-        }
-        return false;
-    }
-
     private static Profile findByBuildAndKernel(String model, String build, String kernel) {
         for (Profile p : PROFILES) {
             if (!p.kernelRelease.equals(kernel)) continue;
-            if (!modelMatches(p, model)) continue;
+            if (!ProfileMatch.modelMatches(p.models, model)) continue;
             for (String b : p.builds) {
-                if (buildMatches(build, b)) return p;
+                if (ProfileMatch.buildMatches(build, b)) return p;
             }
         }
         return null;

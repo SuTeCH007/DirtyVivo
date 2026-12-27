@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.2.6
+- **Preflight + diagnostics (A):** read-only gates (profile/backend/model/build/kernel/page size/Shizuku/shell+uhid/tracefs/SELinux/symbols/manager/payloads) before every manual/auto run; failures abort before `vivo_exp`; menu → Readiness diagnostics shows/copies the table (plus last recorded error).
+- **External profiles (B):** `ProfileStore` feed `profiles-v1.json` + SHA-256-verified payloads from GitHub Releases (bundled APK fallback), local JSON profile import (`Android/data/com.dirtyvivo/files/profiles/<id>/`, imported profiles forced untested/blocked when payloads are missing/invalid), `tools/profile_builder.py`, `docs/PROFILES.md`.
+- **Root backends (C):** `RootBackend` interface + `RootBackends` registry; `VivoExpBackend` wraps the proven CVE-2026-99491 flow; profiles select a backend id; `Preflight` verifies the backend is registered.
+- **SU managers (D):** recognized-manager table with metadata (official KernelSU, KernelSU Next, SukiSU Ultra/Nova, ReSukiSU/BakaSU, KowSU/SuperManager); tested managers use bundled LKMs, experimental/unknown managers show a yellow badge and require confirmation before running with the Next LKM.
+- **Auto-run UX (E):** waiting notification now has **Open Shizuku** and **Wireless debugging** actions; tapping the status pill/subtitle while Shizuku is stopped opens the helper; last failure reason is persisted for diagnostics.
+- **Tests/CI (F):** JVM unit tests (`ProfileMatch`, `VersionUtil`, `StepMapper`, `SuManager`) and GitHub Actions runs `testDebugUnitTest`.
+
 ## v1.2.5 — consolidated release
 
 - Preflight gates + diagnostics: read-only checks (profile/model/build/kernel/page-size/Shizuku/shell+uhid/tracefs/SELinux/symbols/manager/payloads) run before every manual or auto run; failures abort before the exploit and can be copied from menu → Readiness diagnostics.

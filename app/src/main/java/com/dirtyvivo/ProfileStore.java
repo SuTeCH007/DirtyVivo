@@ -128,7 +128,7 @@ public final class ProfileStore {
     /** Returns null when the profile's payloads are all present and verified, or the problem list. */
     private static List<String> payloadProblems(Context ctx, DeviceSupport.Profile p) {
         List<String> problems = new ArrayList<>();
-        if (!"vivo_exp".equals(p.backend)) {
+        if (!RootBackends.supports(p.backend)) {
             problems.add("unsupported backend " + p.backend);
         }
         if (p.payloads.isEmpty()) {
@@ -259,7 +259,7 @@ public final class ProfileStore {
                         p.builds, p.panicOnOops, p.vrScanDeltaHex, false, false,
                         appendNote(p.note, "payload problem: " + probs.get(0)),
                         p.backend, p.payloads);
-            } else if (!"vivo_exp".equals(p.backend)) {
+            } else if (!RootBackends.supports(p.backend)) {
                 blocked++;
                 eff = new DeviceSupport.Profile(p.id, p.displayName, p.models, p.kernelRelease,
                         p.builds, p.panicOnOops, p.vrScanDeltaHex, false, false,

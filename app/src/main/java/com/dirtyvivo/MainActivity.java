@@ -217,10 +217,13 @@ public class MainActivity extends Activity {
         });
         statusPill.setOnClickListener(v -> {
             if (!ShizukuShell.isRunning()) {
-                toast(getString(R.string.toast_shizuku_not_running));
+                openShizukuHelper();
             } else if (!ShizukuShell.isGranted()) {
                 askPermission();
             }
+        });
+        tvSub.setOnClickListener(v -> {
+            if (!ShizukuShell.isRunning()) openShizukuHelper();
         });
         btnCopyLog.setOnClickListener(v -> copyLog());
         btnClearLog.setOnClickListener(v -> clearLog());
@@ -348,22 +351,24 @@ public class MainActivity extends Activity {
         managerPanel.setVisibility(View.VISIBLE);
         tvManagerMissing.setVisibility(View.GONE);
         boolean official = SuManager.usesOfficialLkm(suManager.packageName);
-        boolean known = SuManager.isKnownManager(suManager.packageName);
+        SuManager.ManagerInfo mi = SuManager.info(suManager.packageName);
+        boolean supported = mi != null && !mi.experimental;
         String lkm = getString(official ? R.string.lkm_official_label
-                : (known ? R.string.lkm_next_label : R.string.lkm_untested_label));
+                : (supported ? R.string.lkm_next_label
+                : (mi != null ? R.string.lkm_experimental_label : R.string.lkm_untested_label)));
         Drawable icon = loadAppIcon(suManager.packageName);
         if (icon != null) {
             ivManagerIcon.setImageTintList(null);
             ivManagerIcon.setImageDrawable(icon);
         } else {
             ivManagerIcon.setImageResource(R.drawable.ic_manager);
-            ivManagerIcon.setImageTintList(ColorStateList.valueOf(getColor(known ? R.color.lime : R.color.yellow)));
+            ivManagerIcon.setImageTintList(ColorStateList.valueOf(getColor(supported ? R.color.lime : R.color.yellow)));
         }
         tvManagerCaption.setText(R.string.active_manager_caption);
         tvManagerName.setText(suManager.label);
         tvManagerPkg.setText(suManager.packageName);
         tvManagerLkm.setText(lkm);
-        tvManagerLkm.setTextColor(getColor(known ? R.color.chip_lime_text : R.color.yellow));
+        tvManagerLkm.setTextColor(getColor(supported ? R.color.chip_lime_text : R.color.yellow));
     }
 
     private Drawable loadAppIcon(String pkg) {
@@ -622,6 +627,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void openShizukuHelper() {
+        try {
+            startActivity(ShizukuShell.helperLaunchIntent(this));
+        } catch (Throwable e) {
+            toast(getString(R.string.toast_err, String.valueOf(e)));
+        }
+    }
+
     private void startFlow() {
         if (DeviceSupport.isPortPending()) {
             toast(getString(R.string.toast_port_pending));
@@ -643,11 +656,26 @@ public class MainActivity extends Activity {
                     .setMessage(R.string.untested_msg)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.untested_continue,
-                            (d, w) -> runPreflightThen(this::doStartFlow))
+                            (d, w) -> confirmManagerThen(() -> runPreflightThen(this::doStartFlow)))
                     .show();
             return;
         }
-        runPreflightThen(this::doStartFlow);
+        confirmManagerThen(() -> runPreflightThen(this::doStartFlow));
+    }
+
+    private void confirmManagerThen(Runnable next) {
+        if (suManager == null || SuManager.isSupportedManager(suManager.packageName)) {
+            next.run();
+            return;
+        }
+        SuManager.ManagerInfo mi = SuManager.info(suManager.packageName);
+        String detail = mi != null ? mi.note : getString(R.string.manager_unknown_note);
+        new AlertDialog.Builder(this, dialogTheme())
+                .setTitle(R.string.untested_manager_title)
+                .setMessage(getString(R.string.untested_manager_msg, suManager.label, detail))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.untested_continue, (d, w) -> next.run())
+                .show();
     }
 
     private void runPreflightThen(Runnable onOk) {
@@ -684,10 +712,13 @@ public class MainActivity extends Activity {
 
     private void showPreflightDialog(Preflight.Result res) {
         String text = res.toText();
+        String lastErr = sp.getString(AutoRunService.PREF_LAST_ERROR, "");
+        String extra = (lastErr != null && !lastErr.isEmpty())
+                ? "\n\nLast recorded error: " + lastErr : "";
         new AlertDialog.Builder(this, dialogTheme())
                 .setTitle(R.string.preflight_title)
                 .setMessage((res.ok ? getString(R.string.preflight_ok) : getString(R.string.preflight_failed))
-                        + "\n\n" + text)
+                        + "\n\n" + text + extra)
                 .setPositiveButton(R.string.preflight_copy, (d, w) ->
                         copyText(text, getString(R.string.preflight_copied)))
                 .setNegativeButton(R.string.parked_later, null)
@@ -1029,19 +1060,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static int compareVersions(String a, String b) {
-        String[] pa = a.replaceAll("^[vV]", "").split("[^0-9]+");
-        String[] pb = b.replaceAll("^[vV]", "").split("[^0-9]+");
-        int n = Math.max(pa.length, pb.length);
-        for (int i = 0; i < n; i++) {
-            int x = 0, y = 0;
-            try { x = i < pa.length && !pa[i].isEmpty() ? Integer.parseInt(pa[i]) : 0; } catch (Throwable ignored) {}
-            try { y = i < pb.length && !pb[i].isEmpty() ? Integer.parseInt(pb[i]) : 0; } catch (Throwable ignored) {}
-            if (x != y) return Integer.compare(x, y);
-        }
-        return 0;
-    }
-
     private void checkUpdates() {
         final String current = currentVersionName();
         new Thread(() -> {
@@ -1068,7 +1086,7 @@ public class MainActivity extends Activity {
                 final String latest = tm.group(1);
                 final String html = hm.find() ? hm.group(1) : "https://github.com/SuTeCH007/DirtyVivo/releases/latest";
                 runOnUiThread(() -> {
-                    if (compareVersions(latest, current) > 0) {
+                    if (VersionUtil.compareVersions(latest, current) > 0) {
                         new AlertDialog.Builder(this, dialogTheme())
                                 .setTitle(R.string.update_available_title)
                                 .setMessage(getString(R.string.update_available_msg, latest, current))

@@ -3,6 +3,7 @@ package com.dirtyvivo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -10,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.provider.Settings;
 
 /**
  * Foreground service that runs the root+KernelSU flow (manual "run now" or
@@ -24,6 +26,7 @@ public class AutoRunService extends Service {
     public static final String PREF_DISABLE_MODULES = "disable_modules";
     public static final String PREF_AUTORUN_FAILS = "autorun_fail_count";
     public static final String PREF_PARKED = "parked";
+    public static final String PREF_LAST_ERROR = "last_error";
     public static final String EXTRA_RUN_NOW = "run_now";
     private static final String CHANNEL = "dirtyvivo_autorun";
     private static final int NOTIF_ID = 1001;
@@ -57,6 +60,24 @@ public class AutoRunService extends Service {
         return new Notification.Builder(this);
     }
 
+    private Notification buildWaiting() {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        Intent openHelper = ShizukuShell.helperLaunchIntent(this);
+        PendingIntent piHelper = PendingIntent.getActivity(this, 2001, openHelper, flags);
+        Intent dev = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+        PendingIntent piDev = PendingIntent.getActivity(this, 2002, dev, flags);
+        return builder()
+                .setContentTitle(getString(R.string.notif_waiting_title))
+                .setContentText(getString(R.string.notif_waiting_text))
+                .setStyle(new Notification.BigTextStyle().bigText(getString(R.string.notif_waiting_text)))
+                .setSmallIcon(android.R.drawable.ic_lock_lock)
+                .setOngoing(true)
+                .addAction(android.R.drawable.ic_menu_manage, getString(R.string.notif_action_open_shizuku), piHelper)
+                .addAction(android.R.drawable.ic_menu_preferences, getString(R.string.notif_action_wireless_debug), piDev)
+                .build();
+    }
+
     private Notification build(String title, String text) {
         return builder().setContentTitle(title)
                 .setContentText(text)
@@ -78,7 +99,7 @@ public class AutoRunService extends Service {
         }
         Notification n = manualRequested
                 ? build(getString(R.string.notif_working_title), getString(R.string.notif_working_text))
-                : build(getString(R.string.notif_waiting_title), getString(R.string.notif_waiting_text));
+                : buildWaiting();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
@@ -150,6 +171,11 @@ public class AutoRunService extends Service {
                             (g.state == Preflight.State.FAIL ? "FAIL" : "SKIP")) + " " + g.id + ": " + g.detail);
                 }
                 if (!pre.ok) {
+                    StringBuilder err = new StringBuilder("preflight failed:");
+                    for (Preflight.Gate g : pre.gates) {
+                        if (g.state == Preflight.State.FAIL) err.append(" ").append(g.id);
+                    }
+                    sp.edit().putString(PREF_LAST_ERROR, err.toString()).apply();
                     if (!manual) sp.edit().putBoolean(PREF_AUTORUN, false).apply();
                     notifyDone(getString(R.string.notif_preflight_failed));
                     break;
@@ -168,10 +194,12 @@ public class AutoRunService extends Service {
                 if (fullLog.length() > 32768) fullLog = fullLog.substring(fullLog.length() - 32768);
                 sp.edit().putString(PREF_LAST_LOG, fullLog).apply();
                 if (ok) {
-                    sp.edit().putInt(PREF_AUTORUN_FAILS, 0).apply();
+                    sp.edit().putInt(PREF_AUTORUN_FAILS, 0).putString(PREF_LAST_ERROR, "").apply();
                     notifyDone(getString(R.string.notif_done_rooted));
                     break;
                 }
+                sp.edit().putString(PREF_LAST_ERROR,
+                        sp.getBoolean(PREF_PARKED, false) ? "PARKED partial root state" : "exploit run failed (see log)").apply();
                 RootFlow.flog(ctx, "attempt " + attempts + " failed (manual=" + manual + ")");
                 if (manual) {
                     boolean parked = sp.getBoolean(PREF_PARKED, false);

@@ -51,15 +51,6 @@ public final class Preflight {
 
     private Preflight() {}
 
-    private static boolean buildMatches(String build, String expected) {
-        return build != null && (build.equals(expected) || build.startsWith(expected + "."));
-    }
-
-    private static boolean modelMatches(DeviceSupport.Profile p, String model) {
-        if (p == null || model == null) return false;
-        for (String m : p.models) if (m.equals(model)) return true;
-        return false;
-    }
 
     private static String sh(String cmd) {
         try {
@@ -80,11 +71,15 @@ public final class Preflight {
                 prof == null ? "no profile matches this model/build/kernel"
                         : (prof.exploitReady ? "profile " + prof.id + " is runnable"
                         : "profile " + prof.id + " is " + (prof.tested ? "not supported" : "port pending/blocked"))));
-        gates.add(new Gate("model", modelMatches(prof, model) ? State.OK : State.FAIL,
+        gates.add(new Gate("backend",
+                prof != null && RootBackends.supports(prof.backend) ? State.OK : State.FAIL,
+                prof == null ? "no profile" : "backend=" + prof.backend
+                        + (RootBackends.supports(prof.backend) ? "" : " (not registered)")));
+        gates.add(new Gate("model", ProfileMatch.modelMatches(prof == null ? null : prof.models, model) ? State.OK : State.FAIL,
                 "device=" + model + (prof == null ? "" : " profile=" + Arrays.toString(prof.models))));
         boolean buildOk = false;
         if (prof != null) {
-            for (String b : prof.builds) if (buildMatches(build, b)) buildOk = true;
+            for (String b : prof.builds) if (ProfileMatch.buildMatches(build, b)) buildOk = true;
         }
         gates.add(new Gate("build", buildOk ? State.OK : State.FAIL,
                 "build=" + build + (prof == null ? "" : " profile=" + Arrays.toString(prof.builds))));
@@ -172,9 +167,10 @@ public final class Preflight {
                 java.io.File f = new java.io.File(mgr.libPath);
                 libOk = f.isFile() && f.canRead();
             } catch (Throwable ignored) {}
+            SuManager.ManagerInfo mi = SuManager.info(mgr.packageName);
+            String mgrState = mi == null ? "untested" : (mi.experimental ? "experimental" : "supported");
             gates.add(new Gate("manager", libOk ? State.OK : State.FAIL,
-                    mgr.label + " (" + mgr.packageName + ") libksud=" + libOk
-                            + (SuManager.isKnownManager(mgr.packageName) ? " known" : " untested")));
+                    mgr.label + " (" + mgr.packageName + ") libksud=" + libOk + " " + mgrState));
         }
 
         // Payloads: external hashes if present, otherwise bundled APK assets.

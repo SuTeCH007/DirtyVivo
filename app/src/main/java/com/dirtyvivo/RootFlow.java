@@ -239,6 +239,17 @@ public final class RootFlow {
         log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")"
                 + (prof.tested ? "" : " [UNTESTED]")
                 + (prof.exploitReady ? "" : " [PORT PENDING]"));
+        RootBackend backend = RootBackends.get(prof.backend);
+        if (backend == null) {
+            log.log("ERROR: no backend '" + prof.backend + "' for this profile — nothing was run.");
+            return false;
+        }
+        log.log("Backend: " + backend.id());
+        return backend.run(ctx, prof, log);
+    }
+
+    /** Entry point used by {@link VivoExpBackend} (kept here to preserve the proven flow). */
+    static boolean runVivoExpBackend(Context ctx, DeviceSupport.Profile prof, ShizukuShell.Logger log) throws Exception {
         if (!ShizukuShell.isRunning()) {
             log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;
@@ -261,12 +272,15 @@ public final class RootFlow {
         }
         log.log("SU manager: " + mgr.label + " (" + mgr.packageName + ")");
         boolean official = usesOfficialLkm(mgr);
-        boolean knownManager = SuManager.isKnownManager(mgr.packageName);
+        SuManager.ManagerInfo mgrInfo = SuManager.info(mgr.packageName);
+        boolean supportedManager = mgrInfo != null && !mgrInfo.experimental;
         String lkmType = SuManager.lkmTypeId(mgr.packageName);
         String koAsset = official ? "kernelsu_official.ko" : "kernelsu.ko";
         log.log("LKM: " + (official ? "KernelSU official kernel module" : "KernelSU Next kernel module"));
-        if (!knownManager) {
-            log.log("WARNING: untested SU manager " + mgr.packageName
+        if (!supportedManager) {
+            String kind = mgrInfo != null ? "experimental manager " : "untested SU manager ";
+            log.log("WARNING: " + kind + mgr.packageName
+                    + (mgrInfo != null && !mgrInfo.note.isEmpty() ? " (" + mgrInfo.note + ")" : "")
                     + " — using the KernelSU Next LKM; compatibility is not guaranteed.");
         }
         SharedPreferences sp = ctx.getSharedPreferences(AutoRunService.PREFS, Context.MODE_PRIVATE);

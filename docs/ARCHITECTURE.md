@@ -187,6 +187,13 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - `ProfileStore` loads bundled profiles from `DeviceSupport.bundledProfiles()`, merges external/imported profiles from `filesDir/profiles/manifest.json`, and verifies payload SHA-256 values. Feed updates come from `https://github.com/SuTeCH007/DirtyVivo/releases/latest/download/profiles-v1.json`; payload files live in `filesDir/profiles/<profileId>/<asset>` (feed) or `getExternalFilesDir(null)/profiles/<profileId>/<asset>` (manual import). `RootFlow` pushes external payload files when present, otherwise falls back to bundled APK assets.
 - Imported profiles are always forced `tested=false`; a profile without all required verified payloads is stored with `exploitReady=false` and shown as blocked/pending. Schema and builder are documented in `docs/PROFILES.md`.
 
+## Backends, managers, auto-run and tests (v1.2.6)
+
+- `RootBackend` interface + `RootBackends` registry (`VivoExpBackend` = CVE-2026-99491 today). `RootFlow.runLocked()` validates the profile/backend and delegates; `RootFlow.runVivoExpBackend()` keeps the proven exploit/LKM pipeline. New backends only need to register an id and implement `run()`.
+- `SuManager` has a `ManagerInfo` table: `me.weishu.kernelsu` (official LKM, tested), `com.rifsxd.ksunext` (Next LKM, tested), and experimental fork entries (`com.sukisu.ultra`, `com.sukisu.nova`, `com.resukisu.resukisu`, `com.kowx712.supermanager`) that are recognized but use the Next LKM only after a confirmation dialog; unknown `libksud.so` managers are marked untested.
+- Auto-run waiting notification includes actions to open Shizuku/Shevery or wireless debugging (`ShizukuShell.helperLaunchIntent()`); the status pill/subtitle opens the helper when Shizuku is stopped; `PREF_LAST_ERROR` records the last preflight/run failure for diagnostics.
+- Unit tests: `app/src/test/java/com/dirtyvivo/` (`ProfileMatchTest`, `VersionUtilTest`, `StepMapperTest`, `SuManagerTest`) run in GitHub Actions before the debug APK build.
+
 ## Files
 
 | Path | Contents |

@@ -1,7 +1,9 @@
 package com.dirtyvivo;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
 
@@ -36,6 +38,22 @@ public final class ShizukuShell {
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** Launch a compatible Shizuku/Shevery helper app, or Developer options as fallback. */
+    public static Intent helperLaunchIntent(Context ctx) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            for (String pkg : new String[]{"com.hamondev.shevery", "moe.shizuku.privileged.api"}) {
+                try {
+                    Intent i = pm.getLaunchIntentForPackage(pkg);
+                    if (i != null) return i;
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
     }
 
     private static IShizukuService service() throws Exception {
