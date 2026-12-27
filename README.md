@@ -50,6 +50,8 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 - **Log** — monospace log view with copy, save to Download, and clear.
 - **No AndroidX** — plain Android framework (Java + XML), small APK (~4 MB).
 
+- **UI & tools** — live run timer, yellow value highlights, logo in the title bar, highlighted active SU manager/LKM badge (tap opens manager), Quick actions when rooted, log filter + FULL/STEPS mode, dark/light theme toggle and AMOLED black, diagnostics share, GitHub update check and cleanup/uninstall guide.
+
 ## Requirements
 
 | Item | Detail |

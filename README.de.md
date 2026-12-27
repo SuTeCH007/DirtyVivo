@@ -28,6 +28,8 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 
 ---
 
+- **UI & Werkzeuge** — Live-Timer, gelbe Wert-Hervorhebung, Logo in der Titelleiste, hervorgehobenes Aktiv-SU-Manager/LKM-Badge (Tippen öffnet den Manager), Schnellaktionen bei Root, Protokollfilter + VOLL/SCHRITTE-Modus, Dark/Light-Themenwechsel und AMOLED-Schwarz, Diagnose teilen, GitHub-Update-Prüfung und Bereinigungs-/Deinstallationshilfe.
+
 ## Funktionen
 
 - **Ein-Tap-Exploit** — `▶ RUN EXPLOIT` führt die ganze Kette aus: SELinux Permissive → `vr.ko` deaktivieren → `hooks_defend.ko` finden und neutralisieren → `kernelsu*.ko` laden → `ksud late-load` ausführen → SU-Manager konfigurieren.

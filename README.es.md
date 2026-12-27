@@ -28,6 +28,8 @@ El root es **efímero**: reiniciar devuelve el teléfono a un estado limpio sin 
 
 ---
 
+- **UI y herramientas** — temporizador en vivo, valores resaltados en amarillo, logo en la barra de título, insignia destacada del gestor SU/LKM activo (tocar abre el gestor), acciones rápidas con root, filtro de registro + modo COMPLETO/PASOS, cambio de tema oscuro/claro y negro AMOLED, compartir diagnóstico, comprobación de actualizaciones en GitHub y guía de limpieza/desinstalación.
+
 ## Funciones
 
 - **Exploit con un toque** — `▶ RUN EXPLOIT` ejecuta toda la cadena: SELinux Permissive → desactivar `vr.ko` → encontrar y neutralizar `hooks_defend.ko` → cargar `kernelsu*.ko` → ejecutar `ksud late-load` → configurar el gestor SU.

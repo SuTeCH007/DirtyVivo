@@ -28,6 +28,8 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 
 ---
 
+- **界面与工具** — 实时计时器、数值黄色高亮、标题栏标志、高亮显示当前 SU 管理器/LKM 徽章（点按打开管理器）、有 root 时的快捷操作、日志筛选 + 完整/步骤模式、深色/浅色主题切换和 AMOLED 纯黑、分享诊断信息、GitHub 更新检查以及清理/卸载指南。
+
 ## 功能
 
 - **一键 exploit** — `▶ RUN EXPLOIT` 执行完整流程：SELinux 设为 Permissive → 禁用 `vr.ko` → 查找并中和 `hooks_defend.ko` → 加载 `kernelsu*.ko` → 执行 `ksud late-load` → 配置 SU 管理器。
