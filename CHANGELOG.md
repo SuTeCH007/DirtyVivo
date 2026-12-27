@@ -1,16 +1,17 @@
 # Changelog
 
-## v1.6.6
-- Untested firmware profile warning: profile shown in the hero card (`Profile: old (untested)`), confirmation dialog before running an untested profile, auto-run skipped for untested profiles.
-- PARKED state UX: partial root state (module loaded, su/manager incomplete) is stored and shown as a dialog with **Repair**, **Open manager** and **Share diagnostics** actions; Repair now runs ksud/manager setup directly through `su` when root is already available.
-- Minor: log text is selectable; switching to the light theme clears AMOLED; added CHANGELOG and a debug-APK GitHub Actions workflow.
-
 ## v1.6.5
-- Root status cached for 5 s (no `su` spawn every 800 ms).
-- `flow.log` rotates to last 128 KB after 256 KB; `last_log` pref capped at 32 KB.
-- Known SU manager table (KernelSU Next → Next LKM, official KernelSU → official LKM); unknown managers show an untested warning.
-- Removed `QUERY_ALL_PACKAGES`; restricted package visibility through `<queries>`.
-- Shizuku texts generalized (`Shizuku (e.g. Shevery)`).
+- Release signing: added local release keystore + `signing.properties` (ignored, not in git) and Gradle `release` signing config; Releases APK is now signed with `CN=DirtyVivo Release` instead of the debug certificate. See `docs/SIGNING.md`.
+- Performance/cleanup hardening:
+  - Root status cached for 5 s (no `su` spawn every 800 ms).
+  - `flow.log` rotates to last 128 KB after 256 KB; `last_log` pref capped at 32 KB.
+  - Known SU manager table (KernelSU Next → Next LKM, official KernelSU → official LKM); unknown managers show an untested warning.
+  - Removed `QUERY_ALL_PACKAGES`; restricted package visibility through `<queries>`.
+  - Shizuku texts generalized (`Shizuku (e.g. Shevery)`).
+- Safety UX:
+  - Untested firmware profile warning: profile shown in the hero card (`Profile: old (untested)`), confirmation dialog before running an untested profile, auto-run skipped for untested profiles.
+  - PARKED state UX: partial root state (module loaded, su/manager incomplete) is stored and shown as a dialog with **Repair**, **Open manager** and **Share diagnostics** actions; Repair runs ksud/manager setup directly through `su` when root is already available.
+  - Minor: log text is selectable; switching to the light theme clears AMOLED; added CHANGELOG and a debug-APK GitHub Actions workflow.
 
 ## v1.6.4
 - Light theme with `ThemeHelper` + `values`/`values-night` palettes; moon/sun top-bar toggle; AMOLED black and Light theme checkable menu items (no extra checkmark glyph).

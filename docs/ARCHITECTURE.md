@@ -167,7 +167,7 @@ the phone, so a zero write sets it to 0 before the risky steps.
   - `flow.log` is rotated to the last 128 KB when it exceeds 256 KB; `PREF_LAST_LOG` stores at most the last 32 KB.
   - `SuManager` has a known-manager table (`com.rifsxd.ksunext` → Next LKM, `me.weishu.kernelsu` → official LKM); unknown managers show an untested warning and default to the Next LKM.
   - `QUERY_ALL_PACKAGES` was removed; package visibility is restricted via `<queries>` (official Shizuku, Shevery, KernelSU Next, official KernelSU). Shizuku strings now say `Shizuku (e.g. Shevery)` so Shevery is just one supported server.
-- PARKED / untested profiles (v1.6.6):
+- PARKED / untested profiles (v1.6.5):
   - `DeviceSupport.Profile.tested` marks the tested `17.2.12.1.W30` profile; `old` profiles show a confirmation dialog before a manual run and auto-run skips them with a notification. The active profile is shown in the hero card (`Profile: new (tested)` / `Profile: old (untested)`).
   - A failed run with `kernelsu` still loaded sets `PREF_PARKED`; `MainActivity` shows a PARKED dialog with **Repair**, **Open manager**, **Later**. Repair calls `RootFlow.requestRepair()` and, when `su` already works, runs ksud/manager setup directly through `su` without another exploit.
   - `CHANGELOG.md` and `.github/workflows/build.yml` (debug APK CI) were added.
