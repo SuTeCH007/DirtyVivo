@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.5</string>
+    <string name="version">v1.2.5</string>
     <string name="menu_cd">Menü</string>
 
     <string name="pill_ready">BEREIT</string>
@@ -84,7 +84,7 @@
     <string name="menu_language">Sprache</string>
     <string name="menu_about">Über</string>
     <string name="about_title">Über</string>
-    <string name="about_message">DirtyVivo v1.6.5\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (z. B. Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="about_message">DirtyVivo v1.2.5\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (z. B. Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
 

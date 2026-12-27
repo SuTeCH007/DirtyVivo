@@ -1,49 +1,28 @@
 # Changelog
 
-## v1.6.5
-- UI refresh (grouped-inset / SwiftUI-docs inspired): device info is a grouped panel with colored icon tiles (device, Android, kernel, profile) and hairline dividers; SU Manager shows the real app icon of the active manager with a compact LKM chip; the manager picker shows app icons; Quick actions tiles have colored icons; dialogs follow the light/dark app theme; fixed duplicated "Shizuku (e.g. ...)" strings.
-- Release signing: added local release keystore + `signing.properties` (ignored, not in git) and Gradle `release` signing config; Releases APK is now signed with `CN=DirtyVivo Release` instead of the debug certificate. See `docs/SIGNING.md`.
-- Performance/cleanup hardening:
-  - Root status cached for 5 s (no `su` spawn every 800 ms).
-  - `flow.log` rotates to last 128 KB after 256 KB; `last_log` pref capped at 32 KB.
-  - Known SU manager table (KernelSU Next → Next LKM, official KernelSU → official LKM); unknown managers show an untested warning.
-  - Removed `QUERY_ALL_PACKAGES`; restricted package visibility through `<queries>`.
-  - Shizuku texts generalized (`Shizuku (e.g. Shevery)`).
-- Safety UX:
-  - Untested firmware profile warning: profile shown in the hero card (`Profile: old (untested)`), confirmation dialog before running an untested profile, auto-run skipped for untested profiles.
-  - PARKED state UX: partial root state (module loaded, su/manager incomplete) is stored and shown as a dialog with **Repair**, **Open manager** and **Share diagnostics** actions; Repair runs ksud/manager setup directly through `su` when root is already available.
-  - Minor: log text is selectable; switching to the light theme clears AMOLED; added CHANGELOG and a debug-APK GitHub Actions workflow.
+## v1.2.5 — consolidated release
 
-## v1.6.4
-- Light theme with `ThemeHelper` + `values`/`values-night` palettes; moon/sun top-bar toggle; AMOLED black and Light theme checkable menu items (no extra checkmark glyph).
-- System status/navigation bar icons adapt to light/dark.
+DirtyVivo is a temporary-root + KernelSU / KernelSU Next utility for vivo X200 Pro (V2413 / PD2405F). This consolidated release replaces the earlier intermediate versioning and contains all changes in one release note.
 
-## v1.6.3
-- Yellow highlight only for values; logo in title bar; live `mm:ss` run timer; highlighted SU manager/LKM badge; Quick actions card; log filter + FULL/STEPS; diagnostics share; update check; cleanup guide; haptics.
+### Root / KernelSU
+- Temporary root via CVE-2026-99491 UHID/Wacom UAF → credential overwrite, SELinux `initialized` fix, `vr.ko` sys_exit probe disable, `hooks_defend` neutralization, KernelSU LKM load, ksud late-load and manager driver-fd verification.
+- Supported SU managers: **KernelSU Next v3.4.x** (`com.rifsxd.ksunext`, Next LKM, `setmgr`) and **official KernelSU v3.3.x** (`me.weishu.kernelsu`, bundled `kernelsu_official.ko`, throne-tracker auto-crown, skip `setmgr`). Magisk is not compatible. Unknown managers with `libksud.so` get an untested warning and default to the Next LKM.
+- Multi-firmware profiles: **tested** `PD2405F_EX_A_17.2.12.1.W30` (new kernel); **derived from firmware, never hardware-tested** `PD2405F_EX_A_17.2.11.3.W20/W30` and `PD2405F_EX_A_16.1.18.6.W30` (old kernel). Hero card shows the active profile; untested profiles require confirmation and auto-run skips them.
+- Build/profile gate, RO partition protection, failed-run interlock, module-disable escape hatch, partial repair mode.
+- Performance: persistent `RootShellSession` (one uid-0 shell for hkdprobe + ksloader), `PZ_ABORT=3`, `su`-based step 6; clean auto-run ~59 s.
+- PARKED safety UX: partial state (module loaded but su/manager incomplete) is stored and shown as a dialog with **Repair** (ksud/manager setup via `su` when root already works), **Open manager** and **Later**.
+- Cleanup: exploit debug files only with `DV_DEBUG=1`; all staged and legacy `/data/local/tmp` files are cleaned before/after every run.
 
-## v1.6.2
-- Removed RUN EXPLOIT hint; yellow device/build/kernel/version; highlighted active SU manager badge.
+### UI
+- Grouped device card (SwiftUI-docs / grouped-inset inspired) with colored icon tiles for Device, Android, Kernel and Profile; labels light, values yellow.
+- SU Manager card with the active manager's real app icon, package, LKM chip and tappable manager launch; manager picker with app icons, labels, packages and check mark.
+- Quick actions tiles with colored icons (open manager, copy `su -c id`, clean temp files, clean KernelSU data).
+- Dark, light and AMOLED-black themes; top-bar moon/sun toggle; AMOLED/light checkable menu items; theme-matched dialogs.
+- Live `mm:ss` run timer, determinate step progress, logo in title bar, log filter + FULL/STEPS mode, diagnostics share, GitHub release update check, cleanup/uninstall guide, haptics, selectable log.
+- 7 UI languages: English, German, Spanish, Chinese (Simplified), French, Portuguese, Russian.
 
-## v1.6.1
-- Persistent `RootShellSession` (one exploit for hkdprobe + ksloader), POKEZERO early abort, `su`-based step 6; step progress UI works with timestamped log lines; clean-boot run ~59 s.
-
-## v1.6
-- Step progress UI fixed (timestamp strip, 64 KB log tail).
-
-## v1.5
-- Exploit debug files opt-in (`DV_DEBUG=1`); cleanup of all staged and legacy `/data/local/tmp` files before/after runs.
-
-## v1.4
-- Official KernelSU support: bundled `kernelsu_official.ko`, 242-symbol tables for new/old profiles, manager-based LKM selection, automatic crown via throne tracker.
-
-## v1.3
-- Multi-firmware profiles (`17.2.12.1.W30` tested; `17.2.11.3.W20/W30`, `16.1.18.6.W30` derived from firmware, untested); per-profile ksyms/hkdprobe tables and runtime vermagic patch; determinate progress bar.
-
-## v1.2
-- Build gate, SU manager picker + runtime `ksud` staging, partial repair mode, failed-run interlock, module-disable escape hatch, RO partition protection, manager driver-fd verification, docs/notices.
-
-## v1.1
-- English repo, 7-language UI with in-app language picker, new app icon, README translations later.
-
-## v1.0
-- Initial DirtyVivo app: CVE-2026-99491 temporary root + hooks_defend neutralization + KernelSU Next LKM.
+### Robustness, signing and tooling
+- Root status cached for 5 s (no `su` spawn every 800 ms); `flow.log` rotates after 256 KB to last 128 KB; `last_log` pref capped at 32 KB.
+- Package visibility restricted via `<queries>` (official Shizuku, Shevery, KernelSU Next, official KernelSU); `QUERY_ALL_PACKAGES` removed. Shizuku texts generalized to `Shizuku (e.g. Shevery)`; fixed duplicated Shizuku strings.
+- Release APK signed with the local release key (`CN=DirtyVivo Release`) instead of the Android debug certificate; see `docs/SIGNING.md`.
+- Added `CHANGELOG.md`, docs, and GitHub Actions debug-APK build workflow.

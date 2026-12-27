@@ -40,7 +40,7 @@ Before any step the app checks `DeviceSupport` (exact model/build/kernel) and re
 
 All steps run inside `AutoRunService` (foreground service), which updates the notification with localized step labels.
 
-### Performance refactor (v1.6.1)
+### Performance refactor (v1.2.5)
 
 Earlier versions re-ran the whole exploit for every root command (hkdprobe, ksloader, step 6), so a flaky write could turn a run into 5+ minutes. Current flow:
 
@@ -160,15 +160,15 @@ the phone, so a zero write sets it to 0 before the risky steps.
   `values-pt`, `values-ru`.
 - `StepMapper` converts RootFlow log markers to localized step labels for notifications and the in-app progress box.
 - Hero info: labels stay white, only the values (`vivo V2413`, build id, kernel release) and the app version are yellow.
-- UI extras (v1.6.3): live `mm:ss` run timer, logo next to the title, highlighted active SU manager + LKM badge (tap opens the manager), Quick actions card when rooted (open manager, copy `su -c id`, clean temp files, clean KernelSU data), log filter + FULL/STEPS mode, diagnostics share, GitHub release update check, and cleanup/uninstall guide.
-- UI refresh (v1.6.5): device facts are a grouped inset panel (`bg_device_panel`) with colored icon tiles (`ic_device`, `ic_android`, `ic_kernel`, `ic_profile`) and hairline dividers; values stay yellow. The SU Manager card loads the active manager's real launcher icon via `PackageManager.getApplicationIcon()` (fallback `ic_manager`) and `showManagerDialog()` uses `dialog_manager_item.xml` rows with icons and a check mark. Quick action tiles use colored icons; button/dialog surfaces are rounded 16dp and dialogs use `Theme_DeviceDefault_Light_Dialog_Alert` in light mode so custom row colors stay readable.
-- Themes (v1.6.4): `ThemeHelper` wraps the base context with `UI_MODE_NIGHT_YES/NO`; dark palette lives in `values-night/colors.xml`, light palette in `values/colors.xml`. Top-bar moon/sun button switches dark/light; menu items `AMOLED black` and `Light theme` are checkable with a toggle/checkbox indicator. AMOLED is a dark-theme-only black tint.
-- Hardening (v1.6.5):
+- UI extras (v1.2.5): live `mm:ss` run timer, logo next to the title, highlighted active SU manager + LKM badge (tap opens the manager), Quick actions card when rooted (open manager, copy `su -c id`, clean temp files, clean KernelSU data), log filter + FULL/STEPS mode, diagnostics share, GitHub release update check, and cleanup/uninstall guide.
+- UI refresh (v1.2.5): device facts are a grouped inset panel (`bg_device_panel`) with colored icon tiles (`ic_device`, `ic_android`, `ic_kernel`, `ic_profile`) and hairline dividers; values stay yellow. The SU Manager card loads the active manager's real launcher icon via `PackageManager.getApplicationIcon()` (fallback `ic_manager`) and `showManagerDialog()` uses `dialog_manager_item.xml` rows with icons and a check mark. Quick action tiles use colored icons; button/dialog surfaces are rounded 16dp and dialogs use `Theme_DeviceDefault_Light_Dialog_Alert` in light mode so custom row colors stay readable.
+- Themes (v1.2.5): `ThemeHelper` wraps the base context with `UI_MODE_NIGHT_YES/NO`; dark palette lives in `values-night/colors.xml`, light palette in `values/colors.xml`. Top-bar moon/sun button switches dark/light; menu items `AMOLED black` and `Light theme` are checkable with a toggle/checkbox indicator. AMOLED is a dark-theme-only black tint.
+- Hardening (v1.2.5):
   - `MainActivity` caches the `isAlreadyRooted()` (`su -c id`) check for 5 s and resets it on resume / run transitions instead of spawning `su` every 800 ms.
   - `flow.log` is rotated to the last 128 KB when it exceeds 256 KB; `PREF_LAST_LOG` stores at most the last 32 KB.
   - `SuManager` has a known-manager table (`com.rifsxd.ksunext` → Next LKM, `me.weishu.kernelsu` → official LKM); unknown managers show an untested warning and default to the Next LKM.
   - `QUERY_ALL_PACKAGES` was removed; package visibility is restricted via `<queries>` (official Shizuku, Shevery, KernelSU Next, official KernelSU). Shizuku strings now say `Shizuku (e.g. Shevery)` so Shevery is just one supported server.
-- PARKED / untested profiles (v1.6.5):
+- PARKED / untested profiles (v1.2.5):
   - `DeviceSupport.Profile.tested` marks the tested `17.2.12.1.W30` profile; `old` profiles show a confirmation dialog before a manual run and auto-run skips them with a notification. The active profile is shown in the hero card (`Profile: new (tested)` / `Profile: old (untested)`).
   - A failed run with `kernelsu` still loaded sets `PREF_PARKED`; `MainActivity` shows a PARKED dialog with **Repair**, **Open manager**, **Later**. Repair calls `RootFlow.requestRepair()` and, when `su` already works, runs ksud/manager setup directly through `su` without another exploit.
   - `CHANGELOG.md` and `.github/workflows/build.yml` (debug APK CI) were added.

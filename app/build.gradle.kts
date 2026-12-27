@@ -19,8 +19,8 @@ android {
         applicationId = "com.dirtyvivo"
         minSdk = 28
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.6.5"
+        versionCode = 14
+        versionName = "1.2.5"
     }
 
     compileOptions {
