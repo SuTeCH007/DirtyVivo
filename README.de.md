@@ -10,6 +10,8 @@
 >
 > Dies ist ein experimentelles Temporary-Root-Tool für **dein eigenes Gerät**, kein dauerhaftes Unlock und kein unterstütztes Produkt. Benutzung auf eigene Gefahr. Der Autor haftet nicht für Schäden, Datenverlust, Garantie- oder Gesetzesverstöße. Nicht auf Geräten verwenden, die dir nicht gehören oder für die du keine Erlaubnis hast.
 
+> **vivo X300 Pro — Port ausstehend:** Build `PD2502F_EX_A_17.1.18.2.W20` (Kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) wird erkannt und als `PORT AUSSTEHEND` angezeigt, aber der Exploit-/LKM-Port ist noch nicht implementiert oder validiert. DirtyVivo wird darauf nicht ausgeführt.
+
 ---
 
 # DirtyVivo

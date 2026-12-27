@@ -174,4 +174,10 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="label_kernel">Noyau</string>
     <string name="label_profile">Profil</string>
     <string name="active_manager_caption">Gestionnaire SU actif</string>
+    <string name="pill_port_pending">PORT EN ATTENTE</string>
+    <string name="headline_port_pending">Port en attente</string>
+    <string name="sub_port_pending">Ce build vivo X300 Pro est reconnu, mais le port de l\'exploit/LKM DirtyVivo pour le noyau 6.12.58 n\'est pas encore implémenté ni validé. Rien ne sera exécuté.</string>
+    <string name="toast_port_pending">Profil X300 Pro reconnu, mais le port de l\'exploit n\'est pas encore implémenté. Rien n\'a été exécuté.</string>
+    <string name="notif_port_pending">Profil X300 Pro reconnu — port de l\'exploit en attente ; rien n\'a été exécuté</string>
+    <string name="profile_port_pending_value">non testé · port en attente</string>
 </resources>

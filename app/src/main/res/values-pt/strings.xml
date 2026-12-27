@@ -174,4 +174,10 @@ Após reiniciar, o módulo do kernel, o root, o modo Permissive e a proteção R
     <string name="label_kernel">Kernel</string>
     <string name="label_profile">Perfil</string>
     <string name="active_manager_caption">Gerenciador SU ativo</string>
+    <string name="pill_port_pending">PORT PENDENTE</string>
+    <string name="headline_port_pending">Port pendente</string>
+    <string name="sub_port_pending">Esta build do vivo X300 Pro é reconhecida, mas o port do exploit/LKM do DirtyVivo para o kernel 6.12.58 ainda não está implementado ou validado. Nada será executado.</string>
+    <string name="toast_port_pending">Perfil do X300 Pro reconhecido, mas o port do exploit ainda não está implementado. Nada foi executado.</string>
+    <string name="notif_port_pending">Perfil do X300 Pro reconhecido — port do exploit pendente; nada foi executado</string>
+    <string name="profile_port_pending_value">não testado · port pendente</string>
 </resources>

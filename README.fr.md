@@ -10,6 +10,8 @@
 >
 > Cet outil expérimental de root temporaire est destiné à **votre propre appareil**, ce n'est ni un déverrouillage permanent ni un produit supporté. Utilisation à vos risques. L'auteur décline toute responsabilité en cas de dommage, perte de données, violation de garantie ou de loi. Ne l'utilisez pas sur des appareils qui ne vous appartiennent pas ou sans autorisation.
 
+> **vivo X300 Pro — port en attente :** le build `PD2502F_EX_A_17.1.18.2.W20` (noyau `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) est reconnu et affiché comme `PORT EN ATTENTE`, mais son port exploit/LKM n'est pas encore implémenté ni validé. DirtyVivo ne s'y exécutera pas.
+
 ---
 
 # DirtyVivo

@@ -165,4 +165,10 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="label_kernel">Kernel</string>
     <string name="label_profile">Profil</string>
     <string name="active_manager_caption">Aktiver SU-Manager</string>
+    <string name="pill_port_pending">PORT AUSSTEHEND</string>
+    <string name="headline_port_pending">Port ausstehend</string>
+    <string name="sub_port_pending">Dieser vivo X300 Pro Build wird erkannt, aber der DirtyVivo-Exploit-/LKM-Port für Kernel 6.12.58 ist noch nicht implementiert oder validiert. Es wird nichts ausgeführt.</string>
+    <string name="toast_port_pending">X300-Pro-Profil erkannt, aber der Exploit-Port ist noch nicht implementiert. Es wurde nichts ausgeführt.</string>
+    <string name="notif_port_pending">X300-Pro-Profil erkannt — Exploit-Port ausstehend; nichts ausgeführt</string>
+    <string name="profile_port_pending_value">ungestestet · Port ausstehend</string>
 </resources>

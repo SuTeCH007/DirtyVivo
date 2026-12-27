@@ -174,4 +174,10 @@
     <string name="label_kernel">Ядро</string>
     <string name="label_profile">Профиль</string>
     <string name="active_manager_caption">Активный SU-менеджер</string>
+    <string name="pill_port_pending">ПОРТ ОЖИДАЕТ</string>
+    <string name="headline_port_pending">Порт не готов</string>
+    <string name="sub_port_pending">Эта сборка vivo X300 Pro распознана, но порт эксплойта/LKM DirtyVivo для ядра 6.12.58 ещё не реализован или не проверен. Ничего запускаться не будет.</string>
+    <string name="toast_port_pending">Профиль X300 Pro распознан, но порт эксплойта ещё не реализован. Ничего не запущено.</string>
+    <string name="notif_port_pending">Профиль X300 Pro распознан — порт эксплойта ожидает реализации; ничего не запущено</string>
+    <string name="profile_port_pending_value">не проверено · порт ожидает</string>
 </resources>

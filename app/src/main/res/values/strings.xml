@@ -174,4 +174,10 @@ After a reboot the kernel module, root, Permissive mode and RO protection disapp
     <string name="label_kernel">Kernel</string>
     <string name="label_profile">Profile</string>
     <string name="active_manager_caption">Active SU manager</string>
+    <string name="pill_port_pending">PORT PENDING</string>
+    <string name="headline_port_pending">Port pending</string>
+    <string name="sub_port_pending">This vivo X300 Pro build is recognized, but the DirtyVivo exploit/LKM port for kernel 6.12.58 is not implemented or validated yet. Nothing will be run.</string>
+    <string name="toast_port_pending">X300 Pro profile is recognized, but the exploit port is not implemented yet. Nothing was run.</string>
+    <string name="notif_port_pending">X300 Pro profile recognized — exploit port pending; nothing was run</string>
+    <string name="profile_port_pending_value">untested · port pending</string>
 </resources>

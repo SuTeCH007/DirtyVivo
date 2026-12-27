@@ -215,12 +215,18 @@ public final class RootFlow {
     private static boolean runLocked(Context ctx, ShizukuShell.Logger log) throws Exception {
         DeviceSupport.Profile prof = DeviceSupport.current();
         if (!DeviceSupport.isSupported() || prof == null) {
-            log.log("ERROR: unsupported device/build (" + DeviceSupport.mismatchSummary() + "). "
-                    + "Supported vivo " + DeviceSupport.EXPECTED_MODEL + " profiles: "
-                    + DeviceSupport.supportedSummary() + ".");
+            if (prof != null && !prof.exploitReady) {
+                log.log("ERROR: profile " + prof.id + " recognized (" + prof.displayName + "), "
+                        + "but the exploit/LKM port is pending — nothing was run.");
+            } else {
+                log.log("ERROR: unsupported device/build (" + DeviceSupport.mismatchSummary() + "). "
+                        + "Profiles: " + DeviceSupport.supportedSummary() + ".");
+            }
             return false;
         }
-        log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")" + (prof.tested ? "" : " [UNTESTED]"));
+        log.log("Profile: " + prof.id + " (" + prof.kernelRelease + ")"
+                + (prof.tested ? "" : " [UNTESTED]")
+                + (prof.exploitReady ? "" : " [PORT PENDING]"));
         if (!ShizukuShell.isRunning()) {
             log.log("Shizuku is not running — start Shevery (wireless debugging) and try again.");
             return false;

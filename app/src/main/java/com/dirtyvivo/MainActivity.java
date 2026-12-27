@@ -288,8 +288,14 @@ public class MainActivity extends Activity {
             tvBuild.setText(Build.DISPLAY);
             tvKernel.setText(System.getProperty("os.version", "6.6.127"));
             DeviceSupport.Profile prof = DeviceSupport.current();
-            String pv = prof == null ? getString(R.string.profile_unsupported_value)
-                    : getString(prof.tested ? R.string.profile_new_value : R.string.profile_old_value);
+            String pv;
+            if (prof == null) {
+                pv = getString(R.string.profile_unsupported_value);
+            } else if (!prof.exploitReady) {
+                pv = prof.id + " (" + getString(R.string.profile_port_pending_value) + ")";
+            } else {
+                pv = getString(prof.tested ? R.string.profile_new_value : R.string.profile_old_value);
+            }
             tvProfile.setText(pv);
         } catch (Throwable ignored) {
         }
@@ -440,7 +446,13 @@ public class MainActivity extends Activity {
         String pill;
         String head;
         String sub;
-        if (!supported) {
+        DeviceSupport.Profile curProf = DeviceSupport.current();
+        if (!supported && curProf != null && !curProf.exploitReady) {
+            color = getColor(R.color.yellow);
+            pill = getString(R.string.pill_port_pending);
+            head = getString(R.string.headline_port_pending);
+            sub = getString(R.string.sub_port_pending);
+        } else if (!supported) {
             color = getColor(R.color.red);
             pill = getString(R.string.pill_unsupported);
             head = getString(R.string.headline_unsupported);
@@ -608,6 +620,10 @@ public class MainActivity extends Activity {
     }
 
     private void startFlow() {
+        if (DeviceSupport.isPortPending()) {
+            toast(getString(R.string.toast_port_pending));
+            return;
+        }
         if (!DeviceSupport.isSupported()) {
             toast(getString(R.string.toast_unsupported));
             return;

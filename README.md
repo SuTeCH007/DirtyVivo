@@ -10,6 +10,8 @@
 >
 > This is an experimental temporary-root tool for **your own device**, not a permanent unlock or a supported product. Use at your own risk. The author is not responsible for any damage, data loss, warranty or law violations. Do not use it on devices you do not own or without permission.
 
+> **vivo X300 Pro — port pending:** build `PD2502F_EX_A_17.1.18.2.W20` (kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) is recognized and shown as `PORT PENDING`, but its exploit/LKM port is not implemented or validated yet. DirtyVivo will not run on it.
+
 ---
 
 # DirtyVivo

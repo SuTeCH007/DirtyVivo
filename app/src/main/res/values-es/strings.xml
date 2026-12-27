@@ -174,4 +174,10 @@ Tras reiniciar desaparecen el módulo del kernel, el root, el modo Permissive y 
     <string name="label_kernel">Kernel</string>
     <string name="label_profile">Perfil</string>
     <string name="active_manager_caption">Gestor SU activo</string>
+    <string name="pill_port_pending">PORT PENDIENTE</string>
+    <string name="headline_port_pending">Port pendiente</string>
+    <string name="sub_port_pending">Esta compilación de vivo X300 Pro está reconocida, pero el port del exploit/LKM de DirtyVivo para el kernel 6.12.58 aún no está implementado ni validado. No se ejecutará nada.</string>
+    <string name="toast_port_pending">Perfil de X300 Pro reconocido, pero el port del exploit aún no está implementado. No se ejecutó nada.</string>
+    <string name="notif_port_pending">Perfil de X300 Pro reconocido — port del exploit pendiente; no se ejecutó nada</string>
+    <string name="profile_port_pending_value">sin probar · port pendiente</string>
 </resources>

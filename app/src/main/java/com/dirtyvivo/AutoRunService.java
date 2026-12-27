@@ -101,6 +101,11 @@ public class AutoRunService extends Service {
             boolean enabled = sp.getBoolean(PREF_AUTORUN, false);
             if (!manual && !enabled) break;
 
+            if (DeviceSupport.isPortPending()) {
+                if (!manual) sp.edit().putBoolean(PREF_AUTORUN, false).apply();
+                notifyDone(getString(R.string.notif_port_pending));
+                break;
+            }
             if (!DeviceSupport.isSupported()) {
                 if (!manual) sp.edit().putBoolean(PREF_AUTORUN, false).apply();
                 notifyDone(getString(R.string.notif_unsupported));

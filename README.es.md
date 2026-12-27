@@ -10,6 +10,8 @@
 >
 > Esta es una herramienta experimental de root temporal para **tu propio dispositivo**, no un desbloqueo permanente ni un producto soportado. Úsala bajo tu propio riesgo. El autor no se responsabiliza de daños, pérdida de datos, garantías ni infracciones legales. No la uses en dispositivos que no sean tuyos o sin permiso.
 
+> **vivo X300 Pro — port pendiente:** la compilación `PD2502F_EX_A_17.1.18.2.W20` (kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) se reconoce y se muestra como `PORT PENDIENTE`, pero su port de exploit/LKM aún no está implementado ni validado. DirtyVivo no se ejecutará en ella.
+
 ---
 
 # DirtyVivo

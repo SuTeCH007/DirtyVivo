@@ -174,4 +174,10 @@
     <string name="label_kernel">内核</string>
     <string name="label_profile">配置</string>
     <string name="active_manager_caption">当前 SU 管理器</string>
+    <string name="pill_port_pending">移植待定</string>
+    <string name="headline_port_pending">移植待定</string>
+    <string name="sub_port_pending">已识别此 vivo X300 Pro 版本，但针对 6.12.58 内核的 DirtyVivo exploit/LKM 移植尚未实现或验证。不会执行任何操作。</string>
+    <string name="toast_port_pending">已识别 X300 Pro 配置，但 exploit 移植尚未实现。未执行任何操作。</string>
+    <string name="notif_port_pending">已识别 X300 Pro 配置 — exploit 移植尚未完成；未执行任何操作</string>
+    <string name="profile_port_pending_value">未测试 · 移植待定</string>
 </resources>
