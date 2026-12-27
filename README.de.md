@@ -26,6 +26,10 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
   <img src="docs/screenshots/log.png" width="300" alt="DirtyVivo Protokoll" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light.png" width="300" alt="DirtyVivo helles Thema" />
+</p>
+
 ---
 
 - **UI & Werkzeuge** — Live-Timer, gelbe Wert-Hervorhebung, gruppierte Gerätekarte mit farbigen Icons, Logo in der Titelleiste, Aktiv-SU-Manager-Karte mit echtem App-Icon + LKM-Chip (Tippen öffnet den Manager), App-Icons in der Manager-Auswahl, Schnellaktionen bei Root, Protokollfilter + VOLL/SCHRITTE-Modus, Dark/Light-Themenwechsel und AMOLED-Schwarz, Diagnose teilen, GitHub-Update-Prüfung und Bereinigungs-/Deinstallationshilfe.

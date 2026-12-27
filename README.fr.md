@@ -26,6 +26,10 @@ Le root est **éphémère** : un redémarrage remet le téléphone dans un état
   <img src="docs/screenshots/log.png" width="300" alt="Journal DirtyVivo" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light.png" width="300" alt="Thème clair DirtyVivo" />
+</p>
+
 ---
 
 - **UI et outils** — chronomètre en direct, valeurs en jaune, carte appareil groupée avec icônes colorées, logo dans la barre de titre, carte du gestionnaire SU actif avec la vraie icône de l'app + puce LKM (toucher ouvre le gestionnaire), icônes d'apps dans le sélecteur de gestionnaire, actions rapides avec root, filtre de journal + mode COMPLET/ÉTAPES, thème sombre/clair et noir AMOLED, partage de diagnostic, vérification des mises à jour GitHub et guide de nettoyage/désinstallation.

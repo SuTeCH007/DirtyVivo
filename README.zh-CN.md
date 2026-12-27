@@ -26,6 +26,10 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
   <img src="docs/screenshots/log.png" width="300" alt="DirtyVivo 日志" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light.png" width="300" alt="DirtyVivo 浅色主题" />
+</p>
+
 ---
 
 - **界面与工具** — 实时计时器、数值黄色高亮、彩色图标的设备信息分组卡片、标题栏标志、带真实应用图标和 LKM 标签的当前 SU 管理器卡片（点按打开管理器）、管理器选择器中的应用图标、有 root 时的快捷操作、日志筛选 + 完整/步骤模式、深色/浅色主题切换和 AMOLED 纯黑、分享诊断信息、GitHub 更新检查以及清理/卸载指南。

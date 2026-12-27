@@ -26,6 +26,10 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
   <img src="docs/screenshots/log.png" width="300" alt="DirtyVivo log" />
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light.png" width="300" alt="DirtyVivo light theme" />
+</p>
+
 ---
 
 ## Features
