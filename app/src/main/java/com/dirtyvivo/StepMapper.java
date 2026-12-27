@@ -10,6 +10,10 @@ public final class StepMapper {
         int res = 0;
         for (String raw : s.split("\n")) {
             String l = raw.trim();
+            // flow.log lines are prefixed by RootFlow.flog() with "HH:mm:ss.SSS ".
+            // Strip that timestamp so the same mapper works for live service
+            // callbacks and for the log tail read from files/flow.log.
+            l = l.replaceFirst("^\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s+", "");
             int r = resForLine(l);
             if (r != 0) res = r;
         }

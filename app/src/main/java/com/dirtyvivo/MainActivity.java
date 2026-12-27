@@ -355,7 +355,7 @@ public class MainActivity extends Activity {
             String s;
             if (f.exists()) {
                 long len = f.length();
-                long start = Math.max(0, len - 16000);
+                long start = Math.max(0, len - 65536);
                 try (FileInputStream in = new FileInputStream(f)) {
                     in.skip(start);
                     ByteArrayOutputStream bo = new ByteArrayOutputStream();
