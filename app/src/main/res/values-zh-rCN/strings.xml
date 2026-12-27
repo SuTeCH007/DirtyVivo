@@ -202,4 +202,13 @@
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo 将尝试 KernelSU Next LKM；不保证兼容性。继续？</string>
     <string name="notif_action_open_shizuku">打开 Shizuku</string>
     <string name="notif_action_wireless_debug">无线调试</string>
+    <string name="setup_title_norun">需要 Shizuku</string>
+    <string name="setup_title_noperm">需要 Shizuku 权限</string>
+    <string name="setup_desc_norun">DirtyVivo 需要 Shizuku 运行后才能获取 root。\n\n打开 %1$s，启动 Shizuku（必须启用无线调试），然后返回这里。</string>
+    <string name="setup_desc_noperm">Shizuku 正在运行，但尚未授权 DirtyVivo。\n\n点按“授予权限”，或打开 %1$s 并在其中允许 DirtyVivo。</string>
+    <string name="setup_msg_required">Shizuku 未运行。\n\n打开 %1$s 并启动 Shizuku（启用无线调试），然后返回并按 RUN EXPLOIT。</string>
+    <string name="setup_msg_permission">Shizuku 正在运行，但 DirtyVivo 尚无权限。\n\n点按“授予权限”请求授权，或打开 %1$s 并在其中允许 DirtyVivo。</string>
+    <string name="setup_open_btn">打开 %1$s</string>
+    <string name="setup_grant_btn">授予权限</string>
+    <string name="setup_dev_btn">无线调试</string>
 </resources>

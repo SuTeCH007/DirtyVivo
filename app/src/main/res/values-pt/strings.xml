@@ -202,4 +202,13 @@ Após reiniciar, o módulo do kernel, o root, o modo Permissive e a proteção R
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nO DirtyVivo tentará o LKM do KernelSU Next; a compatibilidade não é garantida. Continuar?</string>
     <string name="notif_action_open_shizuku">Abrir Shizuku</string>
     <string name="notif_action_wireless_debug">Depuração sem fio</string>
+    <string name="setup_title_norun">Shizuku é obrigatório</string>
+    <string name="setup_title_noperm">Permissão do Shizuku necessária</string>
+    <string name="setup_desc_norun">O DirtyVivo precisa do Shizuku em execução antes de obter root.\n\nAbra %1$s, inicie o Shizuku (a depuração sem fio deve estar ativa) e volte aqui.</string>
+    <string name="setup_desc_noperm">O Shizuku está em execução, mas o DirtyVivo ainda não tem permissão.\n\nToque em CONCEDER PERMISSÃO ou abra %1$s e permita o DirtyVivo lá.</string>
+    <string name="setup_msg_required">O Shizuku não está em execução.\n\nAbra %1$s e inicie o Shizuku (com depuração sem fio ativada), volte e pressione RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">O Shizuku está em execução, mas o DirtyVivo ainda não tem permissão.\n\nToque em CONCEDER PERMISSÃO ou abra %1$s e permita o DirtyVivo lá.</string>
+    <string name="setup_open_btn">ABRIR %1$s</string>
+    <string name="setup_grant_btn">CONCEDER PERMISSÃO</string>
+    <string name="setup_dev_btn">DEPURAÇÃO SEM FIO</string>
 </resources>

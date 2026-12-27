@@ -202,4 +202,13 @@
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo попробует LKM KernelSU Next; совместимость не гарантируется. Продолжить?</string>
     <string name="notif_action_open_shizuku">Открыть Shizuku</string>
     <string name="notif_action_wireless_debug">Беспроводная отладка</string>
+    <string name="setup_title_norun">Требуется Shizuku</string>
+    <string name="setup_title_noperm">Требуется разрешение Shizuku</string>
+    <string name="setup_desc_norun">DirtyVivo нужен запущенный Shizuku, прежде чем получить root.\n\nОткройте %1$s, запустите Shizuku (должна быть включена беспроводная отладка) и вернитесь сюда.</string>
+    <string name="setup_desc_noperm">Shizuku запущен, но DirtyVivo ещё не разрешён.\n\nНажмите РАЗРЕШИТЬ или откройте %1$s и разрешите DirtyVivo там.</string>
+    <string name="setup_msg_required">Shizuku не запущен.\n\nОткройте %1$s, запустите Shizuku (с включённой беспроводной отладкой), вернитесь и нажмите RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">Shizuku запущен, но DirtyVivo ещё не имеет разрешения.\n\nНажмите РАЗРЕШИТЬ, чтобы запросить его, или откройте %1$s и разрешите DirtyVivo там.</string>
+    <string name="setup_open_btn">ОТКРЫТЬ %1$s</string>
+    <string name="setup_grant_btn">РАЗРЕШИТЬ</string>
+    <string name="setup_dev_btn">БЕСПРОВОДНАЯ ОТЛАДКА</string>
 </resources>

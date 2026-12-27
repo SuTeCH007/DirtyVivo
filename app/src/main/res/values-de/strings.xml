@@ -193,4 +193,13 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo versucht das KernelSU-Next-LKM; Kompatibilität ist nicht garantiert. Fortfahren?</string>
     <string name="notif_action_open_shizuku">Shizuku öffnen</string>
     <string name="notif_action_wireless_debug">Kabelloses Debugging</string>
+    <string name="setup_title_norun">Shizuku ist erforderlich</string>
+    <string name="setup_title_noperm">Shizuku-Berechtigung erforderlich</string>
+    <string name="setup_desc_norun">DirtyVivo benötigt ein laufendes Shizuku, bevor es rooten kann.\n\nÖffne %1$s, starte Shizuku (kabellose Debuggung muss aktiv sein) und kehre dann hierher zurück.</string>
+    <string name="setup_desc_noperm">Shizuku läuft, aber DirtyVivo ist noch nicht freigegeben.\n\nTippe auf BERECHTIGUNG GEBEN oder öffne %1$s und erlaube DirtyVivo dort.</string>
+    <string name="setup_msg_required">Shizuku läuft nicht.\n\nÖffne %1$s, starte Shizuku (kabellose Debuggung aktiviert), kehre zurück und drücke RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">Shizuku läuft, aber DirtyVivo hat noch keine Berechtigung.\n\nTippe auf BERECHTIGUNG GEBEN oder öffne %1$s und erlaube DirtyVivo dort.</string>
+    <string name="setup_open_btn">%1$s ÖFFNEN</string>
+    <string name="setup_grant_btn">BERECHTIGUNG GEBEN</string>
+    <string name="setup_dev_btn">KABELLOSE DEBUGGUNG</string>
 </resources>

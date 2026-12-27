@@ -202,4 +202,13 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo va essayer le LKM KernelSU Next ; la compatibilité n\'est pas garantie. Continuer ?</string>
     <string name="notif_action_open_shizuku">Ouvrir Shizuku</string>
     <string name="notif_action_wireless_debug">Débogage sans fil</string>
+    <string name="setup_title_norun">Shizuku est obligatoire</string>
+    <string name="setup_title_noperm">Autorisation Shizuku requise</string>
+    <string name="setup_desc_norun">DirtyVivo a besoin de Shizuku en cours d\'exécution avant de pouvoir rooter.\n\nOuvrez %1$s, démarrez Shizuku (le débogage sans fil doit être activé), puis revenez ici.</string>
+    <string name="setup_desc_noperm">Shizuku est en cours d\'exécution, mais DirtyVivo n\'est pas encore autorisé.\n\nAppuyez sur ACCORDER L\'AUTORISATION ou ouvrez %1$s et autorisez DirtyVivo.</string>
+    <string name="setup_msg_required">Shizuku n\'est pas en cours d\'exécution.\n\nOuvrez %1$s et démarrez Shizuku (débogage sans fil activé), puis revenez et appuyez sur RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">Shizuku est en cours d\'exécution, mais DirtyVivo n\'a pas encore d\'autorisation.\n\nAppuyez sur ACCORDER L\'AUTORISATION ou ouvrez %1$s et autorisez DirtyVivo.</string>
+    <string name="setup_open_btn">OUVRIR %1$s</string>
+    <string name="setup_grant_btn">ACCORDER L\'AUTORISATION</string>
+    <string name="setup_dev_btn">DÉBOGAGE SANS FIL</string>
 </resources>

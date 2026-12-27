@@ -194,6 +194,12 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - Auto-run waiting notification includes actions to open Shizuku/Shevery or wireless debugging (`ShizukuShell.helperLaunchIntent()`); the status pill/subtitle opens the helper when Shizuku is stopped; `PREF_LAST_ERROR` records the last preflight/run failure for diagnostics.
 - Unit tests: `app/src/test/java/com/dirtyvivo/` (`ProfileMatchTest`, `VersionUtilTest`, `StepMapperTest`, `SuManagerTest`) run in GitHub Actions before the debug APK build.
 
+## Shizuku onboarding and scroll stability (v1.2.6 update)
+
+- `cardShizukuSetup` warning banner appears below the top bar whenever a supported profile is not rooted and Shizuku is stopped or not granted. `ShizukuShell.helperPackage()/helperAppLabel()` detect the installed helper (`com.hamondev.shevery` preferred, else `moe.shizuku.privileged.api`) and drive dynamic **OPEN <app>** buttons; the banner offers **WIRELESS DEBUGGING** and **GRANT PERMISSION** as appropriate.
+- `startFlow()` now blocks with prominent Shizuku-required / Shizuku-permission dialogs before preflight.
+- Scroll jumps fixed: rootScroll is focusable in touch mode and owns initial focus (`beforeDescendants`, `stateHidden` soft input); `logScroll` auto-scroll uses `scrollTo` without focus requests; `MainActivity` saves/restores `rootScroll` Y across onPause/onResume and Shizuku dialogs.
+
 ## Files
 
 | Path | Contents |

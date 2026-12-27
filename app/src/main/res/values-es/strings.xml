@@ -202,4 +202,13 @@ Tras reiniciar desaparecen el módulo del kernel, el root, el modo Permissive y 
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo probará el LKM de KernelSU Next; la compatibilidad no está garantizada. ¿Continuar?</string>
     <string name="notif_action_open_shizuku">Abrir Shizuku</string>
     <string name="notif_action_wireless_debug">Depuración inalámbrica</string>
+    <string name="setup_title_norun">Shizuku es obligatorio</string>
+    <string name="setup_title_noperm">Se requiere permiso de Shizuku</string>
+    <string name="setup_desc_norun">DirtyVivo necesita Shizuku en ejecución antes de poder rootear.\n\nAbre %1$s, inicia Shizuku (la depuración inalámbrica debe estar activada) y vuelve aquí.</string>
+    <string name="setup_desc_noperm">Shizuku está en ejecución, pero DirtyVivo aún no tiene permiso.\n\nToca CONCEDER PERMISO o abre %1$s y permite DirtyVivo allí.</string>
+    <string name="setup_msg_required">Shizuku no está en ejecución.\n\nAbre %1$s e inicia Shizuku (con la depuración inalámbrica activada), vuelve y pulsa RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">Shizuku está en ejecución, pero DirtyVivo aún no tiene permiso.\n\nToca CONCEDER PERMISO para solicitarlo o abre %1$s y permite DirtyVivo allí.</string>
+    <string name="setup_open_btn">ABRIR %1$s</string>
+    <string name="setup_grant_btn">CONCEDER PERMISO</string>
+    <string name="setup_dev_btn">DEPURACIÓN INALÁMBRICA</string>
 </resources>

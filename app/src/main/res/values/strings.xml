@@ -202,4 +202,13 @@ After a reboot the kernel module, root, Permissive mode and RO protection disapp
     <string name="untested_manager_msg">%1$s\n\n%2$s\n\nDirtyVivo will try the KernelSU Next LKM; compatibility is not guaranteed. Continue?</string>
     <string name="notif_action_open_shizuku">Open Shizuku</string>
     <string name="notif_action_wireless_debug">Wireless debugging</string>
+    <string name="setup_title_norun">Shizuku is required</string>
+    <string name="setup_title_noperm">Shizuku permission required</string>
+    <string name="setup_desc_norun">DirtyVivo needs Shizuku running before it can root.\n\nOpen %1$s, start Shizuku (Wireless debugging must be enabled), then return here.</string>
+    <string name="setup_desc_noperm">Shizuku is running, but DirtyVivo is not allowed yet.\n\nTap GRANT PERMISSION, or open %1$s and allow DirtyVivo there.</string>
+    <string name="setup_msg_required">Shizuku is not running.\n\nOpen %1$s and start Shizuku (with Wireless debugging enabled), then come back and press RUN EXPLOIT.</string>
+    <string name="setup_msg_permission">Shizuku is running, but DirtyVivo has no permission yet.\n\nTap GRANT PERMISSION to request it, or open %1$s and allow DirtyVivo there.</string>
+    <string name="setup_open_btn">OPEN %1$s</string>
+    <string name="setup_grant_btn">GRANT PERMISSION</string>
+    <string name="setup_dev_btn">WIRELESS DEBUGGING</string>
 </resources>

@@ -40,19 +40,53 @@ public final class ShizukuShell {
         }
     }
 
-    /** Launch a compatible Shizuku/Shevery helper app, or Developer options as fallback. */
-    public static Intent helperLaunchIntent(Context ctx) {
+    private static final String[] HELPER_PACKAGES = {
+            "com.hamondev.shevery", "moe.shizuku.privileged.api"
+    };
+
+    /** First installed compatible Shizuku/Shevery helper package, or null. */
+    public static String helperPackage(Context ctx) {
         try {
             PackageManager pm = ctx.getPackageManager();
-            for (String pkg : new String[]{"com.hamondev.shevery", "moe.shizuku.privileged.api"}) {
+            for (String pkg : HELPER_PACKAGES) {
                 try {
-                    Intent i = pm.getLaunchIntentForPackage(pkg);
-                    if (i != null) return i;
+                    if (pm.getLaunchIntentForPackage(pkg) != null) return pkg;
                 } catch (Throwable ignored) {
                 }
             }
         } catch (Throwable ignored) {
         }
+        return null;
+    }
+
+    /** Human-readable label of the installed helper app (e.g. "Shevery" / "Shizuku"). */
+    public static String helperAppLabel(Context ctx) {
+        String pkg = helperPackage(ctx);
+        if (pkg == null) return "Shizuku";
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            CharSequence label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+            if (label != null && label.length() > 0) return label.toString();
+        } catch (Throwable ignored) {
+        }
+        return pkg;
+    }
+
+    /** Launch the detected Shizuku/Shevery helper app, or Developer options as fallback. */
+    public static Intent helperLaunchIntent(Context ctx) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            String pkg = helperPackage(ctx);
+            if (pkg != null) {
+                Intent i = pm.getLaunchIntentForPackage(pkg);
+                if (i != null) return i;
+            }
+        } catch (Throwable ignored) {
+        }
+        return new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+    }
+
+    public static Intent developerSettingsIntent() {
         return new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
     }
 

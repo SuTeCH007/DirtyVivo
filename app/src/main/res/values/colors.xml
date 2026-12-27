@@ -30,4 +30,6 @@
     <color name="chip_lime_bg">#FFECF7D4</color>
     <color name="chip_lime_text">#FF3F6B00</color>
     <color name="chip_lime_stroke">#FFB6D97A</color>
+    <color name="setup_bg">#FFFFF8E6</color>
+    <color name="setup_stroke">#FFD9A321</color>
 </resources>

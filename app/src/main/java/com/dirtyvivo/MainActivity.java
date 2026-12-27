@@ -94,6 +94,10 @@ public class MainActivity extends Activity {
     private View btnPickManager;
     private View cardQuickActions;
     private View cardHero, cardManager, cardBehaviour, cardLog;
+    private View cardShizukuSetup;
+    private TextView tvSetupTitle, tvSetupDesc, btnSetupOpen, btnSetupGrant, btnSetupDev;
+    private String helperLabel = "Shizuku";
+    private int savedRootScrollY = -1;
     private ScrollView rootScroll;
     private View btnQaOpen, btnQaCopyCmd, btnQaCleanTemp, btnQaCleanKsu;
     private EditText etLogFilter;
@@ -185,8 +189,17 @@ public class MainActivity extends Activity {
         btnClearLog = findViewById(R.id.btnClearLog);
         btnMenu = findViewById(R.id.btnMenu);
         btnTheme = findViewById(R.id.btnTheme);
+        cardShizukuSetup = findViewById(R.id.cardShizukuSetup);
+        tvSetupTitle = findViewById(R.id.tvSetupTitle);
+        tvSetupDesc = findViewById(R.id.tvSetupDesc);
+        btnSetupOpen = findViewById(R.id.btnSetupOpen);
+        btnSetupGrant = findViewById(R.id.btnSetupGrant);
+        btnSetupDev = findViewById(R.id.btnSetupDev);
 
         ProfileStore.init(this);
+        helperLabel = ShizukuShell.helperAppLabel(this);
+        rootScroll.setFocusableInTouchMode(true);
+        rootScroll.requestFocus();
         fillDeviceInfo();
 
         applyTheme();
@@ -225,6 +238,9 @@ public class MainActivity extends Activity {
         tvSub.setOnClickListener(v -> {
             if (!ShizukuShell.isRunning()) openShizukuHelper();
         });
+        btnSetupOpen.setOnClickListener(v -> openShizukuHelper());
+        btnSetupGrant.setOnClickListener(v -> askPermission());
+        btnSetupDev.setOnClickListener(v -> openDeveloperSettings());
         btnCopyLog.setOnClickListener(v -> copyLog());
         btnClearLog.setOnClickListener(v -> clearLog());
         btnMenu.setOnClickListener(this::showMenu);
@@ -277,12 +293,20 @@ public class MainActivity extends Activity {
         super.onResume();
         lastRootCheckMs = 0;
         parkedDialogShown = false;
+        helperLabel = ShizukuShell.helperAppLabel(this);
         refreshManager();
+        if (savedRootScrollY >= 0 && rootScroll != null) {
+            final int restoreY = savedRootScrollY;
+            rootScroll.post(() -> {
+                if (rootScroll != null) rootScroll.scrollTo(0, restoreY);
+            });
+        }
         ui.post(poller);
     }
 
     @Override
     protected void onPause() {
+        if (rootScroll != null) savedRootScrollY = rootScroll.getScrollY();
         super.onPause();
         ui.removeCallbacks(poller);
     }
@@ -539,6 +563,42 @@ public class MainActivity extends Activity {
         }
         tvKsuDesc.setText(ksuMsg);
         cardQuickActions.setVisibility(rooted && supported ? View.VISIBLE : View.GONE);
+        updateSetupBanner(supported, running, rooted, shRun, granted);
+    }
+
+    private void updateSetupBanner(boolean supported, boolean running, boolean rooted,
+                                   boolean shRun, boolean granted) {
+        if (cardShizukuSetup == null) return;
+        boolean show = supported && !running && !rooted && (!shRun || !granted);
+        if (!show) {
+            if (cardShizukuSetup.getVisibility() != View.GONE) {
+                cardShizukuSetup.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (cardShizukuSetup.getVisibility() != View.VISIBLE) {
+            cardShizukuSetup.setVisibility(View.VISIBLE);
+        }
+        String helper = helperLabel == null || helperLabel.isEmpty() ? "Shizuku" : helperLabel;
+        if (!shRun) {
+            tvSetupTitle.setText(R.string.setup_title_norun);
+            tvSetupDesc.setText(getString(R.string.setup_desc_norun, helper));
+            btnSetupOpen.setText(getString(R.string.setup_open_btn, helper));
+            btnSetupOpen.setBackgroundResource(R.drawable.bg_pill_primary);
+            btnSetupOpen.setTextColor(getColor(R.color.button_text));
+            btnSetupGrant.setVisibility(View.GONE);
+            btnSetupDev.setVisibility(View.VISIBLE);
+        } else {
+            tvSetupTitle.setText(R.string.setup_title_noperm);
+            tvSetupDesc.setText(getString(R.string.setup_desc_noperm, helper));
+            btnSetupOpen.setText(getString(R.string.setup_open_btn, helper));
+            btnSetupOpen.setBackgroundResource(R.drawable.bg_pill_grey);
+            btnSetupOpen.setTextColor(getColor(R.color.text_primary));
+            btnSetupGrant.setVisibility(View.VISIBLE);
+            btnSetupGrant.setBackgroundResource(R.drawable.bg_pill_primary);
+            btnSetupGrant.setTextColor(getColor(R.color.button_text));
+            btnSetupDev.setVisibility(View.GONE);
+        }
     }
 
     private void refreshLogFromFile() {
@@ -613,7 +673,7 @@ public class MainActivity extends Activity {
     private void askPermission() {
         try {
             if (!Shizuku.pingBinder()) {
-                toast(getString(R.string.toast_shizuku_not_running));
+                showShizukuRequiredDialog();
                 return;
             }
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
@@ -635,6 +695,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void openDeveloperSettings() {
+        try {
+            startActivity(ShizukuShell.developerSettingsIntent());
+        } catch (Throwable e) {
+            toast(getString(R.string.toast_err, String.valueOf(e)));
+        }
+    }
+
+    private void showShizukuRequiredDialog() {
+        String helper = helperLabel == null || helperLabel.isEmpty() ? "Shizuku" : helperLabel;
+        final int keepY = rootScroll == null ? -1 : rootScroll.getScrollY();
+        AlertDialog d = new AlertDialog.Builder(this, dialogTheme())
+                .setTitle(R.string.setup_title_norun)
+                .setMessage(getString(R.string.setup_msg_required, helper))
+                .setPositiveButton(getString(R.string.setup_open_btn, helper), (di, w) -> openShizukuHelper())
+                .setNeutralButton(R.string.setup_dev_btn, (di, w) -> openDeveloperSettings())
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        d.setOnDismissListener(di -> {
+            if (rootScroll != null && keepY >= 0) rootScroll.post(() -> rootScroll.scrollTo(0, keepY));
+        });
+        d.show();
+    }
+
+    private void showShizukuPermissionDialog() {
+        String helper = helperLabel == null || helperLabel.isEmpty() ? "Shizuku" : helperLabel;
+        final int keepY = rootScroll == null ? -1 : rootScroll.getScrollY();
+        AlertDialog d = new AlertDialog.Builder(this, dialogTheme())
+                .setTitle(R.string.setup_title_noperm)
+                .setMessage(getString(R.string.setup_msg_permission, helper))
+                .setPositiveButton(R.string.setup_grant_btn, (di, w) -> askPermission())
+                .setNeutralButton(getString(R.string.setup_open_btn, helper), (di, w) -> openShizukuHelper())
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+        d.setOnDismissListener(di -> {
+            if (rootScroll != null && keepY >= 0) rootScroll.post(() -> rootScroll.scrollTo(0, keepY));
+        });
+        d.show();
+    }
+
     private void startFlow() {
         if (DeviceSupport.isPortPending()) {
             toast(getString(R.string.toast_port_pending));
@@ -646,6 +746,14 @@ public class MainActivity extends Activity {
         }
         if (RootFlow.isRunning()) {
             toast(getString(R.string.toast_run_in_progress));
+            return;
+        }
+        if (!ShizukuShell.isRunning()) {
+            showShizukuRequiredDialog();
+            return;
+        }
+        if (!ShizukuShell.isGranted()) {
+            showShizukuPermissionDialog();
             return;
         }
         if (preflightBusy) return;
@@ -908,7 +1016,18 @@ public class MainActivity extends Activity {
             out.append(line).append('\n');
         }
         tvLog.setText(out.length() == 0 ? (raw.isEmpty() ? "" : getString(R.string.log_steps_empty)) : out.toString());
-        logScroll.post(() -> logScroll.fullScroll(View.FOCUS_DOWN));
+        scrollLogToBottom();
+    }
+
+    /** Scrolls only the inner log view (no focus request, so the outer ScrollView never jumps). */
+    private void scrollLogToBottom() {
+        if (logScroll == null) return;
+        logScroll.post(() -> {
+            if (logScroll == null || logScroll.getChildCount() == 0) return;
+            View child = logScroll.getChildAt(0);
+            int target = Math.max(0, child.getHeight() - logScroll.getHeight());
+            logScroll.scrollTo(0, target);
+        });
     }
 
     private static boolean isStepLine(String line) {

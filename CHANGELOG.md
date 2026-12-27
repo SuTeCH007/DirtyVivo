@@ -7,6 +7,7 @@
 - **SU managers (D):** recognized-manager table with metadata (official KernelSU, KernelSU Next, SukiSU Ultra/Nova, ReSukiSU/BakaSU, KowSU/SuperManager); tested managers use bundled LKMs, experimental/unknown managers show a yellow badge and require confirmation before running with the Next LKM.
 - **Auto-run UX (E):** waiting notification now has **Open Shizuku** and **Wireless debugging** actions; tapping the status pill/subtitle while Shizuku is stopped opens the helper; last failure reason is persisted for diagnostics.
 - **Tests/CI (F):** JVM unit tests (`ProfileMatch`, `VersionUtil`, `StepMapper`, `SuManager`) and GitHub Actions runs `testDebugUnitTest`.
+- **Shizuku onboarding & scroll fixes (same v1.2.6):** prominent warning banner below the top bar when Shizuku is not running or permission is missing (with dynamic helper app detection: Shevery / official Shizuku, OPEN + WIRELESS DEBUGGING + GRANT PERMISSION actions); `RUN EXPLOIT` now opens a clear Shizuku required/permission dialog before preflight instead of a small toast/table; scroll position is preserved across pause/resume and dialogs, inner log auto-scroll no longer requests focus, and rootScroll keeps focus so the page no longer jumps.
 
 ## v1.2.5 — consolidated release
 
