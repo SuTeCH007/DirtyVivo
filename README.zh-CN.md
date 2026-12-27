@@ -33,6 +33,7 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 ---
 
 - **界面与工具** — 实时计时器、数值黄色高亮、彩色图标的设备信息分组卡片、标题栏标志、带真实应用图标和 LKM 标签的当前 SU 管理器卡片（点按打开管理器）、管理器选择器中的应用图标、有 root 时的快捷操作、日志筛选 + 完整/步骤模式、深色/浅色主题切换和 AMOLED 纯黑、分享诊断信息、GitHub 更新检查以及清理/卸载指南。
+- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。
 
 ## 功能
 
@@ -175,4 +176,3 @@ GPL-2.0-only — 见 [LICENSE](LICENSE)。
 ## 免责声明
 
 本项目仅用于在**你自己的设备**上进行教育和研究。临时 root 是临时的（重启后消失），可能导致系统不稳定或数据丢失。作者对任何损坏或保修/法律违规不承担责任。请勿在非本人设备上使用。
-- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。
