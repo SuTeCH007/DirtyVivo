@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.1</string>
+    <string name="version">v1.6.2</string>
     <string name="menu_cd">Menu</string>
 
     <!-- status / hero -->
@@ -26,7 +26,6 @@
     <string name="kernel_fmt">Kernel %1$s</string>
 
     <string name="run_button">▶  RUN EXPLOIT</string>
-    <string name="run_hint">Runs exploit → neutralizes vivo hooks → loads KernelSU → su.</string>
     <string name="step_working">Working…</string>
 
     <!-- SU manager card -->
@@ -93,7 +92,7 @@
     <string name="menu_language">Language</string>
     <string name="menu_about">About</string>
     <string name="about_title">About</string>
-    <string name="about_message">DirtyVivo v1.6.1\n\nTemporary root (CVE-2026-99491) + KernelSU LKM for vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root and KernelSU live only until reboot.\n• Supported SU managers: official KernelSU v3.3.x (me.weishu.kernelsu) and KernelSU Next v3.4.x (com.rifsxd.ksunext). Their Superuser tab grants root to apps.\n• Allow shell (allow_shell=1) is enabled, so su also works for shell/Shizuku.\n• Auto-run on boot waits for Shizuku (Shevery) and runs everything automatically.\n\nUse only on your own device.</string>
+    <string name="about_message">DirtyVivo v1.6.2\n\nTemporary root (CVE-2026-99491) + KernelSU LKM for vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root and KernelSU live only until reboot.\n• Supported SU managers: official KernelSU v3.3.x (me.weishu.kernelsu) and KernelSU Next v3.4.x (com.rifsxd.ksunext). Their Superuser tab grants root to apps.\n• Allow shell (allow_shell=1) is enabled, so su also works for shell/Shizuku.\n• Auto-run on boot waits for Shizuku (Shevery) and runs everything automatically.\n\nUse only on your own device.</string>
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
 
@@ -114,4 +113,7 @@
     <string name="disable_modules_desc">Marks every installed KernelSU module disabled before ksud starts — the escape hatch for a broken module.</string>
     <string name="toast_modules_on">KernelSU modules will be disabled on the next run.</string>
     <string name="toast_modules_off">KernelSU modules will load normally on the next run.</string>
+    <string name="manager_badge_fmt">Active SU manager: %1$s\n%2$s · %3$s</string>
+    <string name="lkm_official_label">official KernelSU LKM</string>
+    <string name="lkm_next_label">KernelSU Next LKM</string>
 </resources>

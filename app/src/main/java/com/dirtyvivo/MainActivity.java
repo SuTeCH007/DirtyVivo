@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
     private int lastStepRes = 0;
     private int lastPercent = 0;
     private TextView btnRun;
-    private TextView tvRunHint;
     private TextView tvKsuDesc;
     private TextView tvManagerInfo;
     private TextView btnOpenKsu;
@@ -113,7 +112,6 @@ public class MainActivity extends Activity {
         tvStepPercent = findViewById(R.id.tvStepPercent);
         progressBar = findViewById(R.id.progressBar);
         btnRun = findViewById(R.id.btnRun);
-        tvRunHint = findViewById(R.id.tvRunHint);
         tvKsuDesc = findViewById(R.id.tvKsuDesc);
         tvManagerInfo = findViewById(R.id.tvManagerInfo);
         btnOpenKsu = findViewById(R.id.btnOpenKsu);
@@ -220,10 +218,14 @@ public class MainActivity extends Activity {
     private void refreshManager() {
         suManager = SuManager.selected(this);
         if (suManager == null) {
+            tvManagerInfo.setTextColor(C_YELLOW);
             tvManagerInfo.setText(R.string.manager_not_found);
         } else {
-            tvManagerInfo.setText(getString(R.string.manager_selected_fmt,
-                    suManager.label, suManager.packageName));
+            boolean official = SuManager.usesOfficialLkm(suManager.packageName);
+            String lkm = getString(official ? R.string.lkm_official_label : R.string.lkm_next_label);
+            tvManagerInfo.setTextColor(C_LIME);
+            tvManagerInfo.setText(getString(R.string.manager_badge_fmt,
+                    suManager.label, suManager.packageName, lkm));
         }
     }
 

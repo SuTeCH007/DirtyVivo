@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.6.1</string>
+    <string name="version">v1.6.2</string>
     <string name="menu_cd">Menü</string>
 
     <string name="pill_ready">BEREIT</string>
@@ -25,7 +25,6 @@
     <string name="kernel_fmt">Kernel %1$s</string>
 
     <string name="run_button">▶  RUN EXPLOIT</string>
-    <string name="run_hint">Startet Exploit → deaktiviert vivo-Hooks → lädt KernelSU → su.</string>
     <string name="step_working">Arbeitet…</string>
 
     <string name="su_manager_title">SU-Manager</string>
@@ -85,7 +84,7 @@
     <string name="menu_language">Sprache</string>
     <string name="menu_about">Über</string>
     <string name="about_title">Über</string>
-    <string name="about_message">DirtyVivo v1.6.1\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
+    <string name="about_message">DirtyVivo v1.6.2\n\nTemporärer Root (CVE-2026-99491) + KernelSU-LKM für vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root und KernelSU existieren nur bis zum Neustart.\n• Unterstützte SU-Manager: offizielles KernelSU v3.3.x (me.weishu.kernelsu) und KernelSU Next v3.4.x (com.rifsxd.ksunext). Ihr Tab „Superuser“ erteilt Apps Root.\n• Allow shell (allow_shell=1) ist aktiv, su funktioniert also auch für Shell/Shizuku.\n• Auto-Start wartet auf Shizuku (Shevery) und führt alles automatisch aus.\n\nNur auf eigenen Geräten verwenden.</string>
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
 
@@ -105,4 +104,7 @@
     <string name="disable_modules_desc">Markiert alle installierten KernelSU-Module vor dem ksud-Start als deaktiviert — der Notausgang bei einem defekten Modul.</string>
     <string name="toast_modules_on">KernelSU-Module werden beim nächsten Lauf deaktiviert.</string>
     <string name="toast_modules_off">KernelSU-Module werden beim nächsten Lauf normal geladen.</string>
+    <string name="manager_badge_fmt">Aktiver SU-Manager: %1$s\n%2$s · %3$s</string>
+    <string name="lkm_official_label">offizielles KernelSU-LKM</string>
+    <string name="lkm_next_label">KernelSU-Next-LKM</string>
 </resources>

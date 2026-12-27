@@ -18,6 +18,11 @@ import java.util.List;
 public final class SuManager {
     public static final String PREF_MANAGER = "su_manager";
     private static final String PREFERRED = "com.rifsxd.ksunext";
+    public static final String OFFICIAL_PACKAGE = "me.weishu.kernelsu";
+
+    public static boolean usesOfficialLkm(String pkg) {
+        return OFFICIAL_PACKAGE.equals(pkg);
+    }
 
     public static final class Entry {
         public final String packageName;

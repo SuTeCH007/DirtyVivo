@@ -7,6 +7,7 @@
     <color name="text_secondary">#FF9AA0A8</color>
     <color name="text_muted">#FF6E737B</color>
     <color name="lime">#FFAEEA00</color>
+    <color name="yellow">#FFFFC857</color>
     <color name="lime_dim">#33AEEA00</color>
     <color name="pill_grey">#FF2A2D33</color>
     <color name="pill_grey_pressed">#FF3A3F47</color>

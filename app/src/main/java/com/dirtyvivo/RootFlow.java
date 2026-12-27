@@ -23,12 +23,10 @@ import java.util.regex.Pattern;
  *  6. permissive again, ksud late-load, crown manager
  */
 public final class RootFlow {
-    private static final String KSU_OFFICIAL_PKG = "me.weishu.kernelsu";
-
     private RootFlow() {}
 
     private static boolean usesOfficialLkm(SuManager.Entry mgr) {
-        return mgr != null && KSU_OFFICIAL_PKG.equals(mgr.packageName);
+        return mgr != null && SuManager.usesOfficialLkm(mgr.packageName);
     }
 
     public static synchronized boolean isAlreadyRooted() {
