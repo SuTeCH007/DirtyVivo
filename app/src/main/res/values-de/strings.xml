@@ -171,4 +171,20 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="toast_port_pending">X300-Pro-Profil erkannt, aber der Exploit-Port ist noch nicht implementiert. Es wurde nichts ausgeführt.</string>
     <string name="notif_port_pending">X300-Pro-Profil erkannt — Exploit-Port ausstehend; nichts ausgeführt</string>
     <string name="profile_port_pending_value">ungestestet · Port ausstehend</string>
+    <string name="menu_profiles_update">Profile aktualisieren</string>
+    <string name="menu_profile_import">Profil importieren (JSON)</string>
+    <string name="menu_diagnostics">Bereitschaftsdiagnose</string>
+    <string name="preflight_title">Preflight</string>
+    <string name="preflight_ok">Alle Preflight-Prüfungen bestanden.</string>
+    <string name="preflight_failed">Preflight fehlgeschlagen — es wurde nichts ausgeführt.</string>
+    <string name="preflight_running">Preflight wird geprüft…</string>
+    <string name="preflight_copy">Kopieren</string>
+    <string name="preflight_copied">Diagnose kopiert.</string>
+    <string name="toast_profiles_updated">Profile aktualisiert (%1$d Profil(e)).</string>
+    <string name="toast_profiles_failed">Profilaktualisierung fehlgeschlagen: %1$s</string>
+    <string name="toast_profile_imported">Profil importiert (%1$d Profil(e)).</string>
+    <string name="toast_profile_import_failed">Profilimport fehlgeschlagen: %1$s</string>
+    <string name="profile_import_title">Benutzerdefiniertes Profil importieren?</string>
+    <string name="profile_import_msg">Benutzerdefinierte Profile gelten als ungetestet. Sie laufen nur, wenn Modell, exakter Build und exaktes Kernel übereinstimmen und die Payload-Hashes gültig sind. Fortfahren?</string>
+    <string name="notif_preflight_failed">Preflight fehlgeschlagen — öffne DirtyVivo-Diagnose</string>
 </resources>

@@ -60,6 +60,7 @@ import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 1001;
+    private static final int REQ_IMPORT_PROFILE = 3003;
     private static final String PREF_LOG_STEPS = "log_steps_only";
 
     private TextView tvStatusPill;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity {
     private boolean cachedRooted = false;
     private long lastRootCheckMs = 0;
     private boolean parkedDialogShown = false;
+    private boolean preflightBusy = false;
     private Switch swAutorun;
     private Switch swDisableModules;
     private SuManager.Entry suManager;
@@ -184,6 +186,7 @@ public class MainActivity extends Activity {
         btnMenu = findViewById(R.id.btnMenu);
         btnTheme = findViewById(R.id.btnTheme);
 
+        ProfileStore.init(this);
         fillDeviceInfo();
 
         applyTheme();
@@ -632,17 +635,125 @@ public class MainActivity extends Activity {
             toast(getString(R.string.toast_run_in_progress));
             return;
         }
+        if (preflightBusy) return;
         DeviceSupport.Profile prof = DeviceSupport.current();
         if (prof != null && !prof.tested) {
             new AlertDialog.Builder(this, dialogTheme())
                     .setTitle(R.string.untested_title)
                     .setMessage(R.string.untested_msg)
                     .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.untested_continue, (d, w) -> doStartFlow())
+                    .setPositiveButton(R.string.untested_continue,
+                            (d, w) -> runPreflightThen(this::doStartFlow))
                     .show();
             return;
         }
-        doStartFlow();
+        runPreflightThen(this::doStartFlow);
+    }
+
+    private void runPreflightThen(Runnable onOk) {
+        if (preflightBusy) return;
+        preflightBusy = true;
+        toast(getString(R.string.preflight_running));
+        new Thread(() -> {
+            DeviceSupport.Profile prof = DeviceSupport.current();
+            Preflight.Result res = Preflight.check(getApplicationContext(), prof);
+            runOnUiThread(() -> {
+                preflightBusy = false;
+                if (res.ok) {
+                    if (onOk != null) onOk.run();
+                } else {
+                    showPreflightDialog(res);
+                }
+            });
+        }, "dv-preflight").start();
+    }
+
+    private void showPreflightDiagnostics() {
+        if (preflightBusy) return;
+        preflightBusy = true;
+        toast(getString(R.string.preflight_running));
+        new Thread(() -> {
+            DeviceSupport.Profile prof = DeviceSupport.current();
+            Preflight.Result res = Preflight.check(getApplicationContext(), prof);
+            runOnUiThread(() -> {
+                preflightBusy = false;
+                showPreflightDialog(res);
+            });
+        }, "dv-preflight-diag").start();
+    }
+
+    private void showPreflightDialog(Preflight.Result res) {
+        String text = res.toText();
+        new AlertDialog.Builder(this, dialogTheme())
+                .setTitle(R.string.preflight_title)
+                .setMessage((res.ok ? getString(R.string.preflight_ok) : getString(R.string.preflight_failed))
+                        + "\n\n" + text)
+                .setPositiveButton(R.string.preflight_copy, (d, w) ->
+                        copyText(text, getString(R.string.preflight_copied)))
+                .setNegativeButton(R.string.parked_later, null)
+                .show();
+    }
+
+    private void updateProfilesFromFeed() {
+        toast(getString(R.string.preflight_running));
+        new Thread(() -> {
+            try {
+                ProfileStore.UpdateResult r = ProfileStore.updateFromFeed(
+                        getApplicationContext(), ProfileStore.DEFAULT_FEED_BASE);
+                runOnUiThread(() -> {
+                    fillDeviceInfo();
+                    refreshManager();
+                    updateStatus();
+                    String msg = getString(R.string.toast_profiles_updated, r.count);
+                    if (!r.note.isEmpty()) msg = msg + "\n" + r.note;
+                    toast(msg);
+                });
+            } catch (Throwable t) {
+                runOnUiThread(() -> toast(getString(R.string.toast_profiles_failed, String.valueOf(t.getMessage()))));
+            }
+        }, "dv-profiles-update").start();
+    }
+
+    private void confirmImportProfile() {
+        new AlertDialog.Builder(this, dialogTheme())
+                .setTitle(R.string.profile_import_title)
+                .setMessage(R.string.profile_import_msg)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (d, w) -> {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        i.addCategory(Intent.CATEGORY_OPENABLE);
+                        i.setType("*/*");
+                        startActivityForResult(i, REQ_IMPORT_PROFILE);
+                    } catch (Throwable e) {
+                        toast(getString(R.string.toast_profile_import_failed, String.valueOf(e)));
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_IMPORT_PROFILE || resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        final Uri uri = data.getData();
+        new Thread(() -> {
+            try {
+                ProfileStore.UpdateResult r = ProfileStore.importFromUri(getApplicationContext(), uri);
+                runOnUiThread(() -> {
+                    fillDeviceInfo();
+                    refreshManager();
+                    updateStatus();
+                    String msg = getString(R.string.toast_profile_imported, r.count);
+                    if (!r.note.isEmpty()) msg = msg + "\n" + r.note;
+                    toast(msg);
+                });
+            } catch (Throwable t) {
+                runOnUiThread(() -> toast(getString(R.string.toast_profile_import_failed, String.valueOf(t.getMessage()))));
+            }
+        }, "dv-profile-import").start();
     }
 
     private void doStartFlow() {
@@ -1011,8 +1122,11 @@ public class MainActivity extends Activity {
                 .setCheckable(true).setChecked(amoledActive);
         m.add(0, 9, 6, getString(R.string.menu_light_theme))
                 .setCheckable(true).setChecked(light);
-        m.add(0, 7, 7, getString(R.string.menu_cleanup_guide));
-        m.add(0, 8, 8, getString(R.string.menu_about));
+        m.add(0, 10, 9, getString(R.string.menu_profiles_update));
+        m.add(0, 11, 10, getString(R.string.menu_profile_import));
+        m.add(0, 12, 11, getString(R.string.menu_diagnostics));
+        m.add(0, 7, 12, getString(R.string.menu_cleanup_guide));
+        m.add(0, 8, 13, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: copyLog(); return true;
@@ -1041,6 +1155,9 @@ public class MainActivity extends Activity {
                     recreate();
                     return true;
                 }
+                case 10: updateProfilesFromFeed(); return true;
+                case 11: confirmImportProfile(); return true;
+                case 12: showPreflightDiagnostics(); return true;
                 case 7: showCleanupGuide(); return true;
                 case 8: showAbout(); return true;
             }

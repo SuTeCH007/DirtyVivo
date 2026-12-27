@@ -175,3 +175,4 @@ GPL-2.0-only — 见 [LICENSE](LICENSE)。
 ## 免责声明
 
 本项目仅用于在**你自己的设备**上进行教育和研究。临时 root 是临时的（重启后消失），可能导致系统不稳定或数据丢失。作者对任何损坏或保修/法律违规不承担责任。请勿在非本人设备上使用。
+- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。

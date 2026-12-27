@@ -56,6 +56,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 - **No AndroidX** — plain Android framework (Java + XML), small APK (~4 MB).
 
 - **UI & tools** — live run timer, yellow value highlights, grouped device card with colored icons, logo in the title bar, active SU manager card with the real app icon + LKM chip (tap opens manager), app icons in the manager picker, Quick actions when rooted, log filter + FULL/STEPS mode, dark/light theme toggle and AMOLED black, diagnostics share, GitHub update check and cleanup/uninstall guide.
+- **Preflight & external profiles** — read-only readiness gates (profile/model/build/kernel/page size/Shizuku/uhid/tracefs/SELinux/symbols/manager/payloads) run before every exploit; menu → Readiness diagnostics; external `profiles-v1.json` feed with SHA-256-verified payloads and local JSON profile import. See [docs/PROFILES.md](docs/PROFILES.md).
 
 ## Requirements
 

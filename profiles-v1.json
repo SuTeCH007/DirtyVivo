@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "profiles": [
+    {
+      "id": "new",
+      "displayName": "vivo X200 Pro",
+      "backend": "vivo_exp",
+      "models": [
+        "V2413"
+      ],
+      "builds": [
+        "PD2405F_EX_A_17.2.12.1.W30"
+      ],
+      "kernel": "6.6.127-android15-8-g9219fdbf541a-ab16467006-4k",
+      "panicOnOops": "0xffffffc08214a8b8",
+      "vrScanDeltaHex": "0xfffffffffff59540",
+      "tested": true,
+      "exploitReady": true,
+      "note": "",
+      "payloads": {
+        "vivo_exp": "c63dce591f18240994120e2568269e76601f96620cb31a03f813067897e22595",
+        "hkdprobe": "711dcfdc63933733634c70eb2ffbb218c7930a34015859e1112da7b2a41116f9",
+        "ksloader": "784cc0b21cb94ec877ab54e4b48e325c634db3023ec54b0281dff8e0c5744751",
+        "setmgr": "fc995dd0878db9e0e828eb4d17ae7e2d55aa705264849e58c2d7e21fa31ce409",
+        "roprotect": "18e2cba2d579276ce372a03aaf9cad82d504ce939174f9b2d4e8d2692c0bd5c1",
+        "trig": "03f659b181063b01ee0305026ab9c8be37c9768e28dced70bc6f813fcd3a8ce4",
+        "kernelsu.ko": "d9f64706c9ccc7040efbd1e233142a938447ead8492d3eab619ee64308d2fe9c",
+        "kernelsu_official.ko": "a5319e82f60dd2f2bfaf6ae628af8ff1ce85180b207daf97eb58ae34c88221c9"
+      }
+    },
+    {
+      "id": "x300pro",
+      "displayName": "vivo X300 Pro",
+      "backend": "vivo_exp",
+      "models": [
+        "V2502",
+        "V2502A",
+        "V2502W"
+      ],
+      "builds": [
+        "PD2502F_EX_A_17.1.18.2.W20"
+      ],
+      "kernel": "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
+      "panicOnOops": "0x0",
+      "vrScanDeltaHex": "",
+      "tested": false,
+      "exploitReady": false,
+      "note": "exploit/LKM port pending; reference: Shark-en v2562 chain"
+    },
+    {
+      "id": "old",
+      "displayName": "vivo X200 Pro",
+      "backend": "vivo_exp",
+      "models": [
+        "V2413"
+      ],
+      "builds": [
+        "PD2405F_EX_A_16.1.18.6.W30",
+        "PD2405F_EX_A_17.2.11.3.W20",
+        "PD2405F_EX_A_17.2.11.3.W30"
+      ],
+      "kernel": "6.6.127-android15-8-g94150e51ff28-ab16242081-4k",
+      "panicOnOops": "0xffffffc08214a8b8",
+      "vrScanDeltaHex": "0xfffffffffff59540",
+      "tested": false,
+      "exploitReady": true,
+      "note": "derived from firmware, untested on hardware",
+      "payloads": {
+        "vivo_exp": "c63dce591f18240994120e2568269e76601f96620cb31a03f813067897e22595",
+        "hkdprobe": "711dcfdc63933733634c70eb2ffbb218c7930a34015859e1112da7b2a41116f9",
+        "ksloader": "784cc0b21cb94ec877ab54e4b48e325c634db3023ec54b0281dff8e0c5744751",
+        "setmgr": "fc995dd0878db9e0e828eb4d17ae7e2d55aa705264849e58c2d7e21fa31ce409",
+        "roprotect": "18e2cba2d579276ce372a03aaf9cad82d504ce939174f9b2d4e8d2692c0bd5c1",
+        "trig": "03f659b181063b01ee0305026ab9c8be37c9768e28dced70bc6f813fcd3a8ce4",
+        "kernelsu.ko": "d9f64706c9ccc7040efbd1e233142a938447ead8492d3eab619ee64308d2fe9c",
+        "kernelsu_official.ko": "a5319e82f60dd2f2bfaf6ae628af8ff1ce85180b207daf97eb58ae34c88221c9"
+      }
+    }
+  ]
+}

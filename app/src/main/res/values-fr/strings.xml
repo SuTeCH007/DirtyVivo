@@ -180,4 +180,20 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="toast_port_pending">Profil X300 Pro reconnu, mais le port de l\'exploit n\'est pas encore implémenté. Rien n\'a été exécuté.</string>
     <string name="notif_port_pending">Profil X300 Pro reconnu — port de l\'exploit en attente ; rien n\'a été exécuté</string>
     <string name="profile_port_pending_value">non testé · port en attente</string>
+    <string name="menu_profiles_update">Mettre à jour les profils</string>
+    <string name="menu_profile_import">Importer un profil (JSON)</string>
+    <string name="menu_diagnostics">Diagnostic de disponibilité</string>
+    <string name="preflight_title">Preflight</string>
+    <string name="preflight_ok">Tous les contrôles preflight ont réussi.</string>
+    <string name="preflight_failed">Preflight échoué — rien n\'a été exécuté.</string>
+    <string name="preflight_running">Vérification preflight…</string>
+    <string name="preflight_copy">Copier</string>
+    <string name="preflight_copied">Diagnostic copié.</string>
+    <string name="toast_profiles_updated">Profils mis à jour (%1$d profil(s)).</string>
+    <string name="toast_profiles_failed">Échec de la mise à jour des profils : %1$s</string>
+    <string name="toast_profile_imported">Profil importé (%1$d profil(s)).</string>
+    <string name="toast_profile_import_failed">Échec de l\'import du profil : %1$s</string>
+    <string name="profile_import_title">Importer un profil personnalisé ?</string>
+    <string name="profile_import_msg">Les profils personnalisés sont traités comme non testés. Ils ne s\'exécutent que si le modèle, le build exact et le noyau exact correspondent, et si les hashes des payloads sont valides. Continuer ?</string>
+    <string name="notif_preflight_failed">Preflight échoué — ouvre le diagnostic DirtyVivo</string>
 </resources>

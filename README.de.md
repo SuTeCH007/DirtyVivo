@@ -33,6 +33,7 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 ---
 
 - **UI & Werkzeuge** — Live-Timer, gelbe Wert-Hervorhebung, gruppierte Gerätekarte mit farbigen Icons, Logo in der Titelleiste, Aktiv-SU-Manager-Karte mit echtem App-Icon + LKM-Chip (Tippen öffnet den Manager), App-Icons in der Manager-Auswahl, Schnellaktionen bei Root, Protokollfilter + VOLL/SCHRITTE-Modus, Dark/Light-Themenwechsel und AMOLED-Schwarz, Diagnose teilen, GitHub-Update-Prüfung und Bereinigungs-/Deinstallationshilfe.
+- **Preflight & externe Profile** — schreibgeschützte Bereitschaftsprüfungen (Profil/Modell/Build/Kernel/Page-Size/Shizuku/uhid/tracefs/SELinux/Symbole/Manager/Payloads) vor jedem Exploit; Menü → Bereitschaftsdiagnose; externe `profiles-v1.json`-Quelle mit SHA-256-geprüften Payloads und lokaler JSON-Profilimport. Siehe [docs/PROFILES.md](docs/PROFILES.md).
 
 ## Funktionen
 

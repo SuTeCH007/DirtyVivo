@@ -2,6 +2,10 @@ package com.dirtyvivo;
 
 import android.os.Build;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * Hard build/profile gate. Every exploit static address, hooks_defend target
  * and kernel-module vermagic/symbol table is tied to an exact kernel profile.
@@ -25,10 +29,22 @@ public final class DeviceSupport {
         public final boolean tested;
         public final boolean exploitReady;
         public final String note;
+        /** Backend id; currently only "vivo_exp" is implemented. */
+        public final String backend;
+        /** External payload map: asset name (e.g. "vivo_exp") -> expected SHA-256. */
+        public final Map<String, String> payloads;
 
         Profile(String id, String displayName, String[] models, String kernelRelease,
                 String[] builds, long panicOnOops, String vrScanDeltaHex,
                 boolean tested, boolean exploitReady, String note) {
+            this(id, displayName, models, kernelRelease, builds, panicOnOops, vrScanDeltaHex,
+                    tested, exploitReady, note, "vivo_exp", Collections.<String, String>emptyMap());
+        }
+
+        Profile(String id, String displayName, String[] models, String kernelRelease,
+                String[] builds, long panicOnOops, String vrScanDeltaHex,
+                boolean tested, boolean exploitReady, String note,
+                String backend, Map<String, String> payloads) {
             this.id = id;
             this.displayName = displayName;
             this.models = models;
@@ -39,6 +55,10 @@ public final class DeviceSupport {
             this.tested = tested;
             this.exploitReady = exploitReady;
             this.note = note == null ? "" : note;
+            this.backend = backend == null || backend.isEmpty() ? "vivo_exp" : backend;
+            Map<String, String> copy = new LinkedHashMap<>();
+            if (payloads != null) copy.putAll(payloads);
+            this.payloads = Collections.unmodifiableMap(copy);
         }
     }
 
@@ -89,13 +109,28 @@ public final class DeviceSupport {
             false, false,
             "exploit/LKM port pending; reference: Shark-en v2562 chain");
 
-    private static final Profile[] PROFILES = {NEW_PROFILE, OLD_PROFILE, X300_PRO_PROFILE};
+    private static final Profile[] BUNDLED_PROFILES = {NEW_PROFILE, OLD_PROFILE, X300_PRO_PROFILE};
+    private static volatile Profile[] PROFILES = BUNDLED_PROFILES;
 
     private DeviceSupport() {}
 
     public static String kernelRelease() {
         String k = System.getProperty("os.version", "");
         return k == null ? "" : k;
+    }
+
+    /** Bundled profiles (always available, even without any downloaded profile feed). */
+    public static Profile[] bundledProfiles() {
+        return BUNDLED_PROFILES.clone();
+    }
+
+    /** Replaces the active profile table (bundled + external/imported, already validated by ProfileStore). */
+    public static void setProfiles(Profile[] profiles) {
+        PROFILES = (profiles == null || profiles.length == 0) ? BUNDLED_PROFILES : profiles.clone();
+    }
+
+    public static Profile[] profiles() {
+        return PROFILES.clone();
     }
 
     private static boolean buildMatches(String build, String expected) {

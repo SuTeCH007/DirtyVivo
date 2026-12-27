@@ -127,6 +127,18 @@ public final class RootFlow {
         return ShizukuShell.exec(sh, timeoutMs, log);
     }
 
+    /** Push an external profile payload (hash-verified) if present, else the bundled APK asset. */
+    private static void pushPayload(Context ctx, DeviceSupport.Profile prof, String asset,
+                                    String remote, boolean executable, ShizukuShell.Logger log) throws Exception {
+        String local = ProfileStore.payloadPath(ctx, prof, asset);
+        if (local != null) {
+            if (log != null) log.log("payload " + asset + ": external profile file");
+            ShizukuShell.pushFile(ctx, local, remote, executable);
+        } else {
+            ShizukuShell.pushAsset(ctx, asset, remote, executable);
+        }
+    }
+
     private static String strip0x(String hex) {
         return hex.startsWith("0x") || hex.startsWith("0X") ? hex.substring(2) : hex;
     }
@@ -276,19 +288,19 @@ public final class RootFlow {
         if (repair) {
             log.log("--- repair mode: kernelsu module is already loaded, skipping exploit ---");
             // su may be missing in a partial state, so repair uses one exploit root shell.
-            ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
-            ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
-            ShizukuShell.pushAsset(ctx, "roprotect", roprot, true);
+            pushPayload(ctx, prof, "vivo_exp", exp, true, log);
+            pushPayload(ctx, prof, "setmgr", setmgr, true, log);
+            pushPayload(ctx, prof, "roprotect", roprot, true, log);
             ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
         } else {
             log.log("--- preparing files ---");
-            ShizukuShell.pushAsset(ctx, "vivo_exp", exp, true);
-            ShizukuShell.pushAsset(ctx, "ksloader", loader, true);
-            ShizukuShell.pushAsset(ctx, "hkdprobe", probe, true);
-            ShizukuShell.pushAsset(ctx, "setmgr", setmgr, true);
-            ShizukuShell.pushAsset(ctx, "trig", trig, true);
-            ShizukuShell.pushAsset(ctx, koAsset, ko, false);
-            ShizukuShell.pushAsset(ctx, "roprotect", roprot, true);
+            pushPayload(ctx, prof, "vivo_exp", exp, true, log);
+            pushPayload(ctx, prof, "ksloader", loader, true, log);
+            pushPayload(ctx, prof, "hkdprobe", probe, true, log);
+            pushPayload(ctx, prof, "setmgr", setmgr, true, log);
+            pushPayload(ctx, prof, "trig", trig, true, log);
+            pushPayload(ctx, prof, koAsset, ko, false, log);
+            pushPayload(ctx, prof, "roprotect", roprot, true, log);
             ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
         }
 

@@ -180,4 +180,20 @@ After a reboot the kernel module, root, Permissive mode and RO protection disapp
     <string name="toast_port_pending">X300 Pro profile is recognized, but the exploit port is not implemented yet. Nothing was run.</string>
     <string name="notif_port_pending">X300 Pro profile recognized — exploit port pending; nothing was run</string>
     <string name="profile_port_pending_value">untested · port pending</string>
+    <string name="menu_profiles_update">Update profiles</string>
+    <string name="menu_profile_import">Import profile (JSON)</string>
+    <string name="menu_diagnostics">Readiness diagnostics</string>
+    <string name="preflight_title">Preflight</string>
+    <string name="preflight_ok">All preflight checks passed.</string>
+    <string name="preflight_failed">Preflight failed — nothing was run.</string>
+    <string name="preflight_running">Checking preflight…</string>
+    <string name="preflight_copy">Copy</string>
+    <string name="preflight_copied">Diagnostics copied.</string>
+    <string name="toast_profiles_updated">Profiles updated (%1$d profile(s)).</string>
+    <string name="toast_profiles_failed">Profile update failed: %1$s</string>
+    <string name="toast_profile_imported">Profile imported (%1$d profile(s)).</string>
+    <string name="toast_profile_import_failed">Profile import failed: %1$s</string>
+    <string name="profile_import_title">Import custom profile?</string>
+    <string name="profile_import_msg">Custom profiles are treated as untested. They run only when model, exact build and exact kernel match, and only if the profile\'s payload hashes are valid. Continue?</string>
+    <string name="notif_preflight_failed">Preflight failed — open DirtyVivo diagnostics</string>
 </resources>

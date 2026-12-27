@@ -33,6 +33,7 @@ Le root est **éphémère** : un redémarrage remet le téléphone dans un état
 ---
 
 - **UI et outils** — chronomètre en direct, valeurs en jaune, carte appareil groupée avec icônes colorées, logo dans la barre de titre, carte du gestionnaire SU actif avec la vraie icône de l'app + puce LKM (toucher ouvre le gestionnaire), icônes d'apps dans le sélecteur de gestionnaire, actions rapides avec root, filtre de journal + mode COMPLET/ÉTAPES, thème sombre/clair et noir AMOLED, partage de diagnostic, vérification des mises à jour GitHub et guide de nettoyage/désinstallation.
+- **Preflight et profils externes** — contrôles en lecture seule (profil/modèle/build/noyau/taille de page/Shizuku/uhid/tracefs/SELinux/symboles/gestionnaire/payloads) avant chaque exploit ; menu → Diagnostic de disponibilité ; flux externe `profiles-v1.json` avec payloads vérifiés par SHA-256 et import local de profils JSON. Voir [docs/PROFILES.md](docs/PROFILES.md).
 
 ## Fonctionnalités
 

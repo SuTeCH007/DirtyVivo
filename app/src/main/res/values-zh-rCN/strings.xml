@@ -180,4 +180,20 @@
     <string name="toast_port_pending">已识别 X300 Pro 配置，但 exploit 移植尚未实现。未执行任何操作。</string>
     <string name="notif_port_pending">已识别 X300 Pro 配置 — exploit 移植尚未完成；未执行任何操作</string>
     <string name="profile_port_pending_value">未测试 · 移植待定</string>
+    <string name="menu_profiles_update">更新配置</string>
+    <string name="menu_profile_import">导入配置 (JSON)</string>
+    <string name="menu_diagnostics">就绪诊断</string>
+    <string name="preflight_title">预检</string>
+    <string name="preflight_ok">所有预检均已通过。</string>
+    <string name="preflight_failed">预检失败 — 未执行任何操作。</string>
+    <string name="preflight_running">正在检查预检…</string>
+    <string name="preflight_copy">复制</string>
+    <string name="preflight_copied">诊断已复制。</string>
+    <string name="toast_profiles_updated">配置已更新（%1$d 个）。</string>
+    <string name="toast_profiles_failed">配置更新失败：%1$s</string>
+    <string name="toast_profile_imported">配置已导入（%1$d 个）。</string>
+    <string name="toast_profile_import_failed">配置导入失败：%1$s</string>
+    <string name="profile_import_title">导入自定义配置？</string>
+    <string name="profile_import_msg">自定义配置视为未测试。只有当型号、确切版本和确切内核匹配且 payload 哈希有效时才会运行。继续？</string>
+    <string name="notif_preflight_failed">预检失败 — 请打开 DirtyVivo 诊断</string>
 </resources>

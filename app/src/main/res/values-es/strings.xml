@@ -180,4 +180,20 @@ Tras reiniciar desaparecen el módulo del kernel, el root, el modo Permissive y 
     <string name="toast_port_pending">Perfil de X300 Pro reconocido, pero el port del exploit aún no está implementado. No se ejecutó nada.</string>
     <string name="notif_port_pending">Perfil de X300 Pro reconocido — port del exploit pendiente; no se ejecutó nada</string>
     <string name="profile_port_pending_value">sin probar · port pendiente</string>
+    <string name="menu_profiles_update">Actualizar perfiles</string>
+    <string name="menu_profile_import">Importar perfil (JSON)</string>
+    <string name="menu_diagnostics">Diagnóstico de preparación</string>
+    <string name="preflight_title">Preflight</string>
+    <string name="preflight_ok">Todas las comprobaciones preflight pasaron.</string>
+    <string name="preflight_failed">Preflight falló — no se ejecutó nada.</string>
+    <string name="preflight_running">Comprobando preflight…</string>
+    <string name="preflight_copy">Copiar</string>
+    <string name="preflight_copied">Diagnóstico copiado.</string>
+    <string name="toast_profiles_updated">Perfiles actualizados (%1$d perfil(es)).</string>
+    <string name="toast_profiles_failed">Error al actualizar perfiles: %1$s</string>
+    <string name="toast_profile_imported">Perfil importado (%1$d perfil(es)).</string>
+    <string name="toast_profile_import_failed">Error al importar perfil: %1$s</string>
+    <string name="profile_import_title">¿Importar perfil personalizado?</string>
+    <string name="profile_import_msg">Los perfiles personalizados se tratan como no probados. Solo se ejecutan cuando coinciden modelo, build exacto y kernel exacto, y los hashes de payload son válidos. ¿Continuar?</string>
+    <string name="notif_preflight_failed">Preflight falló — abre el diagnóstico de DirtyVivo</string>
 </resources>

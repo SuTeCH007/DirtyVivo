@@ -41,6 +41,7 @@ public class AutoRunService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        ProfileStore.init(this);
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "DirtyVivo",
@@ -141,6 +142,17 @@ public class AutoRunService extends Service {
                     if (!enabled) break;
                     sleepQuiet(2500);
                     continue;
+                }
+                Preflight.Result pre = Preflight.check(ctx, devProf);
+                RootFlow.flog(ctx, "preflight: " + (pre.ok ? "OK" : "FAILED"));
+                for (Preflight.Gate g : pre.gates) {
+                    RootFlow.flog(ctx, "  " + (g.state == Preflight.State.OK ? "OK" :
+                            (g.state == Preflight.State.FAIL ? "FAIL" : "SKIP")) + " " + g.id + ": " + g.detail);
+                }
+                if (!pre.ok) {
+                    if (!manual) sp.edit().putBoolean(PREF_AUTORUN, false).apply();
+                    notifyDone(getString(R.string.notif_preflight_failed));
+                    break;
                 }
                 attempts++;
                 final StringBuilder log = new StringBuilder();

@@ -181,6 +181,12 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - `old` — vivo X200 Pro `V2413`, `17.2.11.3.W20/W30`, `16.1.18.6.W30`, kernel `6.6.127-…-ab16242081-4k` (firmware-derived, runnable with warning)
 - `x300pro` — vivo X300 Pro `V2502/V2502A/V2502W`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` — **recognized, `exploitReady=false`**: the UI shows `PORT PENDING`, `isSupported()` is false, `startFlow()`/`AutoRunService`/`RootFlow` refuse to execute, and `profile` shows `x300pro (untested · port pending)`. Needs its own CVE-2026-99491 exploit/LKM port (Shark-en `v2562` is a reference on the same kernel release, but its device gate is V2562-only: V2514 with the same kernel release panicked, so `PD2502F` must not blindly reuse it).
 
+## Preflight and external profiles (v1.2.5)
+
+- `Preflight.check()` runs read-only gates (`profile_ready`, `model`, `build`, `kernel`, `page_size`, `shizuku`, `shell_uhid`, `tracefs`, `selinux`, `symbols`, `manager`, `payloads`) through Shizuku shell before any exploit run and for menu → Readiness diagnostics; any FAIL blocks the run before `vivo_exp` starts.
+- `ProfileStore` loads bundled profiles from `DeviceSupport.bundledProfiles()`, merges external/imported profiles from `filesDir/profiles/manifest.json`, and verifies payload SHA-256 values. Feed updates come from `https://github.com/SuTeCH007/DirtyVivo/releases/latest/download/profiles-v1.json`; payload files live in `filesDir/profiles/<profileId>/<asset>` (feed) or `getExternalFilesDir(null)/profiles/<profileId>/<asset>` (manual import). `RootFlow` pushes external payload files when present, otherwise falls back to bundled APK assets.
+- Imported profiles are always forced `tested=false`; a profile without all required verified payloads is stored with `exploitReady=false` and shown as blocked/pending. Schema and builder are documented in `docs/PROFILES.md`.
+
 ## Files
 
 | Path | Contents |

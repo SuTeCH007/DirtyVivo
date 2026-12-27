@@ -2,6 +2,8 @@
 
 ## v1.2.5 — consolidated release
 
+- Preflight gates + diagnostics: read-only checks (profile/model/build/kernel/page-size/Shizuku/shell+uhid/tracefs/SELinux/symbols/manager/payloads) run before every manual or auto run; failures abort before the exploit and can be copied from menu → Readiness diagnostics.
+- External profile feed + import: ProfileStore downloads `profiles-v1.json` and payloads from GitHub Releases (SHA-256 verified), falls back to bundled APK assets, supports local JSON profile import from `Android/data/com.dirtyvivo/files/profiles/<id>/` (imported profiles forced untested/blocked if payload hashes are invalid), and adds `tools/profile_builder.py` + `docs/PROFILES.md`.
 - Device profiles: `DeviceSupport` now matches model + exact build + exact kernel per profile. Added a recognized **vivo X300 Pro** profile (`x300pro`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) marked **PORT PENDING** — the app shows the profile and blocks execution (`isSupported()` requires `exploitReady`) until the CVE-2026-99491 exploit/LKM port is implemented and validated on hardware. Inspired by Shark-en profile/device gates and Chillet's Lab profile separation.
 
 DirtyVivo is a temporary-root + KernelSU / KernelSU Next utility for vivo X200 Pro (V2413 / PD2405F). This consolidated release replaces the earlier intermediate versioning and contains all changes in one release note.
