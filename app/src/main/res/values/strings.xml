@@ -211,4 +211,24 @@ After a reboot the kernel module, root, Permissive mode and RO protection disapp
     <string name="setup_open_btn">OPEN %1$s</string>
     <string name="setup_grant_btn">GRANT PERMISSION</string>
     <string name="setup_dev_btn">WIRELESS DEBUGGING</string>
+    <string name="prefl_missing_title">Cannot run yet</string>
+    <string name="prefl_intro">Fix the following before running the exploit:</string>
+    <string name="prefl_passed_summary">Other checks passed: %1$d.</string>
+    <string name="prefl_close">Close</string>
+    <string name="prefl_fail_profile_pending">Firmware profile %1$s is recognized, but its exploit port is not ready.</string>
+    <string name="prefl_fail_profile_unsupported">This device/firmware does not match any supported profile.</string>
+    <string name="prefl_fail_backend">Exploit backend %1$s is not available.</string>
+    <string name="prefl_fail_model">Unsupported device model: %1$s.</string>
+    <string name="prefl_fail_build">Unsupported firmware build: %1$s.</string>
+    <string name="prefl_fail_kernel">Unsupported kernel: %1$s.</string>
+    <string name="prefl_fail_page_size">Unsupported page size: %1$s.</string>
+    <string name="prefl_fail_shizuku_norun">Shizuku is not running — open %1$s and start it (Wireless debugging).</string>
+    <string name="prefl_fail_shizuku_noperm">DirtyVivo has no Shizuku permission — grant it in %1$s.</string>
+    <string name="prefl_fail_shell_uhid">Shizuku shell lacks access to /dev/uhid (uhid group or open failed).</string>
+    <string name="prefl_fail_tracefs">Shizuku shell cannot open raw tracefs (readtracefs).</string>
+    <string name="prefl_fail_symbols">Kernel is missing expected symbols: %1$s.</string>
+    <string name="prefl_fail_manager_missing">No SU manager with libksud.so found. Install KernelSU or KernelSU Next, then select it.</string>
+    <string name="prefl_fail_manager_lib">Selected SU manager\'s libksud.so is not readable: %1$s.</string>
+    <string name="prefl_fail_payloads">Profile payloads are missing or invalid: %1$s.</string>
+    <string name="prefl_fail_generic">%1$s: %2$s</string>
 </resources>

@@ -211,4 +211,24 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="setup_open_btn">OUVRIR %1$s</string>
     <string name="setup_grant_btn">ACCORDER L\'AUTORISATION</string>
     <string name="setup_dev_btn">DÉBOGAGE SANS FIL</string>
+    <string name="prefl_missing_title">Exécution impossible pour l\'instant</string>
+    <string name="prefl_intro">Corrigez ce qui suit avant de lancer l\'exploit :</string>
+    <string name="prefl_passed_summary">Autres contrôles réussis : %1$d.</string>
+    <string name="prefl_close">Fermer</string>
+    <string name="prefl_fail_profile_pending">Le profil firmware %1$s est reconnu, mais son port exploit n\'est pas prêt.</string>
+    <string name="prefl_fail_profile_unsupported">Cet appareil/ce firmware ne correspond à aucun profil pris en charge.</string>
+    <string name="prefl_fail_backend">Le backend exploit %1$s n\'est pas disponible.</string>
+    <string name="prefl_fail_model">Modèle d\'appareil non pris en charge : %1$s.</string>
+    <string name="prefl_fail_build">Build firmware non pris en charge : %1$s.</string>
+    <string name="prefl_fail_kernel">Noyau non pris en charge : %1$s.</string>
+    <string name="prefl_fail_page_size">Taille de page non prise en charge : %1$s.</string>
+    <string name="prefl_fail_shizuku_norun">Shizuku n\'est pas en cours d\'exécution — ouvrez %1$s et démarrez-le (débogage sans fil).</string>
+    <string name="prefl_fail_shizuku_noperm">DirtyVivo n\'a pas l\'autorisation Shizuku — accordez-la dans %1$s.</string>
+    <string name="prefl_fail_shell_uhid">Le shell Shizuku n\'a pas accès à /dev/uhid (groupe uhid ou ouverture échouée).</string>
+    <string name="prefl_fail_tracefs">Le shell Shizuku ne peut pas ouvrir tracefs brut (readtracefs).</string>
+    <string name="prefl_fail_symbols">Il manque des symboles attendus dans le noyau : %1$s.</string>
+    <string name="prefl_fail_manager_missing">Aucun gestionnaire SU avec libksud.so trouvé. Installez KernelSU ou KernelSU Next, puis sélectionnez-le.</string>
+    <string name="prefl_fail_manager_lib">libksud.so du gestionnaire SU sélectionné est illisible : %1$s.</string>
+    <string name="prefl_fail_payloads">Les payloads du profil sont absents ou invalides : %1$s.</string>
+    <string name="prefl_fail_generic">%1$s : %2$s</string>
 </resources>

@@ -190,6 +190,9 @@ public class AutoRunService extends Service {
                         updateNotif(getString(R.string.notif_working_title), getString(stepRes));
                     }
                 });
+                // KernelSU/manager was brought to the foreground to receive its driver fd;
+                // bring DirtyVivo back so the user sees the result (manual run only).
+                if (manual) bringAppToFront(ctx);
                 String fullLog = log.toString();
                 if (fullLog.length() > 32768) fullLog = fullLog.substring(fullLog.length() - 32768);
                 sp.edit().putString(PREF_LAST_LOG, fullLog).apply();
@@ -221,6 +224,29 @@ public class AutoRunService extends Service {
             sleepQuiet(2500);
         }
         stopSelf();
+    }
+
+    /** Returns the user to DirtyVivo after the SU manager was launched for driver-fd setup. */
+    private void bringAppToFront(Context ctx) {
+        try {
+            Intent i = new Intent(ctx, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            ctx.startActivity(i);
+            RootFlow.flog(ctx, "return-to-app: launch intent sent");
+        } catch (Throwable t) {
+            RootFlow.flog(ctx, "return-to-app: launch intent failed: " + t);
+        }
+        try {
+            Thread.sleep(600);
+            if (ShizukuShell.isRunning() && ShizukuShell.isGranted()) {
+                ShizukuShell.exec("am start -n " + ctx.getPackageName() + "/.MainActivity", 10000, null);
+                RootFlow.flog(ctx, "return-to-app: shell am start sent");
+            }
+        } catch (Throwable t) {
+            RootFlow.flog(ctx, "return-to-app: shell fallback failed: " + t);
+        }
     }
 
     private void updateNotif(String title, String text) {

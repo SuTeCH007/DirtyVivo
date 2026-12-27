@@ -33,7 +33,7 @@ El root es **efímero**: reiniciar devuelve el teléfono a un estado limpio sin 
 ---
 
 - **UI y herramientas** — temporizador en vivo, valores resaltados en amarillo, tarjeta de dispositivo agrupada con iconos de color, logo en la barra de título, tarjeta del gestor SU activo con el icono real de la app + chip LKM (tocar abre el gestor), iconos de apps en el selector de gestor, acciones rápidas con root, filtro de registro + modo COMPLETO/PASOS, cambio de tema oscuro/claro y negro AMOLED, compartir diagnóstico, comprobación de actualizaciones en GitHub y guía de limpieza/desinstalación.
-- **Preflight y perfiles externos** — comprobaciones de solo lectura (perfil/modelo/build/kernel/tamaño de página/Shizuku/uhid/tracefs/SELinux/símbolos/gestor/payloads) antes de cada exploit; menú → Diagnóstico de preparación; fuente externa `profiles-v1.json` con payloads verificados por SHA-256 e importación local de perfiles JSON. Ver [docs/PROFILES.md](docs/PROFILES.md).
+- **Preflight y perfiles externos** — comprobaciones de solo lectura (perfil/modelo/build/kernel/tamaño de página/Shizuku/uhid/tracefs/SELinux/símbolos/gestor/payloads) antes de cada exploit; menú → Diagnóstico de preparación; fuente externa `profiles-v1.json` con payloads verificados por SHA-256 e importación local de perfiles JSON. Ver [docs/PROFILES.md](docs/PROFILES.md). También incluye banner/diálogos de requisito de Shizuku con detección de la app auxiliar, resúmenes legibles de fallos de preflight, correcciones de posición de desplazamiento y regreso automático a DirtyVivo tras una ejecución manual.
 
 ## Funciones
 

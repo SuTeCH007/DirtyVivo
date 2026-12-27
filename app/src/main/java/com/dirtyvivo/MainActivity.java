@@ -818,19 +818,112 @@ public class MainActivity extends Activity {
         }, "dv-preflight-diag").start();
     }
 
+    private String describeGateFailure(Preflight.Gate g) {
+        String helper = helperLabel == null || helperLabel.isEmpty() ? "Shizuku" : helperLabel;
+        switch (g.id) {
+            case "profile_ready": {
+                DeviceSupport.Profile prof = DeviceSupport.current();
+                if (prof != null && !prof.exploitReady) {
+                    return getString(R.string.prefl_fail_profile_pending, prof.id);
+                }
+                return getString(R.string.prefl_fail_profile_unsupported);
+            }
+            case "backend": {
+                DeviceSupport.Profile prof = DeviceSupport.current();
+                return getString(R.string.prefl_fail_backend, prof == null ? "?" : prof.backend);
+            }
+            case "model":
+                return getString(R.string.prefl_fail_model, Build.MODEL);
+            case "build":
+                return getString(R.string.prefl_fail_build, Build.DISPLAY);
+            case "kernel":
+                return getString(R.string.prefl_fail_kernel, DeviceSupport.kernelRelease());
+            case "page_size":
+                return getString(R.string.prefl_fail_page_size, g.detail);
+            case "shizuku":
+                if (!ShizukuShell.isRunning()) return getString(R.string.prefl_fail_shizuku_norun, helper);
+                if (!ShizukuShell.isGranted()) return getString(R.string.prefl_fail_shizuku_noperm, helper);
+                return g.detail;
+            case "shell_uhid":
+                return getString(R.string.prefl_fail_shell_uhid);
+            case "tracefs":
+                return getString(R.string.prefl_fail_tracefs);
+            case "symbols": {
+                String missing = g.detail;
+                int idx = missing.indexOf("missing: ");
+                if (idx >= 0) missing = missing.substring(idx + "missing: ".length());
+                return getString(R.string.prefl_fail_symbols, missing);
+            }
+            case "manager": {
+                if (g.detail.startsWith("no SU manager")) return getString(R.string.prefl_fail_manager_missing);
+                return getString(R.string.prefl_fail_manager_lib, g.detail);
+            }
+            case "payloads": {
+                String detail = g.detail;
+                int idx = detail.indexOf("missing/invalid: ");
+                if (idx >= 0) detail = detail.substring(idx + "missing/invalid: ".length());
+                return getString(R.string.prefl_fail_payloads, detail);
+            }
+            default:
+                return getString(R.string.prefl_fail_generic, g.id, g.detail);
+        }
+    }
+
     private void showPreflightDialog(Preflight.Result res) {
-        String text = res.toText();
-        String lastErr = sp.getString(AutoRunService.PREF_LAST_ERROR, "");
-        String extra = (lastErr != null && !lastErr.isEmpty())
-                ? "\n\nLast recorded error: " + lastErr : "";
-        new AlertDialog.Builder(this, dialogTheme())
-                .setTitle(R.string.preflight_title)
-                .setMessage((res.ok ? getString(R.string.preflight_ok) : getString(R.string.preflight_failed))
-                        + "\n\n" + text + extra)
-                .setPositiveButton(R.string.preflight_copy, (d, w) ->
-                        copyText(text, getString(R.string.preflight_copied)))
-                .setNegativeButton(R.string.parked_later, null)
-                .show();
+        final String fullTable = res.toText();
+        final String helper = helperLabel == null || helperLabel.isEmpty() ? "Shizuku" : helperLabel;
+        final int keepY = rootScroll == null ? -1 : rootScroll.getScrollY();
+        AlertDialog.Builder b = new AlertDialog.Builder(this, dialogTheme())
+                .setNegativeButton(R.string.prefl_close, null);
+
+        if (res.ok) {
+            int passed = res.gates.size();
+            String msg = getString(R.string.preflight_ok)
+                    + "\n\n" + getString(R.string.prefl_passed_summary, passed);
+            b.setTitle(R.string.preflight_title)
+                    .setMessage(msg)
+                    .setPositiveButton(R.string.preflight_copy, (d, w) ->
+                            copyText(fullTable, getString(R.string.preflight_copied)));
+        } else {
+            StringBuilder msg = new StringBuilder(getString(R.string.prefl_intro)).append("\n\n");
+            boolean failShizukuNoRun = false;
+            boolean failShizukuNoPerm = false;
+            boolean failPayloads = false;
+            int passed = 0;
+            for (Preflight.Gate g : res.gates) {
+                if (g.state == Preflight.State.FAIL) {
+                    msg.append("• ").append(describeGateFailure(g)).append('\n');
+                    if ("shizuku".equals(g.id)) {
+                        if (!ShizukuShell.isRunning()) failShizukuNoRun = true;
+                        else if (!ShizukuShell.isGranted()) failShizukuNoPerm = true;
+                    }
+                    if ("payloads".equals(g.id)) failPayloads = true;
+                } else {
+                    passed++;
+                }
+            }
+            msg.append('\n').append(getString(R.string.prefl_passed_summary, passed));
+            b.setTitle(R.string.prefl_missing_title).setMessage(msg.toString().trim());
+            if (failShizukuNoRun) {
+                b.setPositiveButton(getString(R.string.setup_open_btn, helper), (d, w) -> openShizukuHelper());
+                b.setNeutralButton(R.string.setup_dev_btn, (d, w) -> openDeveloperSettings());
+            } else if (failShizukuNoPerm) {
+                b.setPositiveButton(R.string.setup_grant_btn, (d, w) -> askPermission());
+                b.setNeutralButton(getString(R.string.setup_open_btn, helper), (d, w) -> openShizukuHelper());
+            } else if (failPayloads) {
+                b.setPositiveButton(R.string.menu_profiles_update, (d, w) -> updateProfilesFromFeed());
+                b.setNeutralButton(R.string.preflight_copy, (d, w) ->
+                        copyText(fullTable, getString(R.string.preflight_copied)));
+            } else {
+                b.setPositiveButton(R.string.preflight_copy, (d, w) ->
+                        copyText(fullTable, getString(R.string.preflight_copied)));
+            }
+        }
+        AlertDialog d = b.create();
+        d.setOnDismissListener(di -> {
+            if (rootScroll != null && keepY >= 0) rootScroll.post(() -> rootScroll.scrollTo(0, keepY));
+        });
+        d.show();
     }
 
     private void updateProfilesFromFeed() {

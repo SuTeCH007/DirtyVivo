@@ -211,4 +211,24 @@ Após reiniciar, o módulo do kernel, o root, o modo Permissive e a proteção R
     <string name="setup_open_btn">ABRIR %1$s</string>
     <string name="setup_grant_btn">CONCEDER PERMISSÃO</string>
     <string name="setup_dev_btn">DEPURAÇÃO SEM FIO</string>
+    <string name="prefl_missing_title">Ainda não é possível executar</string>
+    <string name="prefl_intro">Corrija o seguinte antes de executar o exploit:</string>
+    <string name="prefl_passed_summary">Outras verificações passaram: %1$d.</string>
+    <string name="prefl_close">Fechar</string>
+    <string name="prefl_fail_profile_pending">O perfil de firmware %1$s é reconhecido, mas o port do exploit ainda não está pronto.</string>
+    <string name="prefl_fail_profile_unsupported">Este dispositivo/firmware não corresponde a nenhum perfil compatível.</string>
+    <string name="prefl_fail_backend">Backend do exploit %1$s não está disponível.</string>
+    <string name="prefl_fail_model">Modelo de dispositivo não suportado: %1$s.</string>
+    <string name="prefl_fail_build">Build de firmware não suportada: %1$s.</string>
+    <string name="prefl_fail_kernel">Kernel não suportado: %1$s.</string>
+    <string name="prefl_fail_page_size">Tamanho de página não suportado: %1$s.</string>
+    <string name="prefl_fail_shizuku_norun">O Shizuku não está em execução — abra %1$s e inicie-o (depuração sem fio).</string>
+    <string name="prefl_fail_shizuku_noperm">O DirtyVivo não tem permissão do Shizuku — conceda em %1$s.</string>
+    <string name="prefl_fail_shell_uhid">O shell do Shizuku não tem acesso a /dev/uhid (grupo uhid ou falha ao abrir).</string>
+    <string name="prefl_fail_tracefs">O shell do Shizuku não consegue abrir tracefs bruto (readtracefs).</string>
+    <string name="prefl_fail_symbols">Faltam símbolos esperados no kernel: %1$s.</string>
+    <string name="prefl_fail_manager_missing">Nenhum gerenciador SU com libksud.so encontrado. Instale KernelSU ou KernelSU Next e selecione-o.</string>
+    <string name="prefl_fail_manager_lib">libksud.so do gerenciador SU selecionado não é legível: %1$s.</string>
+    <string name="prefl_fail_payloads">Payloads do perfil ausentes ou inválidos: %1$s.</string>
+    <string name="prefl_fail_generic">%1$s: %2$s</string>
 </resources>

@@ -202,4 +202,24 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="setup_open_btn">%1$s ÖFFNEN</string>
     <string name="setup_grant_btn">BERECHTIGUNG GEBEN</string>
     <string name="setup_dev_btn">KABELLOSE DEBUGGUNG</string>
+    <string name="prefl_missing_title">Noch nicht ausführbar</string>
+    <string name="prefl_intro">Behebe vor dem Start des Exploits:</string>
+    <string name="prefl_passed_summary">Andere Prüfungen bestanden: %1$d.</string>
+    <string name="prefl_close">Schließen</string>
+    <string name="prefl_fail_profile_pending">Firmware-Profil %1$s ist erkannt, aber der Exploit-Port ist noch nicht bereit.</string>
+    <string name="prefl_fail_profile_unsupported">Dieses Gerät/diese Firmware passt zu keinem unterstützten Profil.</string>
+    <string name="prefl_fail_backend">Exploit-Backend %1$s ist nicht verfügbar.</string>
+    <string name="prefl_fail_model">Nicht unterstütztes Gerätemodell: %1$s.</string>
+    <string name="prefl_fail_build">Nicht unterstützter Firmware-Build: %1$s.</string>
+    <string name="prefl_fail_kernel">Nicht unterstützter Kernel: %1$s.</string>
+    <string name="prefl_fail_page_size">Nicht unterstützte Seitengröße: %1$s.</string>
+    <string name="prefl_fail_shizuku_norun">Shizuku läuft nicht — öffne %1$s und starte es (kabelloses Debugging).</string>
+    <string name="prefl_fail_shizuku_noperm">DirtyVivo hat keine Shizuku-Berechtigung — erteile sie in %1$s.</string>
+    <string name="prefl_fail_shell_uhid">Shizuku-Shell hat keinen Zugriff auf /dev/uhid (uhid-Gruppe oder Öffnen fehlgeschlagen).</string>
+    <string name="prefl_fail_tracefs">Shizuku-Shell kann rohes Tracefs (readtracefs) nicht öffnen.</string>
+    <string name="prefl_fail_symbols">Im Kernel fehlen erwartete Symbole: %1$s.</string>
+    <string name="prefl_fail_manager_missing">Kein SU-Manager mit libksud.so gefunden. Installiere KernelSU oder KernelSU Next und wähle ihn aus.</string>
+    <string name="prefl_fail_manager_lib">libksud.so des gewählten SU-Managers ist nicht lesbar: %1$s.</string>
+    <string name="prefl_fail_payloads">Profil-Payloads fehlen oder sind ungültig: %1$s.</string>
+    <string name="prefl_fail_generic">%1$s: %2$s</string>
 </resources>

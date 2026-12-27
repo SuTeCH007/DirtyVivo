@@ -211,4 +211,24 @@
     <string name="setup_open_btn">打开 %1$s</string>
     <string name="setup_grant_btn">授予权限</string>
     <string name="setup_dev_btn">无线调试</string>
+    <string name="prefl_missing_title">暂时无法运行</string>
+    <string name="prefl_intro">运行 exploit 前请修复：</string>
+    <string name="prefl_passed_summary">其他检查已通过：%1$d 项。</string>
+    <string name="prefl_close">关闭</string>
+    <string name="prefl_fail_profile_pending">已识别固件配置 %1$s，但其 exploit 移植尚未就绪。</string>
+    <string name="prefl_fail_profile_unsupported">此设备/固件不匹配任何受支持的配置。</string>
+    <string name="prefl_fail_backend">Exploit 后端 %1$s 不可用。</string>
+    <string name="prefl_fail_model">不支持的设备型号：%1$s。</string>
+    <string name="prefl_fail_build">不支持的固件版本：%1$s。</string>
+    <string name="prefl_fail_kernel">不支持的内核：%1$s。</string>
+    <string name="prefl_fail_page_size">不支持的页大小：%1$s。</string>
+    <string name="prefl_fail_shizuku_norun">Shizuku 未运行 — 请打开 %1$s 并启动（需启用无线调试）。</string>
+    <string name="prefl_fail_shizuku_noperm">DirtyVivo 没有 Shizuku 权限 — 请在 %1$s 中授予。</string>
+    <string name="prefl_fail_shell_uhid">Shizuku shell 无法访问 /dev/uhid（缺少 uhid 组或打开失败）。</string>
+    <string name="prefl_fail_tracefs">Shizuku shell 无法打开原始 tracefs（readtracefs）。</string>
+    <string name="prefl_fail_symbols">内核缺少预期符号：%1$s。</string>
+    <string name="prefl_fail_manager_missing">未找到带 libksud.so 的 SU 管理器。请安装 KernelSU 或 KernelSU Next 并选择。</string>
+    <string name="prefl_fail_manager_lib">所选 SU 管理器的 libksud.so 无法读取：%1$s。</string>
+    <string name="prefl_fail_payloads">配置 payload 缺失或无效：%1$s。</string>
+    <string name="prefl_fail_generic">%1$s：%2$s</string>
 </resources>

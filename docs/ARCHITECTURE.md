@@ -200,6 +200,10 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - `startFlow()` now blocks with prominent Shizuku-required / Shizuku-permission dialogs before preflight.
 - Scroll jumps fixed: rootScroll is focusable in touch mode and owns initial focus (`beforeDescendants`, `stateHidden` soft input); `logScroll` auto-scroll uses `scrollTo` without focus requests; `MainActivity` saves/restores `rootScroll` Y across onPause/onResume and Shizuku dialogs.
 
+- Preflight failure dialog (`MainActivity.showPreflightDialog` + `describeGateFailure`) filters `FAIL` gates into localized bullet messages, shows passed-check count, and offers primary actions (Open helper / Wireless debugging / Grant permission / Update profiles / Copy); raw gate table remains available via Copy.
+
+- After a manual `RootFlow.run` ends (success or failure), `AutoRunService.bringAppToFront()` returns the user to `MainActivity` (`singleTop`, launch intent with REORDER_TO_FRONT + Shizuku `am start` fallback after 600 ms) because step 8 launches the SU manager to receive its `ksu_driver` fd.
+
 ## Files
 
 | Path | Contents |

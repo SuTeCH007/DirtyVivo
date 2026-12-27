@@ -211,4 +211,24 @@
     <string name="setup_open_btn">ОТКРЫТЬ %1$s</string>
     <string name="setup_grant_btn">РАЗРЕШИТЬ</string>
     <string name="setup_dev_btn">БЕСПРОВОДНАЯ ОТЛАДКА</string>
+    <string name="prefl_missing_title">Пока нельзя запустить</string>
+    <string name="prefl_intro">Исправьте следующее перед запуском exploit:</string>
+    <string name="prefl_passed_summary">Другие проверки пройдены: %1$d.</string>
+    <string name="prefl_close">Закрыть</string>
+    <string name="prefl_fail_profile_pending">Профиль прошивки %1$s распознан, но порт exploit ещё не готов.</string>
+    <string name="prefl_fail_profile_unsupported">Это устройство/прошивка не соответствует ни одному поддерживаемому профилю.</string>
+    <string name="prefl_fail_backend">Backend exploit %1$s недоступен.</string>
+    <string name="prefl_fail_model">Неподдерживаемая модель устройства: %1$s.</string>
+    <string name="prefl_fail_build">Неподдерживаемая сборка прошивки: %1$s.</string>
+    <string name="prefl_fail_kernel">Неподдерживаемое ядро: %1$s.</string>
+    <string name="prefl_fail_page_size">Неподдерживаемый размер страницы: %1$s.</string>
+    <string name="prefl_fail_shizuku_norun">Shizuku не запущен — откройте %1$s и запустите его (беспроводная отладка).</string>
+    <string name="prefl_fail_shizuku_noperm">У DirtyVivo нет разрешения Shizuku — выдайте его в %1$s.</string>
+    <string name="prefl_fail_shell_uhid">У shell Shizuku нет доступа к /dev/uhid (группа uhid или ошибка открытия).</string>
+    <string name="prefl_fail_tracefs">Shell Shizuku не может открыть raw tracefs (readtracefs).</string>
+    <string name="prefl_fail_symbols">В ядре отсутствуют нужные символы: %1$s.</string>
+    <string name="prefl_fail_manager_missing">Не найден SU-менеджер с libksud.so. Установите KernelSU или KernelSU Next и выберите его.</string>
+    <string name="prefl_fail_manager_lib">libksud.so выбранного SU-менеджера недоступен для чтения: %1$s.</string>
+    <string name="prefl_fail_payloads">Payloads профиля отсутствуют или недействительны: %1$s.</string>
+    <string name="prefl_fail_generic">%1$s: %2$s</string>
 </resources>
