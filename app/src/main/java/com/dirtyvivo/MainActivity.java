@@ -867,9 +867,9 @@ public class MainActivity extends Activity {
         m.add(0, 3, 2, getString(R.string.menu_share_diag));
         m.add(0, 4, 3, getString(R.string.menu_language));
         m.add(0, 5, 4, getString(R.string.menu_check_updates));
-        m.add(0, 6, 5, getString(R.string.menu_amoled) + (amoledActive ? "  ✓" : ""))
+        m.add(0, 6, 5, getString(R.string.menu_amoled))
                 .setCheckable(true).setChecked(amoledActive);
-        m.add(0, 9, 6, getString(R.string.menu_light_theme) + (light ? "  ✓" : ""))
+        m.add(0, 9, 6, getString(R.string.menu_light_theme))
                 .setCheckable(true).setChecked(light);
         m.add(0, 7, 7, getString(R.string.menu_cleanup_guide));
         m.add(0, 8, 8, getString(R.string.menu_about));
