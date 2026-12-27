@@ -56,12 +56,6 @@ import rikka.shizuku.Shizuku;
 
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 1001;
-    private static final int C_LIME = 0xFFAEEA00;
-    private static final int C_YELLOW = 0xFFFFC857;
-    private static final int C_GREY = 0xFF9AA0A8;
-    private static final int C_RED = 0xFFFF5A5F;
-    private static final int C_WHITE = 0xFFF2F3F5;
-    private static final String PREF_AMOLED = "amoled";
     private static final String PREF_LOG_STEPS = "log_steps_only";
 
     private TextView tvStatusPill;
@@ -100,6 +94,7 @@ public class MainActivity extends Activity {
     private TextView btnCopyLog;
     private TextView btnClearLog;
     private ImageButton btnMenu;
+    private ImageButton btnTheme;
 
     private SharedPreferences sp;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -116,7 +111,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleHelper.wrap(newBase));
+        super.attachBaseContext(ThemeHelper.wrap(LocaleHelper.wrap(newBase)));
     }
 
     @Override
@@ -162,6 +157,7 @@ public class MainActivity extends Activity {
         btnCopyLog = findViewById(R.id.btnCopyLog);
         btnClearLog = findViewById(R.id.btnClearLog);
         btnMenu = findViewById(R.id.btnMenu);
+        btnTheme = findViewById(R.id.btnTheme);
 
         fillDeviceInfo();
 
@@ -273,11 +269,11 @@ public class MainActivity extends Activity {
         SpannableString ss = new SpannableString(full);
         int idx = value == null || value.isEmpty() ? -1 : full.indexOf(value);
         if (idx < 0) {
-            ss.setSpan(new ForegroundColorSpan(C_WHITE), 0, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new ForegroundColorSpan(getColor(R.color.text_primary)), 0, full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             return ss;
         }
-        if (idx > 0) ss.setSpan(new ForegroundColorSpan(C_WHITE), 0, idx, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ss.setSpan(new ForegroundColorSpan(C_YELLOW), idx, idx + value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (idx > 0) ss.setSpan(new ForegroundColorSpan(getColor(R.color.text_primary)), 0, idx, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new ForegroundColorSpan(getColor(R.color.yellow)), idx, idx + value.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return ss;
     }
 
@@ -303,12 +299,12 @@ public class MainActivity extends Activity {
     private void refreshManager() {
         suManager = SuManager.selected(this);
         if (suManager == null) {
-            tvManagerInfo.setTextColor(C_YELLOW);
+            tvManagerInfo.setTextColor(getColor(R.color.yellow));
             tvManagerInfo.setText(R.string.manager_not_found);
         } else {
             boolean official = SuManager.usesOfficialLkm(suManager.packageName);
             String lkm = getString(official ? R.string.lkm_official_label : R.string.lkm_next_label);
-            tvManagerInfo.setTextColor(C_LIME);
+            tvManagerInfo.setTextColor(getColor(R.color.lime));
             tvManagerInfo.setText(getString(R.string.manager_badge_fmt,
                     suManager.label, suManager.packageName, lkm));
         }
@@ -359,32 +355,32 @@ public class MainActivity extends Activity {
         String head;
         String sub;
         if (!supported) {
-            color = C_RED;
+            color = getColor(R.color.red);
             pill = getString(R.string.pill_unsupported);
             head = getString(R.string.headline_unsupported);
             sub = getString(R.string.sub_unsupported);
         } else if (running) {
-            color = C_LIME;
+            color = getColor(R.color.lime);
             pill = getString(R.string.pill_running);
             head = getString(R.string.headline_working);
             sub = getString(R.string.sub_working);
         } else if (rooted) {
-            color = C_LIME;
+            color = getColor(R.color.lime);
             pill = getString(R.string.pill_rooted);
             head = getString(R.string.headline_rooted);
             sub = getString(R.string.sub_rooted);
         } else if (!shRun) {
-            color = C_YELLOW;
+            color = getColor(R.color.yellow);
             pill = getString(R.string.pill_no_shizuku);
             head = getString(R.string.headline_temp);
             sub = getString(R.string.sub_no_shizuku);
         } else if (!granted) {
-            color = C_YELLOW;
+            color = getColor(R.color.yellow);
             pill = getString(R.string.pill_permission);
             head = getString(R.string.headline_temp);
             sub = getString(R.string.sub_permission);
         } else {
-            color = C_LIME;
+            color = getColor(R.color.lime);
             pill = getString(R.string.pill_ready);
             head = getString(R.string.headline_temp);
             sub = getString(R.string.sub_ready);
@@ -484,11 +480,11 @@ public class MainActivity extends Activity {
             progressBar.setProgress(pct, true);
         }
         if (res == R.string.step_failed) {
-            tvStep.setTextColor(C_RED);
-            tvStepPercent.setTextColor(C_RED);
+            tvStep.setTextColor(getColor(R.color.red));
+            tvStepPercent.setTextColor(getColor(R.color.red));
         } else {
             tvStep.setTextColor(0xFFF2F3F5);
-            tvStepPercent.setTextColor(C_LIME);
+            tvStepPercent.setTextColor(getColor(R.color.lime));
         }
     }
 
@@ -647,7 +643,28 @@ public class MainActivity extends Activity {
     }
 
     private void applyTheme() {
-        if (!sp.getBoolean(PREF_AMOLED, false)) return;
+        boolean light = ThemeHelper.isLight(this);
+        boolean amoled = !light && ThemeHelper.isAmoled(this);
+        btnTheme.setImageResource(light ? R.drawable.ic_dark : R.drawable.ic_light);
+        btnTheme.setImageTintList(ColorStateList.valueOf(getColor(R.color.text_primary)));
+        if (Build.VERSION.SDK_INT >= 23) {
+            View decor = getWindow().getDecorView();
+            int flags = decor.getSystemUiVisibility();
+            if (light) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            } else {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (Build.VERSION.SDK_INT >= 26) flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            decor.setSystemUiVisibility(flags);
+        }
+        btnTheme.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            ThemeHelper.setLight(this, !ThemeHelper.isLight(this));
+            recreate();
+        });
+        if (!amoled) return;
         rootScroll.setBackgroundColor(0xFF000000);
         for (View v : new View[]{cardHero, cardManager, cardQuickActions, cardBehaviour, cardLog}) {
             if (v != null && v.getBackground() != null) v.getBackground().mutate().setTint(0xFF000000);
@@ -841,6 +858,8 @@ public class MainActivity extends Activity {
     }
 
     private void showMenu(View anchor) {
+        boolean light = ThemeHelper.isLight(this);
+        boolean amoledActive = !light && ThemeHelper.isAmoled(this);
         PopupMenu pm = new PopupMenu(this, anchor);
         Menu m = pm.getMenu();
         m.add(0, 1, 0, getString(R.string.menu_copy_log));
@@ -848,9 +867,12 @@ public class MainActivity extends Activity {
         m.add(0, 3, 2, getString(R.string.menu_share_diag));
         m.add(0, 4, 3, getString(R.string.menu_language));
         m.add(0, 5, 4, getString(R.string.menu_check_updates));
-        m.add(0, 6, 5, getString(R.string.menu_amoled));
-        m.add(0, 7, 6, getString(R.string.menu_cleanup_guide));
-        m.add(0, 8, 7, getString(R.string.menu_about));
+        m.add(0, 6, 5, getString(R.string.menu_amoled) + (amoledActive ? "  ✓" : ""))
+                .setCheckable(true).setChecked(amoledActive);
+        m.add(0, 9, 6, getString(R.string.menu_light_theme) + (light ? "  ✓" : ""))
+                .setCheckable(true).setChecked(light);
+        m.add(0, 7, 7, getString(R.string.menu_cleanup_guide));
+        m.add(0, 8, 8, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: copyLog(); return true;
@@ -859,9 +881,21 @@ public class MainActivity extends Activity {
                 case 4: showLanguageDialog(); return true;
                 case 5: checkUpdates(); return true;
                 case 6: {
-                    boolean on = !sp.getBoolean(PREF_AMOLED, false);
-                    sp.edit().putBoolean(PREF_AMOLED, on).apply();
-                    toast(getString(on ? R.string.toast_amoled_on : R.string.toast_amoled_off));
+                    if (light) {
+                        // AMOLED is a dark-theme mode: switch to dark + AMOLED.
+                        ThemeHelper.setLight(this, false);
+                        ThemeHelper.setAmoled(this, true);
+                        toast(getString(R.string.toast_amoled_on));
+                    } else {
+                        boolean on = !amoledActive;
+                        ThemeHelper.setAmoled(this, on);
+                        toast(getString(on ? R.string.toast_amoled_on : R.string.toast_amoled_off));
+                    }
+                    recreate();
+                    return true;
+                }
+                case 9: {
+                    ThemeHelper.setLight(this, !light);
                     recreate();
                     return true;
                 }
@@ -872,7 +906,6 @@ public class MainActivity extends Activity {
         });
         pm.show();
     }
-
 
     private void showLanguageDialog() {
         String[] labels = new String[LocaleHelper.SUPPORTED_TAGS.length + 1];

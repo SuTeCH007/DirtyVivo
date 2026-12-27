@@ -160,7 +160,8 @@ the phone, so a zero write sets it to 0 before the risky steps.
   `values-pt`, `values-ru`.
 - `StepMapper` converts RootFlow log markers to localized step labels for notifications and the in-app progress box.
 - Hero info: labels stay white, only the values (`vivo V2413`, build id, kernel release) and the app version are yellow.
-- UI extras (v1.6.3): live `mm:ss` run timer, logo next to the title, highlighted active SU manager + LKM badge (tap opens the manager), Quick actions card when rooted (open manager, copy `su -c id`, clean temp files, clean KernelSU data), log filter + FULL/STEPS mode, AMOLED black toggle, diagnostics share, GitHub release update check, and cleanup/uninstall guide.
+- UI extras (v1.6.3): live `mm:ss` run timer, logo next to the title, highlighted active SU manager + LKM badge (tap opens the manager), Quick actions card when rooted (open manager, copy `su -c id`, clean temp files, clean KernelSU data), log filter + FULL/STEPS mode, diagnostics share, GitHub release update check, and cleanup/uninstall guide.
+- Themes (v1.6.4): `ThemeHelper` wraps the base context with `UI_MODE_NIGHT_YES/NO`; dark palette lives in `values-night/colors.xml`, light palette in `values/colors.xml`. Top-bar moon/sun button switches dark/light; menu items `AMOLED black` and `Light theme` are checkable with a ✓ indicator. AMOLED is a dark-theme-only black tint.
 
 ## Files
 

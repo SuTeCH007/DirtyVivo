@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#FF0F1115</color>
-    <color name="card">#FF1C1C1C</color>
-    <color name="card_stroke">#FF2A2D33</color>
-    <color name="text_primary">#FFF2F3F5</color>
-    <color name="text_secondary">#FF9AA0A8</color>
-    <color name="text_muted">#FF6E737B</color>
-    <color name="lime">#FFAEEA00</color>
-    <color name="yellow">#FFFFC857</color>
-    <color name="lime_dim">#33AEEA00</color>
-    <color name="pill_grey">#FF2A2D33</color>
-    <color name="pill_grey_pressed">#FF3A3F47</color>
-    <color name="log_bg">#FF14161A</color>
+    <color name="bg">#FFF2F4F7</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="card_stroke">#FFE1E5EA</color>
+    <color name="text_primary">#FF111418</color>
+    <color name="text_secondary">#FF4B5563</color>
+    <color name="text_muted">#FF7A8491</color>
+    <color name="lime">#FF5E8C00</color>
+    <color name="yellow">#FFB26A00</color>
+    <color name="red">#FFD32F2F</color>
+    <color name="lime_dim">#225E8C00</color>
+    <color name="pill_grey">#FFE8ECF1</color>
+    <color name="pill_grey_pressed">#FFDCE2EA</color>
+    <color name="log_bg">#FFF7F8FA</color>
+    <color name="badge_bg">#FFF0F7E0</color>
+    <color name="badge_stroke">#665E8C00</color>
+    <color name="button_text">#FFFFFFFF</color>
 </resources>
