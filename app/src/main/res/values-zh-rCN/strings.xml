@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.2.6</string>
+    <string name="version">v1.3.0</string>
     <string name="menu_cd">菜单</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">语言</string>
     <string name="menu_about">关于</string>
     <string name="about_title">关于</string>
-    <string name="about_message">DirtyVivo v1.2.6\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shizuku (例如 Shevery)）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
+    <string name="about_message">DirtyVivo v1.3.0\n\n适用于 vivo X200 Pro（V2413，17.2.12.1）的临时 root（CVE-2026-99491）+ KernelSU LKM。\n\n• Root 和 KernelSU 仅在重启前有效。\n• 支持的 SU 管理器：官方 KernelSU v3.3.x（me.weishu.kernelsu）和 KernelSU Next v3.4.x（com.rifsxd.ksunext）。它们的 Superuser 标签页为应用授予 root。\n• 已启用 Allow shell（allow_shell=1），因此 su 也适用于 shell/Shizuku。\n• 开机自动运行会等待 Shizuku（Shizuku (例如 Shevery)）并自动完成全部步骤。\n\n仅可在你自己的设备上使用。</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
 
@@ -231,4 +231,11 @@
     <string name="prefl_fail_manager_lib">所选 SU 管理器的 libksud.so 无法读取：%1$s。</string>
     <string name="prefl_fail_payloads">配置 payload 缺失或无效：%1$s。</string>
     <string name="prefl_fail_generic">%1$s：%2$s</string>
+    <string name="menu_profiles_group">配置</string>
+    <string name="menu_diag_group">诊断</string>
+    <string name="menu_settings_group">设置</string>
+    <string name="menu_export_diag">导出诊断信息（供测试者）</string>
+    <string name="diag_exporting">正在收集诊断信息…</string>
+    <string name="diag_export_saved">已保存：%1$s — 正在打开分享…</string>
+    <string name="diag_export_failed">诊断失败：%1$s</string>
 </resources>

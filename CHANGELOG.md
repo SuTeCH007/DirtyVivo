@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0
+
+- **Tester diagnostics export + cleaner menu:** the overflow menu is grouped into Profiles / Diagnostics / Settings submenus (Copy log, Save log stay at top); Diagnostics → Export diagnostics collects app/device/build/kernel/profile/payload/Shizuku/SU-manager/preflight facts + flow.log tail, saves a JSON report to Download/ and opens the share sheet.
+- **X300 Pro static port analysis (still gated):** boot.img 17.1.18.2.W20 (6.12.58) reconstructed offline — candidate `panic_on_oops` (`0xffffffc08254ded0`), `vrScanDeltaHex` (`0xfffffffffff12488`), cred-site/`selinux_state` addresses, `hkdprobe` symbol table, 6.12 `input_dev` BTF offsets, and LKM/KMI blockers are documented in `docs/X300PRO-PORT.md` + `tools/port/x300pro-candidates.json`; profile stays `exploitReady=false` until on-device validation.
+- **Version 1.3.0** (`versionCode` 16): includes all v1.2.6 features plus the Shizuku onboarding banner/dialogs, readable preflight failure dialog, return-to-DirtyVivo after a manual run, scroll-position fixes, tester diagnostics export/menu cleanup, X300 Pro static analysis and top-of-README download links.
+
 ## v1.2.6
 - **Preflight + diagnostics (A):** read-only gates (profile/backend/model/build/kernel/page size/Shizuku/shell+uhid/tracefs/SELinux/symbols/manager/payloads) before every manual/auto run; failures abort before `vivo_exp`; menu → Readiness diagnostics shows/copies the table (plus last recorded error).
 - **External profiles (B):** `ProfileStore` feed `profiles-v1.json` + SHA-256-verified payloads from GitHub Releases (bundled APK fallback), local JSON profile import (`Android/data/com.dirtyvivo/files/profiles/<id>/`, imported profiles forced untested/blocked when payloads are missing/invalid), `tools/profile_builder.py`, `docs/PROFILES.md`.

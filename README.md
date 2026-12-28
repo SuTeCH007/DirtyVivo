@@ -1,5 +1,7 @@
 **English** | [Deutsch](README.de.md) | [Español](README.es.md) | [中文 (简体)](README.zh-CN.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md)
 
+## ⬇️ [Download DirtyVivo — latest release](https://github.com/SuTeCH007/DirtyVivo/releases/latest)
+
 # DISCLAIMER
 
 > **Tested only on firmware `PD2405F_EX_A_17.2.12.1.W30`.**
@@ -56,7 +58,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 - **No AndroidX** — plain Android framework (Java + XML), small APK (~4 MB).
 
 - **UI & tools** — live run timer, yellow value highlights, grouped device card with colored icons, logo in the title bar, active SU manager card with the real app icon + LKM chip (tap opens manager), app icons in the manager picker, Quick actions when rooted, log filter + FULL/STEPS mode, dark/light theme toggle and AMOLED black, diagnostics share, GitHub update check and cleanup/uninstall guide.
-- **Preflight & external profiles** — read-only readiness gates (profile/model/build/kernel/page size/Shizuku/uhid/tracefs/SELinux/symbols/manager/payloads) run before every exploit; menu → Readiness diagnostics; external `profiles-v1.json` feed with SHA-256-verified payloads and local JSON profile import. See [docs/PROFILES.md](docs/PROFILES.md). Also includes the Shizuku requirement banner/dialogs with helper-app detection, readable preflight failure summaries, scroll-position fixes, and automatic return to DirtyVivo after a manual run.
+- **Preflight & external profiles** — read-only readiness gates (profile/model/build/kernel/page size/Shizuku/uhid/tracefs/SELinux/symbols/manager/payloads) run before every exploit; menu → Readiness diagnostics; external `profiles-v1.json` feed with SHA-256-verified payloads and local JSON profile import. See [docs/PROFILES.md](docs/PROFILES.md). Also includes the Shizuku requirement banner/dialogs with helper-app detection, readable preflight failure summaries, scroll-position fixes, and automatic return to DirtyVivo after a manual run. The overflow menu is grouped into Profiles / Diagnostics / Settings; Diagnostics → Export diagnostics saves a JSON report (device, kernel, profile, payloads, Shizuku, SU manager, preflight gates, log tail) in Download and opens the share sheet. X300 Pro static port analysis is in [docs/X300PRO-PORT.md](docs/X300PRO-PORT.md) (profile remains blocked).
 
 ## Requirements
 
@@ -77,7 +79,7 @@ The root is **ephemeral** — a reboot returns the phone to a clean, unrooted st
 ## Installation
 
 1. Install **Shevery** and either **official KernelSU v3.3.x** (`me.weishu.kernelsu`) or **KernelSU Next v3.4.x** (`com.rifsxd.ksunext`).
-2. Install the DirtyVivo APK (build it below, or download it from Releases).
+2. Install the DirtyVivo APK — **[download the latest APK from Releases](https://github.com/SuTeCH007/DirtyVivo/releases/latest)** (or build it below).
 3. Enable **wireless debugging** in Shevery and start the server.
 
 ## Usage

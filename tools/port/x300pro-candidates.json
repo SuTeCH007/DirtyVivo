@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "profile_id": "x300pro",
+  "status": "static-analysis-only",
+  "tested": false,
+  "exploit_ready": false,
+  "reference": "https://github.com/SuTeCH007/DirtyVivo/blob/main/docs/X300PRO-PORT.md",
+  "firmware": {
+    "package_dir": "PD2502F_EX_A_17.1.18.2.W20.V000L1_vivo_mtk_alps-release-main.bsp-pre350_system",
+    "build": "PD2502F_EX_A_17.1.18.2.W20",
+    "soc": "MT6993",
+    "boot_header_version": 4,
+    "page_size": 4096,
+    "kernel_image_offset": 4096,
+    "kernel_image_size": 41306624
+  },
+  "kernel": {
+    "release": "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
+    "banner": "Linux version 6.12.58-android16-6-g09eda8c8505a-ab15950084-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1), LLD 19.0.1) #1 SMP PREEMPT Mon Jul 27 12:15:30 UTC 2026",
+    "va_bits": 39,
+    "page_size": 4096,
+    "kallsyms_base": "0xffffffc080000000",
+    "symtab_symbols": 124254,
+    "btf_present": true,
+    "ikconfig_present": true,
+    "mitigations": [
+      "CONFIG_ARM64_PTR_AUTH=y",
+      "CONFIG_ARM64_PTR_AUTH_KERNEL=y",
+      "CONFIG_ARM64_BTI=y",
+      "CONFIG_CFI_CLANG=y",
+      "CONFIG_SHADOW_CALL_STACK=y",
+      "CONFIG_RANDOMIZE_BASE=y",
+      "CONFIG_MODVERSIONS=y",
+      "CONFIG_EXTENDED_MODVERSIONS=y",
+      "CONFIG_MODULE_SIG=y",
+      "CONFIG_MODULE_SIG_PROTECT=y",
+      "CONFIG_SLAB_BUCKETS=y",
+      "CONFIG_MEM_ALLOC_PROFILING=y"
+    ]
+  },
+  "cve_verifier": {
+    "report": "FirmwareVerifier/data/reports/6accf8ac7764.json",
+    "CVE-2026-99491": "VULNERABLE (high)",
+    "CVE-2026-43284": "PATCHED (high)"
+  },
+  "exploit_candidates": {
+    "cred_site_base": "0xffffffc08019fd84",
+    "cred_site_return": "0xffffffc08019fdc4",
+    "prepare_creds": "0xffffffc08019fd98",
+    "cred_alloc_callee": "kmem_cache_alloc_noprof@0xffffffc08014ad7c",
+    "selinux_state": "0xffffffc0827c69a0",
+    "panic_on_oops": "0xffffffc08254ded0",
+    "vr_scan_target": "0xffffffc0826d8e28",
+    "vr_scan_delta_hex": "0xfffffffffff12488",
+    "input_dev": {
+      "size": "0x638",
+      "DEV_EVBIT": "0x28",
+      "DEV_SWBIT": "0xc8",
+      "DEV_SWSTATE": "0x1c0",
+      "DEV_NUM": "0x5e0",
+      "DEV_MAX": "0x5e4",
+      "DEV_VALS": "0x5e8",
+      "DEV_TS": "0x600"
+    },
+    "cred": {
+      "size": "0xb8",
+      "uid": "0x08",
+      "euid": "0x18",
+      "fsuid": "0x20",
+      "cap_permitted": "0x38",
+      "cap_effective": "0x40",
+      "cap_bset": "0x48",
+      "cap_ambient": "0x50"
+    }
+  },
+  "hkdprobe_candidates": {
+    "note": "complete_formation not present in 6.12.58 kallsyms (inlined); use 0 and do not match it",
+    "funcs": {
+      "load_module": "0xffffffc0805029e8",
+      "__arm64_sys_finit_module": "0xffffffc080501940",
+      "__arm64_sys_init_module": "0xffffffc080501638",
+      "complete_formation": null,
+      "do_init_module": "0xffffffc080505b70",
+      "write_enabled_file_bool": "0xffffffc08055347c",
+      "kprobe_seq_start": "0xffffffc080553114",
+      "proc_dointvec_minmax_sysadmin": "0xffffffc0804d3650",
+      "module_sect_read": "0xffffffc080508d98",
+      "modules_open": "0xffffffc080507e78",
+      "kallsyms_open": "0xffffffc08052a834"
+    },
+    "kprobe_table": "0xffffffc08279fb68",
+    "aggr_pre_handler": "0xffffffc080550c60",
+    "panic_on_oops": "0xffffffc08254ded0",
+    "module_notify_list": "0xffffffc0825d7728",
+    "module_notify_list_head": "0xffffffc0825d7768",
+    "kptr_restrict": "0xffffffc08253c218"
+  },
+  "preflight_symbols": {
+    "wacom_remove_shared_data": "0xffffffc080ed58fc",
+    "__tracepoint_sys_exit": "0xffffffc0826d8de0",
+    "selinux_state": "0xffffffc0827c69a0",
+    "kprobe_table": "0xffffffc08279fb68",
+    "prepare_creds": "0xffffffc08019fd98",
+    "input_allocate_device": "0xffffffc080d33960"
+  },
+  "lkm": {
+    "current_assets": "android15-6.6 (vermagic 6.6.127-4k-... modversions aarch64)",
+    "required": "android16-6.12 LKM for 6.12.58-android16-6; do not load the 6.6 kernelsu.ko",
+    "kernelsu_ko_imports": 227,
+    "kernelsu_official_ko_imports": 242,
+    "missing_in_6_12_58_kallsyms": [
+      "strscpy",
+      "fortify_panic",
+      "kmalloc_trace",
+      "anon_inode_getfile_secure",
+      "__kmalloc",
+      "strscpy_pad",
+      "kvmalloc_node",
+      "kvrealloc",
+      "vmalloc",
+      "kmemdup",
+      "krealloc",
+      "__alloc_pages"
+    ],
+    "note": "6.12 uses _noprof allocation symbols (CONFIG_MEM_ALLOC_PROFILING=y) and different exports; a 6.12-built LKM + matching vermagic is required"
+  }
+}

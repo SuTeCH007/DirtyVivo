@@ -104,10 +104,10 @@ public final class DeviceSupport {
             new String[]{"V2502", "V2502A", "V2502W"},
             "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
             new String[]{"PD2502F_EX_A_17.1.18.2.W20"},
-            0L,
-            "",
+            0xffffffc08254ded0L,
+            "0xfffffffffff12488",
             false, false,
-            "exploit/LKM port pending; reference: Shark-en v2562 chain");
+            "static analysis complete (docs/X300PRO-PORT.md); exploit/LKM port + on-device validation pending; reference: Shark-en v2562 chain");
 
     private static final Profile[] BUNDLED_PROFILES = {NEW_PROFILE, OLD_PROFILE, X300_PRO_PROFILE};
     private static volatile Profile[] PROFILES = BUNDLED_PROFILES;

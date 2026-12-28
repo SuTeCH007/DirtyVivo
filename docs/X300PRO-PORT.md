@@ -1,0 +1,146 @@
+# vivo X300 Pro (PD2502F) — static port analysis
+
+Status: **PORT PENDING / static analysis only** — profile `x300pro` stays
+`exploitReady=false`, `tested=false`. Nothing in this document has been run on
+an X300 Pro. The device is not covered by the X200 Pro tested profile and must
+stay blocked until a real device validates it.
+
+Machine-readable values: [`tools/port/x300pro-candidates.json`](../tools/port/x300pro-candidates.json).
+
+## Inputs
+
+- Firmware dump directory:
+  `PD2502F_EX_A_17.1.18.2.W20.V000L1_vivo_mtk_alps-release-main.bsp-pre350_system`
+- `boot.img` (Android boot header v4, 4096-byte pages, raw ARM64 Image at
+  offset 4096, size 41 306 624 bytes). SoC: MT6993.
+- Kernel reconstruction: `vmlinux-to-elf` (kallsyms base `0xffffffc080000000`,
+  124 254 symbols), embedded `IKCONFIG` (8 085 config lines), embedded BTF blob
+  at image offset `0x19ea3e4`.
+- CVE check: `FirmwareVerifier/data/reports/6accf8ac7764.json`.
+
+## Kernel identity and mitigations
+
+- Release: `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`
+- Banner: `Linux version 6.12.58-android16-6-g09eda8c8505a-ab15950084-4k (kleaf@build-host) (Android (14043575, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1), LLD 19.0.1) #1 SMP PREEMPT Mon Jul 27 12:15:30 UTC 2026`
+- 39-bit VA, 4 KB pages, KASLR.
+- Mitigations enabled: `ARM64_PTR_AUTH_KERNEL`, `ARM64_BTI`, `CFI_CLANG`,
+  `SHADOW_CALL_STACK`, `MODVERSIONS` + `EXTENDED_MODVERSIONS`, `MODULE_SIG` +
+  `MODULE_SIG_PROTECT`, `SLAB_BUCKETS`, `MEM_ALLOC_PROFILING`.
+
+CVE verdicts (FirmwareVerifier):
+
+| CVE | Verdict | Confidence |
+|---|---|---|
+| CVE-2026-99491 (HID wacom UAF) | VULNERABLE | high |
+| CVE-2026-43284 (xfrm ESP page-cache) | PATCHED | high |
+
+## Static symbol comparison
+
+X200 Pro (`new`, 6.6.127) addresses are from the bundled profile; X300 Pro
+addresses are link-time addresses from the reconstructed 6.12.58 symtab
+(KASLR slide is **not** baked in).
+
+| Symbol | X200 Pro new | X300 Pro 6.12.58 |
+|---|---|---|
+| `prepare_creds` | `0xffffffc0800e408c` | `0xffffffc08019fd98` |
+| `kmem_cache_alloc` / `_noprof` | `0xffffffc08037dd04` | `0xffffffc08014ad7c` (`kmem_cache_alloc_noprof`) |
+| `selinux_state` | `0xffffffc08237a0e8` | `0xffffffc0827c69a0` |
+| `__tracepoint_sys_exit` | `0xffffffc0822d35e0` | `0xffffffc0826d8de0` |
+| `panic_on_oops` | `0xffffffc08214a8b8` | `0xffffffc08254ded0` |
+| `kprobe_table` | `0xffffffc08235ebb8` | `0xffffffc08279fb68` |
+| `__arm64_sys_getpid` | `0xffffffc0800cda98` | `0xffffffc080474788` |
+| `wacom_remove_shared_data` | `0xffffffc080c6d354` | `0xffffffc080ed58fc` |
+| `input_allocate_device` | `0xffffffc080adc89c` | `0xffffffc080d33960` |
+
+All six symbols required by DirtyVivo `Preflight` (`wacom_remove_shared_data`,
+`__tracepoint_sys_exit`, `selinux_state`, `kprobe_table`, `prepare_creds`,
+`input_allocate_device`) are present in the 6.12.58 symtab.
+
+## Candidate exploit constants (not yet verified on hardware)
+
+1. **Cred allocation call site.** `prepare_creds` at
+   `0xffffffc08019fd98` calls `kmem_cache_alloc_noprof` with `bl` at
+   `0xffffffc08019fdc0`; the return address (the value `vivo_exp` reads from the
+   kmem trace) is `0xffffffc08019fdc4`. Keeping the X200 convention
+   (`g_cred_site = BASE + 0x40 + slide`), use
+   **`CRED_SITE_BASE = 0xffffffc08019fd84`** in place of
+   `0xffffffc0800e4070`.
+2. **`selinux_state` scan base.** `SELINUX_STATE = 0xffffffc0827c69a0`
+   (replaces `0xffffffc08237a0e8`).
+3. **`panic_on_oops`.** `0xffffffc08254ded0`.
+4. **vr.ko sys_exit target.** On X200 the scan target is
+   `__tracepoint_sys_exit + 0x48`; on X300 that is
+   `0xffffffc0826d8de0 + 0x48 = 0xffffffc0826d8e28`.
+   Relative to `selinux_state` this is **`vrScanDeltaHex = 0xfffffffffff12488`**.
+   This assumes the vendor probe still zeroes `__tracepoint_sys_exit + 0x48`;
+   **needs on-device confirmation** (and `vr.ko`/vendor protection presence was
+   not confirmed from the available boot image).
+5. **`hkdprobe` candidate table.**
+   - funcs: `load_module=0xffffffc0805029e8`,
+     `__arm64_sys_finit_module=0xffffffc080501940`,
+     `__arm64_sys_init_module=0xffffffc080501638`,
+     `do_init_module=0xffffffc080505b70`,
+     `write_enabled_file_bool=0xffffffc08055347c`,
+     `kprobe_seq_start=0xffffffc080553114`,
+     `proc_dointvec_minmax_sysadmin=0xffffffc0804d3650`,
+     `module_sect_read=0xffffffc080508d98`,
+     `modules_open=0xffffffc080507e78`,
+     `kallsyms_open=0xffffffc08052a834`.
+   - `complete_formation` is **not present** in 6.12.58 kallsyms (inlined into
+     `load_module`); that slot must be left unmatched.
+   - `kprobe_table=0xffffffc08279fb68`,
+     `aggr_pre_handler=0xffffffc080550c60`,
+     `panic_on_oops=0xffffffc08254ded0`,
+     `module_notify_list=0xffffffc0825d7728` (`head` at `+0x40` =
+     `0xffffffc0825d7768`, verified via BTF `blocking_notifier_head.head`),
+     `kptr_restrict=0xffffffc08253c218`.
+
+## BTF struct layout comparison
+
+`struct cred` is compatible with the existing exploit offsets (size `0xb8`):
+`uid 0x08`, `euid 0x18`, `fsuid 0x20`, `fsgid 0x24`, `cap_permitted 0x38`,
+`cap_effective 0x40`, `cap_bset 0x48`, `cap_ambient 0x50`.
+
+`struct input_dev` **changed** on 6.12.58 (size `0x638`); `vivo_exp` must not
+reuse the X200 constants:
+
+| Constant | X200 (hardcoded) | X300 6.12.58 (BTF) |
+|---|---|---|
+| `DEV_EVBIT` | `0x28` | `0x28` |
+| `DEV_SWBIT` | `0xc8` | `0xc8` |
+| `DEV_SWSTATE` (`sw`) | `0x1d0` | `0x1c0` |
+| `DEV_NUM` (`num_vals`) | `0x608` | `0x5e0` |
+| `DEV_MAX` (`max_vals`) | `0x60c` | `0x5e4` |
+| `DEV_VALS` (`vals`) | `0x610` | `0x5e8` |
+| `DEV_TS` (`timestamp[1]`) | `0x628` | `0x600` (`timestamp` base `0x5f8`, array of 3 `ktime_t`) |
+
+## LKM / manager blockers
+
+- Bundled `kernelsu.ko` and `kernelsu_official.ko` are built for
+  `android15-6.6` (`vermagic=6.6.127-4k-... modversions aarch64`). They must
+  **not** be loaded on a 6.12.58 kernel.
+- X300 needs an LKM built for `6.12.58-android16-6` (KMI `android16-6.12`)
+  with matching `vermagic` and symbol CRCs.
+- Of the 227 / 242 undefined imports of the two bundled LKMs, 12 are missing
+  from the 6.12.58 symtab: `strscpy`, `fortify_panic`, `kmalloc_trace`,
+  `anon_inode_getfile_secure`, `__kmalloc`, `strscpy_pad`, `kvmalloc_node`,
+  `kvrealloc`, `vmalloc`, `kmemdup`, `krealloc`, `__alloc_pages`. 6.12 uses
+  `_noprof` allocation names (`CONFIG_MEM_ALLOC_PROFILING=y`) and changed
+  exports, so `ksyms_gen.h` and the module payload must be rebuilt for this KMI.
+- `CONFIG_SLAB_BUCKETS=y` and `CONFIG_MEM_ALLOC_PROFILING=y` may affect the
+  kmem-trace `cred` scan assumptions; verify on hardware.
+- A `KernelSU`/`KernelSU Next` manager with an `android16-6.12` `libksud.so`
+  must be installed on the X300 before any run (Preflight `manager` gate).
+
+## What is still needed before `exploitReady=true`
+
+1. Port `vivo_exp` constants (cred site base, `selinux_state`, `panic_on_oops`,
+   `input_dev` offsets) into an X300 build/branch; keep X200 binary untouched.
+2. Port `hkdprobe` with the candidate table and verify hook list on device.
+3. Build/obtain a 6.12.58 LKM + `ksloader` table and test `init_module` (or
+   manager's own loader path).
+4. Confirm vendor protections (`hooks_defend` / `vr.ko` equivalent) and the
+   `vrScanDeltaHex` candidate on device; confirm SELinux disable path.
+5. Cold-boot test the full flow on a real `V2502*` device, then mark
+   `tested=true`, `exploitReady=true`, and update the external feed
+   `profiles-v1.json` with the verified payload hashes.

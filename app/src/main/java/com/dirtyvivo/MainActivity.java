@@ -28,6 +28,7 @@ import android.text.style.ForegroundColorSpan;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.SubMenu;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -1243,33 +1244,36 @@ public class MainActivity extends Activity {
         return "";
     }
 
-    private void shareDiagnostics() {
-        String log = loadRawLog();
-        if (log.length() > 20000) log = log.substring(log.length() - 20000);
-        DeviceSupport.Profile prof = DeviceSupport.current();
-        StringBuilder sb = new StringBuilder();
-        sb.append("DirtyVivo diagnostics\n");
-        sb.append("Version: ").append(currentVersionName()).append('\n');
-        sb.append(getString(R.string.device_fmt, Build.MANUFACTURER, Build.MODEL)).append('\n');
-        sb.append(getString(R.string.build_fmt, Build.VERSION.RELEASE, Build.DISPLAY)).append('\n');
-        sb.append(getString(R.string.kernel_fmt, DeviceSupport.kernelRelease())).append('\n');
-        sb.append("Profile: ").append(prof == null ? "unsupported" : prof.id + " / " + prof.kernelRelease).append('\n');
-        if (suManager != null) {
-            String lkm = getString(SuManager.usesOfficialLkm(suManager.packageName)
-                    ? R.string.lkm_official_label : R.string.lkm_next_label);
-            sb.append("SU manager: ").append(suManager.label).append(" (").append(suManager.packageName)
-                    .append(") / ").append(lkm).append('\n');
-        }
-        sb.append('\n').append("--- flow.log tail ---\n").append(log);
-        Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_SUBJECT, "DirtyVivo diagnostics");
-        send.putExtra(Intent.EXTRA_TEXT, sb.toString());
-        try {
-            startActivity(Intent.createChooser(send, getString(R.string.share_diag_title)));
-        } catch (Throwable e) {
-            toast(getString(R.string.toast_err, String.valueOf(e)));
-        }
+    private boolean diagBusy = false;
+
+    private void exportDiagnostics() {
+        if (diagBusy) return;
+        diagBusy = true;
+        toast(getString(R.string.diag_exporting));
+        new Thread(() -> {
+            try {
+                DiagnosticsExporter.Report r = DiagnosticsExporter.build(getApplicationContext());
+                String saved = DiagnosticsExporter.save(getApplicationContext(), r);
+                runOnUiThread(() -> {
+                    diagBusy = false;
+                    toast(getString(R.string.diag_export_saved, saved));
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "DirtyVivo diagnostics report");
+                    send.putExtra(Intent.EXTRA_TEXT, r.text);
+                    try {
+                        startActivity(Intent.createChooser(send, getString(R.string.share_diag_title)));
+                    } catch (Throwable e) {
+                        toast(getString(R.string.toast_err, String.valueOf(e)));
+                    }
+                });
+            } catch (Throwable t) {
+                runOnUiThread(() -> {
+                    diagBusy = false;
+                    toast(getString(R.string.diag_export_failed, String.valueOf(t)));
+                });
+            }
+        }, "dv-diag-export").start();
     }
 
     private void checkUpdates() {
@@ -1345,23 +1349,30 @@ public class MainActivity extends Activity {
         Menu m = pm.getMenu();
         m.add(0, 1, 0, getString(R.string.menu_copy_log));
         m.add(0, 2, 1, getString(R.string.menu_save_log));
-        m.add(0, 3, 2, getString(R.string.menu_share_diag));
-        m.add(0, 4, 3, getString(R.string.menu_language));
-        m.add(0, 5, 4, getString(R.string.menu_check_updates));
-        m.add(0, 6, 5, getString(R.string.menu_amoled))
+
+        SubMenu profiles = m.addSubMenu(0, 100, 2, getString(R.string.menu_profiles_group));
+        profiles.add(0, 10, 0, getString(R.string.menu_profiles_update));
+        profiles.add(0, 11, 1, getString(R.string.menu_profile_import));
+
+        SubMenu diag = m.addSubMenu(0, 101, 3, getString(R.string.menu_diag_group));
+        diag.add(0, 12, 0, getString(R.string.menu_diagnostics));
+        diag.add(0, 3, 1, getString(R.string.menu_export_diag));
+
+        SubMenu settings = m.addSubMenu(0, 102, 4, getString(R.string.menu_settings_group));
+        settings.add(0, 4, 0, getString(R.string.menu_language));
+        settings.add(0, 6, 1, getString(R.string.menu_amoled))
                 .setCheckable(true).setChecked(amoledActive);
-        m.add(0, 9, 6, getString(R.string.menu_light_theme))
+        settings.add(0, 9, 2, getString(R.string.menu_light_theme))
                 .setCheckable(true).setChecked(light);
-        m.add(0, 10, 9, getString(R.string.menu_profiles_update));
-        m.add(0, 11, 10, getString(R.string.menu_profile_import));
-        m.add(0, 12, 11, getString(R.string.menu_diagnostics));
-        m.add(0, 7, 12, getString(R.string.menu_cleanup_guide));
-        m.add(0, 8, 13, getString(R.string.menu_about));
+        settings.add(0, 5, 3, getString(R.string.menu_check_updates));
+
+        m.add(0, 7, 5, getString(R.string.menu_cleanup_guide));
+        m.add(0, 8, 6, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: copyLog(); return true;
                 case 2: saveLog(); return true;
-                case 3: shareDiagnostics(); return true;
+                case 3: exportDiagnostics(); return true;
                 case 4: showLanguageDialog(); return true;
                 case 5: checkUpdates(); return true;
                 case 6: {

@@ -1,5 +1,7 @@
 [English](README.md) | [Deutsch](README.de.md) | [Español](README.es.md) | [中文 (简体)](README.zh-CN.md) | [Français](README.fr.md) | **Português** | [Русский](README.ru.md)
 
+## ⬇️ [Baixar DirtyVivo — versão mais recente](https://github.com/SuTeCH007/DirtyVivo/releases/latest)
+
 # DISCLAIMER
 
 > **Testado apenas no firmware `PD2405F_EX_A_17.2.12.1.W30`.**
@@ -33,7 +35,7 @@ O root é **efêmero** — reiniciar devolve o telefone a um estado limpo, sem r
 ---
 
 - **UI e ferramentas** — cronômetro ao vivo, valores em amarelo, cartão de dispositivo agrupado com ícones coloridos, logo na barra de título, cartão do gerente SU ativo com o ícone real do app + chip LKM (toque abre o gerente), ícones de apps no seletor de gerente, ações rápidas com root, filtro de registro + modo COMPLETO/ETAPAS, tema escuro/claro e preto AMOLED, compartilhar diagnóstico, verificação de atualizações no GitHub e guia de limpeza/desinstalação.
-- **Preflight e perfis externos** — verificações somente leitura (perfil/modelo/build/kernel/tamanho de página/Shizuku/uhid/tracefs/SELinux/símbolos/gerente/payloads) antes de cada exploit; menu → Diagnóstico de prontidão; feed externo `profiles-v1.json` com payloads verificados por SHA-256 e importação local de perfis JSON. Ver [docs/PROFILES.md](docs/PROFILES.md). Também inclui banner/diálogos de requisito do Shizuku com detecção do app auxiliar, resumos legíveis de falhas do preflight, correções de posição de rolagem e retorno automático ao DirtyVivo após uma execução manual.
+- **Preflight e perfis externos** — verificações somente leitura (perfil/modelo/build/kernel/tamanho de página/Shizuku/uhid/tracefs/SELinux/símbolos/gerente/payloads) antes de cada exploit; menu → Diagnóstico de prontidão; feed externo `profiles-v1.json` com payloads verificados por SHA-256 e importação local de perfis JSON. Ver [docs/PROFILES.md](docs/PROFILES.md). Também inclui banner/diálogos de requisito do Shizuku com detecção do app auxiliar, resumos legíveis de falhas do preflight, correções de posição de rolagem e retorno automático ao DirtyVivo após uma execução manual. O menu é agrupado em Perfis / Diagnóstico / Configurações; Diagnóstico → Exportar diagnóstico salva um relatório JSON (dispositivo, kernel, perfil, payloads, Shizuku, gerente SU, preflight, final do log) em Download e abre o compartilhamento. A análise estática do port do X300 Pro está em [docs/X300PRO-PORT.md](docs/X300PRO-PORT.md) (o perfil continua bloqueado).
 
 ## Recursos
 
@@ -76,7 +78,7 @@ O root é **efêmero** — reiniciar devolve o telefone a um estado limpo, sem r
 ## Instalação
 
 1. Instale o **Shevery** e o **KernelSU oficial v3.3.x** (`me.weishu.kernelsu`) ou o **KernelSU Next v3.4.x** (`com.rifsxd.ksunext`).
-2. Instale o APK do DirtyVivo (compile abaixo ou baixe em Releases).
+2. Instale o APK do DirtyVivo — **[baixar o APK mais recente em Releases](https://github.com/SuTeCH007/DirtyVivo/releases/latest)** (ou compile abaixo).
 3. Ative a **depuração sem fio** no Shevery e inicie o servidor.
 
 ## Uso

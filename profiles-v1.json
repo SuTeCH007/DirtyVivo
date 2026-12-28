@@ -41,11 +41,11 @@
         "PD2502F_EX_A_17.1.18.2.W20"
       ],
       "kernel": "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
-      "panicOnOops": "0x0",
-      "vrScanDeltaHex": "",
+      "panicOnOops": "0xffffffc08254ded0",
+      "vrScanDeltaHex": "0xfffffffffff12488",
       "tested": false,
       "exploitReady": false,
-      "note": "exploit/LKM port pending; reference: Shark-en v2562 chain"
+      "note": "static analysis complete (docs/X300PRO-PORT.md); exploit/LKM port + on-device validation pending; reference: Shark-en v2562 chain"
     },
     {
       "id": "old",

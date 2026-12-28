@@ -1,5 +1,7 @@
 [English](README.md) | [Deutsch](README.de.md) | [Español](README.es.md) | **中文 (简体)** | [Français](README.fr.md) | [Português](README.pt.md) | [Русский](README.ru.md)
 
+## ⬇️ [下载 DirtyVivo — 最新版本](https://github.com/SuTeCH007/DirtyVivo/releases/latest)
+
 # 免责声明
 
 > **仅已在固件 `PD2405F_EX_A_17.2.12.1.W30` 上测试。**
@@ -33,7 +35,7 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 ---
 
 - **界面与工具** — 实时计时器、数值黄色高亮、彩色图标的设备信息分组卡片、标题栏标志、带真实应用图标和 LKM 标签的当前 SU 管理器卡片（点按打开管理器）、管理器选择器中的应用图标、有 root 时的快捷操作、日志筛选 + 完整/步骤模式、深色/浅色主题切换和 AMOLED 纯黑、分享诊断信息、GitHub 更新检查以及清理/卸载指南。
-- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。 还包括 Shizuku 要求横幅/对话框（自动检测 helper 应用）、可读的预检失败摘要、滚动位置修复以及手动运行后自动返回 DirtyVivo。
+- **预检与外部配置** — 每次运行 exploit 前进行只读就绪检查（配置/型号/版本/内核/页大小/Shizuku/uhid/tracefs/SELinux/符号/管理器/payloads）；菜单 → 就绪诊断；外部 `profiles-v1.json` 源（SHA-256 校验 payload）以及本地 JSON 配置导入。见 [docs/PROFILES.md](docs/PROFILES.md)。 还包括 Shizuku 要求横幅/对话框（自动检测 helper 应用）、可读的预检失败摘要、滚动位置修复以及手动运行后自动返回 DirtyVivo。 菜单分为 配置 / 诊断 / 设置；诊断 → 导出诊断信息会将 JSON 报告（设备、内核、配置、payload、Shizuku、SU 管理器、预检、日志末尾）保存到 Download 并打开分享面板。X300 Pro 静态移植分析见 [docs/X300PRO-PORT.md](docs/X300PRO-PORT.md)（配置仍被阻止）。
 
 ## 功能
 
@@ -76,7 +78,7 @@ root 是**临时的**：重启后手机会恢复为干净、未 root 的状态�
 ## 安装
 
 1. 安装 **Shevery** 以及 **官方 KernelSU v3.3.x**（`me.weishu.kernelsu`）或 **KernelSU Next v3.4.x**（`com.rifsxd.ksunext`）。
-2. 安装 DirtyVivo APK（可在下方自行构建，或从 Releases 下载）。
+2. 安装 DirtyVivo APK — **[从 Releases 下载最新 APK](https://github.com/SuTeCH007/DirtyVivo/releases/latest)**（或在下方自行构建）。
 3. 在 Shevery 中开启**无线调试**并启动服务器。
 
 ## 使用

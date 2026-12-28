@@ -204,6 +204,11 @@ the phone, so a zero write sets it to 0 before the risky steps.
 
 - After a manual `RootFlow.run` ends (success or failure), `AutoRunService.bringAppToFront()` returns the user to `MainActivity` (`singleTop`, launch intent with REORDER_TO_FRONT + Shizuku `am start` fallback after 600 ms) because step 8 launches the SU manager to receive its `ksu_driver` fd.
 
+## Diagnostics export and X300 Pro static port notes (v1.3.0)
+
+- `DiagnosticsExporter` builds a schema-1 JSON report (app/signer/device/Android/kernel/profile/payload verification/Shizuku/SU manager/root/preflight gates/last error/flow.log tail) and a plain-text share summary; `MainActivity.exportDiagnostics()` saves the JSON under `Download/` and opens the share sheet. The overflow menu now groups Profiles / Diagnostics / Settings into submenus.
+- X300 Pro (`PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58`) static analysis is recorded in `docs/X300PRO-PORT.md` and `tools/port/x300pro-candidates.json`; the bundled `x300pro` profile carries candidate `panicOnOops` / `vrScanDeltaHex` but remains `exploitReady=false` / `tested=false` (6.12 LKM, input_dev offsets and vendor probes need on-device validation).
+
 ## Files
 
 | Path | Contents |
