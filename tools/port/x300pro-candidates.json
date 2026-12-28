@@ -8,6 +8,8 @@
   "firmware": {
     "package_dir": "PD2502F_EX_A_17.1.18.2.W20.V000L1_vivo_mtk_alps-release-main.bsp-pre350_system",
     "build": "PD2502F_EX_A_17.1.18.2.W20",
+    "models": ["V2514"],
+    "region": "EU/EEA default (PD2502F_EX_N_NULL_NULL, ALL_IN_ONE_01, VivoBrowser_EU)",
     "soc": "MT6993",
     "boot_header_version": 4,
     "page_size": 4096,

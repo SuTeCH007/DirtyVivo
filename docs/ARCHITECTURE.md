@@ -179,7 +179,7 @@ the phone, so a zero write sets it to 0 before the risky steps.
 
 - `new` — vivo X200 Pro `V2413`, `PD2405F_EX_A_17.2.12.1.W30`, kernel `6.6.127-…-ab16467006-4k` (tested, runnable)
 - `old` — vivo X200 Pro `V2413`, `17.2.11.3.W20/W30`, `16.1.18.6.W30`, kernel `6.6.127-…-ab16242081-4k` (firmware-derived, runnable with warning)
-- `x300pro` — vivo X300 Pro `V2502/V2502A/V2502W`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` — **recognized, `exploitReady=false`**: the UI shows `PORT PENDING`, `isSupported()` is false, `startFlow()`/`AutoRunService`/`RootFlow` refuse to execute, and `profile` shows `x300pro (untested · port pending)`. Needs its own CVE-2026-99491 exploit/LKM port (Shark-en `v2562` is a reference on the same kernel release, but its device gate is V2562-only: V2514 with the same kernel release panicked, so `PD2502F` must not blindly reuse it).
+- `x300pro` — vivo X300 Pro `V2514`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` — **recognized, `exploitReady=false`**: the UI shows `PORT PENDING`, `isSupported()` is false, `startFlow()`/`AutoRunService`/`RootFlow` refuse to execute, and `profile` shows `x300pro (untested · port pending)`. Needs its own CVE-2026-99491 exploit/LKM port (Shark-en `v2562` is a reference on the same kernel release, but its device gate is V2562-only: V2514 with the same kernel release panicked, so `PD2502F` must not blindly reuse it).
 
 ## Preflight and external profiles (v1.2.5)
 

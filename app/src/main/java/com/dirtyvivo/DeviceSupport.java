@@ -89,7 +89,7 @@ public final class DeviceSupport {
             false, true, "");
 
     /**
-     * vivo X300 Pro (PD2502F / V2502 series), 17.1.18.2.W20.
+     * vivo X300 Pro (PD2502F / V2514), 17.1.18.2.W20.
      *
      * <p>Kernel 6.12.58 (MT6993) is vulnerable to CVE-2026-99491, and Shark-en
      * has a verified V2562 chain on the same kernel release, but this PD2502F
@@ -101,7 +101,7 @@ public final class DeviceSupport {
     private static final Profile X300_PRO_PROFILE = new Profile(
             "x300pro",
             "vivo X300 Pro",
-            new String[]{"V2502", "V2502A", "V2502W"},
+            new String[]{"V2514"},
             "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
             new String[]{"PD2502F_EX_A_17.1.18.2.W20"},
             0xffffffc08254ded0L,

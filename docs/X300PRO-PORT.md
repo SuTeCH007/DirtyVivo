@@ -13,6 +13,11 @@ Machine-readable values: [`tools/port/x300pro-candidates.json`](../tools/port/x3
   `PD2502F_EX_A_17.1.18.2.W20.V000L1_vivo_mtk_alps-release-main.bsp-pre350_system`
 - `boot.img` (Android boot header v4, 4096-byte pages, raw ARM64 Image at
   offset 4096, size 41 306 624 bytes). SoC: MT6993.
+- Product identity from firmware props: `ro.product.model=V2514`,
+  `ro.product.device=V2514`, `ro.vivo.product.model=PD2502F_EX`,
+  `ro.vivo.oem.name=PD2502F_EX_N_NULL_NULL`, `ro.product.country.region=N`
+  (EU/EEA default OEM pack `ALL_IN_ONE_01` with `VivoBrowser_EU`;
+  other regions are in `ALL_IN_ONE_02`). The profile model gate is `V2514`.
 - Kernel reconstruction: `vmlinux-to-elf` (kallsyms base `0xffffffc080000000`,
   124 254 symbols), embedded `IKCONFIG` (8 085 config lines), embedded BTF blob
   at image offset `0x19ea3e4`.
@@ -141,6 +146,6 @@ reuse the X200 constants:
    manager's own loader path).
 4. Confirm vendor protections (`hooks_defend` / `vr.ko` equivalent) and the
    `vrScanDeltaHex` candidate on device; confirm SELinux disable path.
-5. Cold-boot test the full flow on a real `V2502*` device, then mark
+5. Cold-boot test the full flow on a real `V2514` (X300 Pro EU) device, then mark
    `tested=true`, `exploitReady=true`, and update the external feed
    `profiles-v1.json` with the verified payload hashes.

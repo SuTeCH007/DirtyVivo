@@ -33,9 +33,7 @@
       "displayName": "vivo X300 Pro",
       "backend": "vivo_exp",
       "models": [
-        "V2502",
-        "V2502A",
-        "V2502W"
+        "V2514"
       ],
       "builds": [
         "PD2502F_EX_A_17.1.18.2.W20"
