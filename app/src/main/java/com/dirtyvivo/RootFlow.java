@@ -275,7 +275,7 @@ public final class RootFlow {
         SuManager.ManagerInfo mgrInfo = SuManager.info(mgr.packageName);
         boolean supportedManager = mgrInfo != null && !mgrInfo.experimental;
         String lkmType = SuManager.lkmTypeId(mgr.packageName);
-        String koAsset = official ? "kernelsu_official.ko" : "kernelsu.ko";
+        String koAsset = ProfileAssets.koAsset(prof, official);
         log.log("LKM: " + (official ? "KernelSU official kernel module" : "KernelSU Next kernel module"));
         if (!supportedManager) {
             String kind = mgrInfo != null ? "experimental manager " : "untested SU manager ";
@@ -302,15 +302,15 @@ public final class RootFlow {
         if (repair) {
             log.log("--- repair mode: kernelsu module is already loaded, skipping exploit ---");
             // su may be missing in a partial state, so repair uses one exploit root shell.
-            pushPayload(ctx, prof, "vivo_exp", exp, true, log);
+            pushPayload(ctx, prof, ProfileAssets.asset(prof, "vivo_exp"), exp, true, log);
             pushPayload(ctx, prof, "setmgr", setmgr, true, log);
             pushPayload(ctx, prof, "roprotect", roprot, true, log);
             ShizukuShell.pushFile(ctx, mgr.libPath, ksud, true);
         } else {
             log.log("--- preparing files ---");
-            pushPayload(ctx, prof, "vivo_exp", exp, true, log);
-            pushPayload(ctx, prof, "ksloader", loader, true, log);
-            pushPayload(ctx, prof, "hkdprobe", probe, true, log);
+            pushPayload(ctx, prof, ProfileAssets.asset(prof, "vivo_exp"), exp, true, log);
+            pushPayload(ctx, prof, ProfileAssets.asset(prof, "ksloader"), loader, true, log);
+            pushPayload(ctx, prof, ProfileAssets.asset(prof, "hkdprobe"), probe, true, log);
             pushPayload(ctx, prof, "setmgr", setmgr, true, log);
             pushPayload(ctx, prof, "trig", trig, true, log);
             pushPayload(ctx, prof, koAsset, ko, false, log);

@@ -2,6 +2,10 @@
 
 ## ⬇️ [DirtyVivo herunterladen — neueste Version](https://github.com/SuTeCH007/DirtyVivo/releases/latest)
 
+> [!WARNING]
+> **Die Unterstützung für X300 Pro und X500 Pro Max ist experimentell und wurde vom Autor NICHT auf einem echten Gerät getestet.**
+> Nur **vivo X200 Pro (V2413)** mit Firmware `PD2405F_EX_A_17.2.12.1.W30` wurde auf Hardware getestet. Die Ports für X300 Pro (`V2514`, `PD2502F_EX_A_17.1.18.2.W20`) und X500 Pro Max (`V2610`, `PD2602F_EX_A_17.0.13.21.W20`) basieren nur auf Firmware-Analyse, erfordern manuelle Bestätigung, lassen Auto-Start deaktiviert und können fehlschlagen, einen Kernel-Panic oder Bootloop verursachen. Nur auf eigenen Geräten und auf eigenes Risiko verwenden.
+
 # DISCLAIMER
 
 > **Nur auf Firmware `PD2405F_EX_A_17.2.12.1.W30` getestet.**
@@ -12,7 +16,9 @@
 >
 > Dies ist ein experimentelles Temporary-Root-Tool für **dein eigenes Gerät**, kein dauerhaftes Unlock und kein unterstütztes Produkt. Benutzung auf eigene Gefahr. Der Autor haftet nicht für Schäden, Datenverlust, Garantie- oder Gesetzesverstöße. Nicht auf Geräten verwenden, die dir nicht gehören oder für die du keine Erlaubnis hast.
 
-> **vivo X300 Pro — Port ausstehend:** Build `PD2502F_EX_A_17.1.18.2.W20` (Kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) wird erkannt und als `PORT AUSSTEHEND` angezeigt, aber der Exploit-/LKM-Port ist noch nicht implementiert oder validiert. DirtyVivo wird darauf nicht ausgeführt.
+> **vivo X300 Pro — experimenteller Port (auf Hardware ungetestet):** Build `PD2502F_EX_A_17.1.18.2.W20` (Modell `V2514`, Kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k`) hat jetzt einen eigenen experimentellen Port (X300-Payloads + android16-6.12-LKMs). Er wurde nie auf einem echten Gerät ausgeführt; manuelles RUN EXPLOIT erfordert eine Warnbestätigung und Auto-Start bleibt deaktiviert. Er kann fehlschlagen, einen Kernel-Panic oder Bootloop verursachen — nur auf eigenen Geräten und auf eigenes Risiko verwenden.
+
+> **vivo X500 Pro Max — experimenteller Port (auf Hardware ungetestet):** `V2610` / `PD2602F_EX_A_17.0.13.21.W20` (Kernel `6.18.21-android17-5-g9342cbc81749-ab16234377-4k`) hat einen eigenen experimentellen Port (X500-Payloads + android17-6.18-LKMs). Manuelles RUN EXPLOIT warnt, Auto-Start bleibt aus; er wurde nie auf einem echten Gerät ausgeführt — nur auf eigenen Geräten und auf eigenes Risiko verwenden.
 
 ---
 
@@ -44,7 +50,7 @@ Root ist **ephemer**: Ein Neustart versetzt das Telefon in einen sauberen, unger
 - **Profile + hartes Build-Gate** — verweigert die Ausführung, außer das Gerät ist ein vivo V2413 mit unterstütztem Firmware-Profil:
   - `PD2405F_EX_A_17.2.12.1.W30` — Kernel `6.6.127-android15-8-g9219fdbf541a-ab16467006-4k` (`new`) — **vom Autor auf einem echten Gerät getestet**
   - `PD2405F_EX_A_17.2.11.3.W20`, `17.2.11.3.W30`, `16.1.18.6.W30` — Kernel `6.6.127-android15-8-g94150e51ff28-ab16242081-4k` (`old`) — **nur aus vollständiger Firmware abgeleitet, NIEMALS vom Autor auf einem echten Gerät getestet**
-  Auf anderen Builds wird nichts geschrieben. `hkdprobe` und `ksloader` wählen die passende Symboltabelle; der Loader patcht die Modul-Vermagic für den laufenden Kernel.
+  Auf anderen Builds wird nichts geschrieben. `hkdprobe` und `ksloader` wählen die passende Symboltabelle; der Loader patcht die Modul-Vermagic für den laufenden Kernel. (vivo X300 Pro V2514 auf PD2502F_EX_A_17.1.18.2.W20 hat einen separaten experimentellen, auf Hardware ungetesteten Port.)
 - **SU-Manager-Auswahl + passendes LKM** — scannt installierte Apps mit `libksud.so`, lässt dich eine wählen, staged `ksud` aus deren eigenem APK und lädt das passende gebündelte LKM:
   - KernelSU Next (`com.rifsxd.ksunext`) → `kernelsu.ko` (KernelSU-Next v3.4.2, 227 nicht exportierte Symbole)
   - offizielles KernelSU (`me.weishu.kernelsu`) → `kernelsu_official.ko` (KernelSU v3.3.2, 242 nicht exportierte Symbole; der Manager wird automatisch vom Throne-Tracker des Kernels gekrönt)

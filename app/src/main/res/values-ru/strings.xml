@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.3.0</string>
+    <string name="version">v1.3.1</string>
     <string name="menu_cd">Меню</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">Язык</string>
     <string name="menu_about">О приложении</string>
     <string name="about_title">О приложении</string>
-    <string name="about_message">DirtyVivo v1.3.0\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (например, Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
+    <string name="about_message">DirtyVivo v1.3.1\n\nВременный root (CVE-2026-99491) + LKM KernelSU для vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root и KernelSU существуют только до перезагрузки.\n• Поддерживаемые SU-менеджеры: официальный KernelSU v3.3.x (me.weishu.kernelsu) и KernelSU Next v3.4.x (com.rifsxd.ksunext). Их вкладка Superuser выдаёт root приложениям.\n• Allow shell (allow_shell=1) включён, поэтому su работает и для shell/Shizuku.\n• Автозапуск ждёт Shizuku (например, Shevery) и выполняет всё автоматически.\n\nИспользуйте только на своём устройстве.</string>
     <string name="cancel">Отмена</string>
     <string name="ok">OK</string>
 
@@ -239,4 +239,13 @@
     <string name="diag_export_saved">Сохранено: %1$s — открытие меню «Поделиться»…</string>
     <string name="diag_export_failed">Ошибка диагностики: %1$s</string>
     <string name="menu_back">← Назад</string>
+    <string name="pill_untested">НЕ ПРОВЕРЕНО</string>
+    <string name="headline_untested">Непроверенный профиль прошивки</string>
+    <string name="sub_untested">Не проверено на устройстве — нажмите RUN EXPLOIT, чтобы увидеть предупреждение (автозапуск отключён).</string>
+    <string name="profile_x300_value">x300pro (экспериментально · не проверено)</string>
+    <string name="x300_untested_title">Экспериментальный порт X300 Pro</string>
+    <string name="x300_untested_msg">Экспериментальный, не проверенный на устройстве порт для vivo X300 Pro (V2514, PD2502F_EX_A_17.1.18.2.W20, ядро 6.12.58). Он никогда не запускался на реальном устройстве и может не сработать, вызвать kernel panic, перезагрузку или нестабильность системы. Используйте только на своём устройстве и на свой риск. Продолжить?</string>
+    <string name="profile_x500_value">x500promax (экспериментально · не проверено)</string>
+    <string name="x500_untested_title">Экспериментальный порт X500 Pro Max</string>
+    <string name="x500_untested_msg">Экспериментальный, не проверенный на устройстве порт для vivo X500 Pro Max (V2610, PD2602F_EX_A_17.0.13.21.W20, ядро 6.18.21). Он никогда не запускался на реальном устройстве и может не сработать, вызвать kernel panic, перезагрузку или нестабильность системы. Используйте только на своём устройстве и на свой риск. Продолжить?</string>
 </resources>

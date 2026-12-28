@@ -91,12 +91,12 @@ public final class DeviceSupport {
     /**
      * vivo X300 Pro (PD2502F / V2514), 17.1.18.2.W20.
      *
-     * <p>Kernel 6.12.58 (MT6993) is vulnerable to CVE-2026-99491, and Shark-en
-     * has a verified V2562 chain on the same kernel release, but this PD2502F
-     * build identity is NOT covered by that device gate (V2514 with the same
-     * kernel release panicked in the V2562 engine). DirtyVivo still needs its
-     * own exploit/LKM port and on-device validation, so this profile is
-     * deliberately recognized but NOT executable.</p>
+     * <p>Kernel 6.12.58 (MT6993) is vulnerable to CVE-2026-99491. This is an
+     * experimental, hardware-untested DirtyVivo port based on static analysis
+     * of the EU firmware (model V2514, PD2502F_EX_A_17.1.18.2.W20): dedicated
+     * X300 payloads (vivo_exp_x300, hkdprobe_x300, ksloader_x300) and
+     * android16-6.12 LKMs. Manual runs require the untested-profile warning;
+     * auto-run stays disabled until on-device validation.</p>
      */
     private static final Profile X300_PRO_PROFILE = new Profile(
             "x300pro",
@@ -106,10 +106,31 @@ public final class DeviceSupport {
             new String[]{"PD2502F_EX_A_17.1.18.2.W20"},
             0xffffffc08254ded0L,
             "0xfffffffffff12488",
-            false, false,
-            "static analysis complete (docs/X300PRO-PORT.md); exploit/LKM port + on-device validation pending; reference: Shark-en v2562 chain");
+            false, true,
+            "experimental untested X300 Pro port (PD2502F_EX_A_17.1.18.2.W20, V2514 EU); android16-6.12 LKM; requires on-device validation; see docs/X300PRO-PORT.md");
 
-    private static final Profile[] BUNDLED_PROFILES = {NEW_PROFILE, OLD_PROFILE, X300_PRO_PROFILE};
+    /**
+     * vivo X500 Pro Max (V2610, PD2602F_EX_A_17.0.13.21.W20), kernel 6.18.21 (MT6995).
+     *
+     * <p>Static analysis of the downloaded EU firmware: CVE-2026-99491 is
+     * vulnerable; CVE-2026-43284 is patched. Experimental, hardware-untested
+     * port with dedicated X500 payloads (vivo_exp_x500, hkdprobe_x500,
+     * ksloader_x500) and android17-6.18 LKMs.</p>
+     */
+    private static final Profile X500_PRO_MAX_PROFILE = new Profile(
+            "x500promax",
+            "vivo X500 Pro Max",
+            new String[]{"V2610"},
+            "6.18.21-android17-5-g9342cbc81749-ab16234377-4k",
+            new String[]{"PD2602F_EX_A_17.0.13.21.W20"},
+            0xffffffc0826fd9e8L,
+            "0xfffffffffff0c938",
+            false, true,
+            "experimental untested X500 Pro Max port (PD2602F_EX_A_17.0.13.21.W20, V2610 EU); android17-6.18 LKM; requires on-device validation; see docs/X500PROMAX-PORT.md");
+
+    private static final Profile[] BUNDLED_PROFILES = {
+            NEW_PROFILE, OLD_PROFILE, X300_PRO_PROFILE, X500_PRO_MAX_PROFILE
+    };
     private static volatile Profile[] PROFILES = BUNDLED_PROFILES;
 
     private DeviceSupport() {}

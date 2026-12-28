@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "profile_id": "x500promax",
+  "status": "experimental-untested",
+  "tested": false,
+  "exploit_ready": true,
+  "reference": "https://github.com/SuTeCH007/DirtyVivo/blob/main/docs/X500PROMAX-PORT.md",
+  "firmware": {
+    "package_dir": "Vivo_X500_Pro_PD2608F_MT6995_EX_A_17.0.13.21.W20.V000L1_260928_MXML",
+    "build": "PD2602F_EX_A_17.0.13.21.W20",
+    "models": [
+      "V2610"
+    ],
+    "product_name": "vivo X500 Pro Max",
+    "soc": "MT6995",
+    "note": "directory name says PD2608F/X500 Pro, but firmware props report X500 Pro Max V2610 / PD2602F_EX",
+    "region": "EU/EEA default (PD2602F_EX_N_NULL_NULL, ALL_IN_ONE_01)"
+  },
+  "kernel": {
+    "release": "6.18.21-android17-5-g9342cbc81749-ab16234377-4k",
+    "kmi": "android17-6.18",
+    "va_bits": 39,
+    "page_size": 4096,
+    "symtab_symbols": 138151,
+    "mitigations": [
+      "ARM64_PTR_AUTH_KERNEL",
+      "SHADOW_CALL_STACK",
+      "RANDOMIZE_BASE",
+      "MODVERSIONS",
+      "EXTENDED_MODVERSIONS",
+      "MODULE_SIG",
+      "SLAB_BUCKETS",
+      "MEM_ALLOC_PROFILING"
+    ]
+  },
+  "cve_verifier": {
+    "CVE-2026-99491": "VULNERABLE (high)",
+    "CVE-2026-43284": "PATCHED (high)"
+  },
+  "exploit_candidates": {
+    "cred_site_base": "0xffffffc08014f494",
+    "cred_site_return": "0xffffffc08014f4d4",
+    "prepare_creds": "0xffffffc08014f4a8",
+    "cred_alloc_callee": "kmem_cache_alloc_noprof@0xffffffc0801549e0",
+    "selinux_state": "0xffffffc082989630",
+    "panic_on_oops": "0xffffffc0826fd9e8",
+    "vr_scan_target": "0xffffffc082895f68",
+    "vr_scan_delta_hex": "0xfffffffffff0c938",
+    "input_dev": {
+      "size": "0x640",
+      "DEV_EVBIT": "0x28",
+      "DEV_SWBIT": "0xc8",
+      "DEV_SWSTATE": "0x1c0",
+      "DEV_NUM": "0x5e8",
+      "DEV_MAX": "0x5ec",
+      "DEV_VALS": "0x5f0",
+      "DEV_TS": "0x608"
+    },
+    "cred": {
+      "size": "0xb8",
+      "uid": "0x08",
+      "euid": "0x18",
+      "fsuid": "0x20",
+      "cap_permitted": "0x38",
+      "cap_effective": "0x40",
+      "cap_bset": "0x48",
+      "cap_ambient": "0x50"
+    }
+  },
+  "hkdprobe_candidates": {
+    "funcs": {
+      "load_module": "0xffffffc080abbed0",
+      "__arm64_sys_finit_module": "0xffffffc080564d44",
+      "__arm64_sys_init_module": "0xffffffc080564a30",
+      "complete_formation": null,
+      "do_init_module": "0xffffffc080568a50",
+      "write_enabled_file_bool": "0xffffffc0805b1f04",
+      "kprobe_seq_start": "0xffffffc0805b1b90",
+      "proc_dointvec_minmax_sysadmin": "0xffffffc080537bec",
+      "module_sect_read": "0xffffffc08056bec0",
+      "modules_open": "0xffffffc08056b014",
+      "kallsyms_open": "0xffffffc08058bdd0"
+    },
+    "kprobe_table": "0xffffffc082960e00",
+    "aggr_pre_handler": "0xffffffc0805af510",
+    "panic_on_oops": "0xffffffc0826fd9e8",
+    "module_notify_list": "0xffffffc082788648",
+    "module_notify_list_head": "0xffffffc082788688",
+    "kptr_restrict": "0xffffffc0826ed9c0"
+  },
+  "preflight_symbols": {
+    "wacom_remove_shared_data": "0xffffffc080fbe184",
+    "__tracepoint_sys_exit": "0xffffffc082895f20",
+    "selinux_state": "0xffffffc082989630",
+    "kprobe_table": "0xffffffc082960e00",
+    "prepare_creds": "0xffffffc08014f4a8",
+    "input_allocate_device": "0xffffffc0803e7398"
+  },
+  "lkm": {
+    "assets": [
+      "kernelsu_x500.ko",
+      "kernelsu_official_x500.ko"
+    ],
+    "vermagic_patched": "vermagic=6.18.21-android17-5-g9342cbc81749-ab16234377-4k",
+    "missing_imports_in_kallsyms": 0
+  },
+  "port_assets": {
+    "vivo_exp_x500": "bdae406a9e915c95bb95939331e4b6f607e0f66c85b7507696f77c54151ae6c7",
+    "hkdprobe_x500": "8c192c1afea965671f367c7ae17766812e000007c2a190910134956fbcee7b2a",
+    "ksloader_x500": "43ba482436644b9c33c0b914154e31f47ae3ac42a6bcf5448fe7000fee5633c2",
+    "kernelsu_x500.ko": "87d4922b8ef1d52acac58ff042b19bc373830ecb882f93e2ba99986928aa11d3",
+    "kernelsu_official_x500.ko": "3fe83d9e8e3684164a04422d8f5ea2528544e5d7794b8543019561747e375529"
+  }
+}

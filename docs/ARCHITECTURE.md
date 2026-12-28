@@ -179,7 +179,8 @@ the phone, so a zero write sets it to 0 before the risky steps.
 
 - `new` — vivo X200 Pro `V2413`, `PD2405F_EX_A_17.2.12.1.W30`, kernel `6.6.127-…-ab16467006-4k` (tested, runnable)
 - `old` — vivo X200 Pro `V2413`, `17.2.11.3.W20/W30`, `16.1.18.6.W30`, kernel `6.6.127-…-ab16242081-4k` (firmware-derived, runnable with warning)
-- `x300pro` — vivo X300 Pro `V2514`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` — **recognized, `exploitReady=false`**: the UI shows `PORT PENDING`, `isSupported()` is false, `startFlow()`/`AutoRunService`/`RootFlow` refuse to execute, and `profile` shows `x300pro (untested · port pending)`. Needs its own CVE-2026-99491 exploit/LKM port (Shark-en `v2562` is a reference on the same kernel release, but its device gate is V2562-only: V2514 with the same kernel release panicked, so `PD2502F` must not blindly reuse it).
+- `x300pro` — vivo X300 Pro `V2514`, `PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` — **experimental, untested port (`exploitReady=true`, `tested=false`)**: manual RUN requires the experimental warning confirmation, auto-run skips untested profiles, and `ProfileAssets` maps it to dedicated payloads (`vivo_exp_x300`, `hkdprobe_x300`, `ksloader_x300`, `kernelsu_x300.ko`, `kernelsu_official_x300.ko`; `setmgr`/`roprotect`/`trig` shared). X200 payload assets are untouched.
+- `x500promax` — vivo X500 Pro Max `V2610`, `PD2602F_EX_A_17.0.13.21.W20`, kernel `6.18.21-android17-5-g9342cbc81749-ab16234377-4k` — **experimental, untested port (`exploitReady=true`, `tested=false`)**: uses dedicated payloads (`vivo_exp_x500`, `hkdprobe_x500`, `ksloader_x500`, `kernelsu_x500.ko`, `kernelsu_official_x500.ko`; `setmgr`/`roprotect`/`trig` shared). Directory `Vivo_X500_Pro_PD2608F_...` actually contains X500 Pro Max PD2602F firmware; profile models/build follow the firmware props.
 
 ## Preflight and external profiles (v1.2.5)
 
@@ -207,7 +208,14 @@ the phone, so a zero write sets it to 0 before the risky steps.
 ## Diagnostics export and X300 Pro static port notes (v1.3.0)
 
 - `DiagnosticsExporter` builds a schema-1 JSON report (app/signer/device/Android/kernel/profile/payload verification/Shizuku/SU manager/root/preflight gates/last error/flow.log tail) and a plain-text share summary; `MainActivity.exportDiagnostics()` saves the JSON under `Download/` and opens the share sheet. The overflow menu now groups Profiles / Diagnostics / Settings into submenus.
-- X300 Pro (`PD2502F_EX_A_17.1.18.2.W20`, kernel `6.12.58`) static analysis is recorded in `docs/X300PRO-PORT.md` and `tools/port/x300pro-candidates.json`; the bundled `x300pro` profile carries candidate `panicOnOops` / `vrScanDeltaHex` but remains `exploitReady=false` / `tested=false` (6.12 LKM, input_dev offsets and vendor probes need on-device validation).
+- X300 Pro (`PD2502F_EX_A_17.1.18.2.W20`, `V2514`, kernel `6.12.58`) experimental port is recorded in `docs/X300PRO-PORT.md` and `tools/port/x300pro-candidates.json`: dedicated X300 payloads + android16-6.12 LKMs (`ProfileAssets`), `tested=false` pending on-device validation. X200 assets/feed hashes are unchanged.
+- X500 Pro Max (`PD2602F_EX_A_17.0.13.21.W20`, `V2610`, kernel `6.18.21`) experimental port is recorded in `docs/X500PROMAX-PORT.md` and `tools/port/x500promax-candidates.json`: dedicated X500 payloads + android17-6.18 LKMs (`ProfileAssets`), `tested=false` pending on-device validation. Note: the downloaded directory is named PD2608F/X500 Pro, but its props report X500 Pro Max V2610 / PD2602F; the profile follows the firmware props.
+
+## v1.3.1 — experimental X300 Pro and X500 Pro Max ports
+
+- `ProfileAssets` maps logical payload names per profile: default (X200 `new`/`old`), `x300pro` (`*_x300` + `kernelsu_x300*.ko`) and `x500promax` (`*_x500` + `kernelsu_x500*.ko`). `Preflight`, `ProfileStore` and `RootFlow` all use the per-profile asset list; `ProfileStore` accepts the union of asset names in feed/import manifests.
+- Both X300 Pro and X500 Pro Max are **experimental, hardware-untested** (`exploitReady=true`, `tested=false`). Manual RUN requires a dedicated warning dialog; auto-run stays disabled for untested profiles; status pill shows `UNTESTED`. X500 firmware directory naming (`PD2608F`/X500 Pro) differs from firmware props (`V2610`/`PD2602F_EX`/X500 Pro Max) — the profile follows the props.
+- Android16-6.12 LKMs (`kernelsu_x300.ko`, `kernelsu_official_x300.ko`) and Android17-6.18 LKMs (`kernelsu_x500.ko`, `kernelsu_official_x500.ko`) live in `app/src/main/assets`; `tools/port/fetch_*_deps.py` reproduces them and `gen_*_ksyms.py` regenerates `ksyms_x300.h`/`ksyms_x500.h` from the reconstructed firmware kallsyms.
 
 ## Files
 

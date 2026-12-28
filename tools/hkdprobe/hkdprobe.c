@@ -117,6 +117,56 @@ static const struct hkd_profile PROF_NEW = {
     0xffffffc08213baf8ULL, /* kptr_restrict */
 };
 
+#ifdef X300_BUILD
+/* vivo X300 Pro EU (V2514), 6.12.58-android16-6-g09eda8c8505a-ab15950084-4k */
+static const struct hkd_profile PROF_X300 = {
+    "x300pro",
+    {
+        0xffffffc0805029e8ULL, /* load_module */
+        0xffffffc080501940ULL, /* __arm64_sys_finit_module */
+        0xffffffc080501638ULL, /* __arm64_sys_init_module */
+        0x0000000000000000ULL, /* complete_formation (inlined in 6.12.58) */
+        0xffffffc080505b70ULL, /* do_init_module */
+        0xffffffc08055347cULL, /* write_enabled_file_bool */
+        0xffffffc080553114ULL, /* kprobe_seq_start */
+        0xffffffc0804d3650ULL, /* proc_dointvec_minmax_sysadmin */
+        0xffffffc080508d98ULL, /* module_sect_read */
+        0xffffffc080507e78ULL, /* modules_open */
+        0xffffffc08052a834ULL, /* kallsyms_open */
+    },
+    0xffffffc08279fb68ULL, /* kprobe_table */
+    0xffffffc080550c60ULL, /* aggr_pre_handler */
+    0xffffffc08254ded0ULL, /* panic_on_oops */
+    0xffffffc0825d7768ULL, /* module_notify_list.head */
+    0xffffffc08253c218ULL, /* kptr_restrict */
+};
+#endif
+
+#ifdef X500_BUILD
+/* vivo X500 Pro Max (V2610), 6.18.21-android17-5-g9342cbc81749-ab16234377-4k */
+static const struct hkd_profile PROF_X500 = {
+    "x500promax",
+    {
+        0xffffffc080abbed0ULL, /* load_module */
+        0xffffffc080564d44ULL, /* __arm64_sys_finit_module */
+        0xffffffc080564a30ULL, /* __arm64_sys_init_module */
+        0x0000000000000000ULL, /* complete_formation (inlined in 6.18.21) */
+        0xffffffc080568a50ULL, /* do_init_module */
+        0xffffffc0805b1f04ULL, /* write_enabled_file_bool */
+        0xffffffc0805b1b90ULL, /* kprobe_seq_start */
+        0xffffffc080537becULL, /* proc_dointvec_minmax_sysadmin */
+        0xffffffc08056bec0ULL, /* module_sect_read */
+        0xffffffc08056b014ULL, /* modules_open */
+        0xffffffc08058bdd0ULL, /* kallsyms_open */
+    },
+    0xffffffc082960e00ULL, /* kprobe_table */
+    0xffffffc0805af510ULL, /* aggr_pre_handler */
+    0xffffffc0826fd9e8ULL, /* panic_on_oops */
+    0xffffffc082788688ULL, /* module_notify_list.head */
+    0xffffffc0826ed9c0ULL, /* kptr_restrict */
+};
+#endif
+
 /* 17.2.11.3 / 16.1.18.6 (g94150e51ff28-ab16242081) */
 static const struct hkd_profile PROF_OLD = {
     "old",
@@ -143,6 +193,11 @@ static const struct hkd_profile PROF_OLD = {
 static const struct hkd_profile *g_prof;
 
 static const struct hkd_profile *select_profile(void) {
+#ifdef X300_BUILD
+    return &PROF_X300;
+#elif defined(X500_BUILD)
+    return &PROF_X500;
+#else
     const char *p = getenv("KPROFILE");
     if (p && *p)
         return (!strcmp(p, "old") || !strcmp(p, "17.2.11.3") || !strcmp(p, "16.1.18.6")) ? &PROF_OLD : &PROF_NEW;
@@ -154,11 +209,12 @@ static const struct hkd_profile *select_profile(void) {
         if (n > 0) rel[n] = 0;
     }
     return strstr(rel, "g94150e51ff28") ? &PROF_OLD : &PROF_NEW;
+#endif
 }
 
 static int is_target_func(unsigned long long addr) {
     for (size_t i = 0; i < 11; i++)
-        if (addr == g_prof->funcs[i] + slide) return 1;
+        if (g_prof->funcs[i] && addr == g_prof->funcs[i] + slide) return 1;
     return 0;
 }
 

@@ -8,7 +8,13 @@
 #include <errno.h>
 #include <sys/syscall.h>
 #include <sys/stat.h>
+#ifdef X300_BUILD
+#include "ksyms_x300.h"
+#elif defined(X500_BUILD)
+#include "ksyms_x500.h"
+#else
 #include "ksyms_gen.h"
+#endif
 
 typedef struct { unsigned char e_ident[16]; uint16_t e_type, e_machine; uint32_t e_version; uint64_t e_entry, e_phoff, e_shoff; uint32_t e_flags; uint16_t e_ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx; } Ehdr;
 typedef struct { uint32_t sh_name, sh_type; uint64_t sh_flags, sh_addr, sh_offset, sh_size; uint32_t sh_link, sh_info; uint64_t sh_addralign, sh_entsize; } Shdr;
@@ -27,12 +33,31 @@ static int detect_old_profile(void) {
 }
 
 static void select_profile(void) {
+  const char *l = getenv("KSU_LKM");
+  int ksu = l && *l && (!strcmp(l, "ksu") || !strcmp(l, "official") || !strcmp(l, "kernelsu"));
+#ifdef X300_BUILD
+  if (ksu) {
+    g_tab = g_ksyms_ksu_x300;
+    g_tab_len = G_KSYMS_KSU_X300_LEN;
+  } else {
+    g_tab = g_ksyms_next_x300;
+    g_tab_len = G_KSYMS_NEXT_X300_LEN;
+  }
+  printf("[loader] lkm=%s profile=x300pro symbols=%zu\n", ksu ? "ksu" : "next", g_tab_len);
+#elif defined(X500_BUILD)
+  if (ksu) {
+    g_tab = g_ksyms_ksu_x500;
+    g_tab_len = G_KSYMS_KSU_X500_LEN;
+  } else {
+    g_tab = g_ksyms_next_x500;
+    g_tab_len = G_KSYMS_NEXT_X500_LEN;
+  }
+  printf("[loader] lkm=%s profile=x500promax symbols=%zu\n", ksu ? "ksu" : "next", g_tab_len);
+#else
   const char *p = getenv("KPROFILE");
   int old = 0;
   if (p && *p) old = (!strcmp(p, "old") || !strcmp(p, "17.2.11.3") || !strcmp(p, "16.1.18.6"));
   else old = detect_old_profile();
-  const char *l = getenv("KSU_LKM");
-  int ksu = l && *l && (!strcmp(l, "ksu") || !strcmp(l, "official") || !strcmp(l, "kernelsu"));
   if (ksu) {
     g_tab = old ? g_ksyms_ksu_old : g_ksyms_ksu_new;
     g_tab_len = old ? G_KSYMS_KSU_OLD_LEN : G_KSYMS_KSU_NEW_LEN;
@@ -41,6 +66,7 @@ static void select_profile(void) {
     g_tab_len = old ? G_KSYMS_NEXT_OLD_LEN : G_KSYMS_NEXT_NEW_LEN;
   }
   printf("[loader] lkm=%s profile=%s symbols=%zu\n", ksu ? "ksu" : "next", old ? "old" : "new", g_tab_len);
+#endif
 }
 
 static unsigned long long lookup(const char *n) {

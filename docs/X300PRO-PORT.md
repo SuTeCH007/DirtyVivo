@@ -1,9 +1,11 @@
 # vivo X300 Pro (PD2502F) — static port analysis
 
-Status: **PORT PENDING / static analysis only** — profile `x300pro` stays
-`exploitReady=false`, `tested=false`. Nothing in this document has been run on
-an X300 Pro. The device is not covered by the X200 Pro tested profile and must
-stay blocked until a real device validates it.
+Status: **experimental port, untested on hardware** — profile `x300pro` is
+`exploitReady=true`, `tested=false` for `V2514` / `PD2502F_EX_A_17.1.18.2.W20`
+only. Manual RUN EXPLOIT is allowed after the experimental warning dialog;
+auto-run stays disabled for untested profiles. Nothing in this document has
+been run on an X300 Pro yet — expect possible failure, kernel panic or
+bootloop until a real device validates it.
 
 Machine-readable values: [`tools/port/x300pro-candidates.json`](../tools/port/x300pro-candidates.json).
 
@@ -137,15 +139,34 @@ reuse the X200 constants:
 - A `KernelSU`/`KernelSU Next` manager with an `android16-6.12` `libksud.so`
   must be installed on the X300 before any run (Preflight `manager` gate).
 
-## What is still needed before `exploitReady=true`
+## Implemented experimental port (local, untested)
 
-1. Port `vivo_exp` constants (cred site base, `selinux_state`, `panic_on_oops`,
-   `input_dev` offsets) into an X300 build/branch; keep X200 binary untouched.
-2. Port `hkdprobe` with the candidate table and verify hook list on device.
-3. Build/obtain a 6.12.58 LKM + `ksloader` table and test `init_module` (or
-   manager's own loader path).
-4. Confirm vendor protections (`hooks_defend` / `vr.ko` equivalent) and the
-   `vrScanDeltaHex` candidate on device; confirm SELinux disable path.
-5. Cold-boot test the full flow on a real `V2514` (X300 Pro EU) device, then mark
-   `tested=true`, `exploitReady=true`, and update the external feed
-   `profiles-v1.json` with the verified payload hashes.
+Dedicated X300 payloads are bundled next to the untouched X200 payloads; the
+X200 profile assets and feed hashes stay unchanged:
+
+| Asset | Purpose |
+|---|---|
+| `vivo_exp_x300` | `vivo_exp.c` built with `-DX300_BUILD`: X300 cred-site base, `selinux_state`, `input_dev` BTF offsets; candidate `panic_on_oops` / `vrScanDeltaHex` come from the profile |
+| `hkdprobe_x300` | `hkdprobe.c` built with `-DX300_BUILD`: 6.12.58 symbol table; `complete_formation` is 0 (absent/inlined) and skipped |
+| `ksloader_x300` | `loader.c` built with `-DX300_BUILD` + `ksyms_x300.h`; resolves 227 (Next) / 242 (official) imports against the 6.12.58 kallsyms |
+| `kernelsu_x300.ko` | KernelSU-Next v3.4.2 `aarch64_android16-6.12_kernelsu.ko`, vermagic patched to `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` |
+| `kernelsu_official_x300.ko` | official KernelSU v3.3.2 `lkm-aarch64-android16-6.12_kernelsu.ko`, vermagic patched the same way |
+| `setmgr`, `roprotect`, `trig` | shared with X200 (architecture-independent) |
+
+`ProfileAssets` maps logical payload names to these X300 assets in `RootFlow`,
+`Preflight` and `ProfileStore`; `profiles-v1.json` has the matching hashes.
+`tools/port/gen_x300_ksyms.py` and `tools/port/fetch_x300_deps.py` reproduce
+the tables and LKMs. RootFlow still expects 11 `hooks_defend` targets (as on
+X200) and refuses to write if the count differs; this must be confirmed on
+hardware (the log reports the actual count and the flow aborts before writing).
+
+## Still unverified on hardware
+
+1. Runtime correctness of the X300 constants/offsets (`vivo_exp_x300`) and the
+   SELinux/`vr.ko` scan targets.
+2. Actual `hooks_defend` hook list/count on 6.12.58 (`hkdprobe_x300`).
+3. LKM load via `ksloader_x300` (module CRCs against the 6.12.58 kernel) and
+   `ksud late-load` / manager driver-fd setup with a 6.12-compatible manager.
+4. Cold-boot test the full flow on a real `V2514` (X300 Pro EU) device. Only
+   after that should `tested=true` be set and the release feed updated with
+   validated results.

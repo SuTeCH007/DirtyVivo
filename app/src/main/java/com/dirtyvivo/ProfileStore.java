@@ -42,7 +42,12 @@ public final class ProfileStore {
             "vivo_exp", "hkdprobe", "ksloader", "setmgr", "roprotect", "trig",
             "kernelsu.ko", "kernelsu_official.ko"
     };
-    private static final Set<String> REQUIRED_SET = new HashSet<>(Arrays.asList(REQUIRED_ASSETS));
+    private static final Set<String> REQUIRED_SET = new HashSet<>();
+    static {
+        REQUIRED_SET.addAll(Arrays.asList(REQUIRED_ASSETS));
+        REQUIRED_SET.addAll(Arrays.asList(ProfileAssets.X300));
+        REQUIRED_SET.addAll(Arrays.asList(ProfileAssets.X500));
+    }
     private static final long MAX_MANIFEST_BYTES = 2L * 1024 * 1024;
     private static final long MAX_PAYLOAD_BYTES = 32L * 1024 * 1024;
 
@@ -105,6 +110,9 @@ public final class ProfileStore {
             merged.put(p.id, p);
         }
         for (DeviceSupport.Profile p : external) {
+            // A stale metadata-only feed/saved profile must not downgrade a bundled runnable profile.
+            DeviceSupport.Profile bundledSame = bundled.get(p.id);
+            if (bundledSame != null && bundledSame.exploitReady && !p.exploitReady) continue;
             List<String> problems = payloadProblems(ctx, p);
             DeviceSupport.Profile effective = p;
             if (!problems.isEmpty()) {
@@ -141,7 +149,7 @@ public final class ProfileStore {
             if (!bundledId && p.exploitReady) problems.add("no payload hashes supplied");
             return problems;
         }
-        for (String asset : REQUIRED_ASSETS) {
+        for (String asset : ProfileAssets.required(p)) {
             String expected = p.payloads.get(asset);
             if (expected == null || expected.isEmpty()) {
                 problems.add("missing hash for " + asset);

@@ -181,7 +181,7 @@ public final class Preflight {
             } else if (!prof.payloads.isEmpty()) {
                 missing.addAll(ProfileStore.describePayloadProblems(ctx, prof));
             } else {
-                for (String asset : ProfileStore.REQUIRED_ASSETS) {
+                for (String asset : ProfileAssets.required(prof)) {
                     try (InputStream ignored = ctx.getAssets().open(asset)) {
                         // asset exists
                     } catch (Throwable t) {

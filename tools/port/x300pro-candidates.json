@@ -1,14 +1,16 @@
 {
   "schema": 1,
   "profile_id": "x300pro",
-  "status": "static-analysis-only",
+  "status": "experimental-untested",
   "tested": false,
-  "exploit_ready": false,
+  "exploit_ready": true,
   "reference": "https://github.com/SuTeCH007/DirtyVivo/blob/main/docs/X300PRO-PORT.md",
   "firmware": {
     "package_dir": "PD2502F_EX_A_17.1.18.2.W20.V000L1_vivo_mtk_alps-release-main.bsp-pre350_system",
     "build": "PD2502F_EX_A_17.1.18.2.W20",
-    "models": ["V2514"],
+    "models": [
+      "V2514"
+    ],
     "region": "EU/EEA default (PD2502F_EX_N_NULL_NULL, ALL_IN_ONE_01, VivoBrowser_EU)",
     "soc": "MT6993",
     "boot_header_version": 4,
@@ -106,24 +108,19 @@
     "input_allocate_device": "0xffffffc080d33960"
   },
   "lkm": {
-    "current_assets": "android15-6.6 (vermagic 6.6.127-4k-... modversions aarch64)",
-    "required": "android16-6.12 LKM for 6.12.58-android16-6; do not load the 6.6 kernelsu.ko",
-    "kernelsu_ko_imports": 227,
-    "kernelsu_official_ko_imports": 242,
-    "missing_in_6_12_58_kallsyms": [
-      "strscpy",
-      "fortify_panic",
-      "kmalloc_trace",
-      "anon_inode_getfile_secure",
-      "__kmalloc",
-      "strscpy_pad",
-      "kvmalloc_node",
-      "kvrealloc",
-      "vmalloc",
-      "kmemdup",
-      "krealloc",
-      "__alloc_pages"
+    "assets": [
+      "kernelsu_x300.ko (KernelSU-Next v3.4.2 android16-6.12, 227 imports)",
+      "kernelsu_official_x300.ko (official KernelSU v3.3.2 android16-6.12, 242 imports)"
     ],
-    "note": "6.12 uses _noprof allocation symbols (CONFIG_MEM_ALLOC_PROFILING=y) and different exports; a 6.12-built LKM + matching vermagic is required"
+    "vermagic_patched": "vermagic=6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
+    "missing_imports_in_6_12_58_kallsyms": 0,
+    "note": "current X200 6.6 LKMs must not be used on X300; ksloader_x300 has dedicated 6.12 symbol tables"
+  },
+  "port_assets": {
+    "vivo_exp_x300": "a07fe98e9225b0becab9e89c19b8fdb9011e19a3a4931d31cedb8d766a1c7ce0",
+    "hkdprobe_x300": "5990d7041458bf4681e1d7c9ecab530141e94f611869170e32441cb721bbe149",
+    "ksloader_x300": "0908ee8002e810d86e9d83df498a12e710abf358c4b96e645ca30674efa91ca1",
+    "kernelsu_x300.ko": "eabe2f3b7ce5c039ea45bc1669e487f8ad16bfa5307d1604a07464cd2a91df19",
+    "kernelsu_official_x300.ko": "709fab9887ee31036db2a4c38eb33bdb1e841fc27722af53b9b24539aa23149f"
   }
 }

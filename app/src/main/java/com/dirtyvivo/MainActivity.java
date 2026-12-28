@@ -324,6 +324,10 @@ public class MainActivity extends Activity {
                 pv = getString(R.string.profile_unsupported_value);
             } else if (!prof.exploitReady) {
                 pv = prof.id + " (" + getString(R.string.profile_port_pending_value) + ")";
+            } else if ("x300pro".equals(prof.id)) {
+                pv = getString(R.string.profile_x300_value);
+            } else if ("x500promax".equals(prof.id)) {
+                pv = getString(R.string.profile_x500_value);
             } else {
                 pv = getString(prof.tested ? R.string.profile_new_value : R.string.profile_old_value);
             }
@@ -490,6 +494,11 @@ public class MainActivity extends Activity {
             pill = getString(R.string.pill_unsupported);
             head = getString(R.string.headline_unsupported);
             sub = getString(R.string.sub_unsupported);
+        } else if (curProf != null && !curProf.tested && !running && !rooted) {
+            color = getColor(R.color.yellow);
+            pill = getString(R.string.pill_untested);
+            head = getString(R.string.headline_untested);
+            sub = getString(R.string.sub_untested);
         } else if (running) {
             color = getColor(R.color.lime);
             pill = getString(R.string.pill_running);
@@ -760,9 +769,18 @@ public class MainActivity extends Activity {
         if (preflightBusy) return;
         DeviceSupport.Profile prof = DeviceSupport.current();
         if (prof != null && !prof.tested) {
+            int title = R.string.untested_title;
+            int msg = R.string.untested_msg;
+            if ("x300pro".equals(prof.id)) {
+                title = R.string.x300_untested_title;
+                msg = R.string.x300_untested_msg;
+            } else if ("x500promax".equals(prof.id)) {
+                title = R.string.x500_untested_title;
+                msg = R.string.x500_untested_msg;
+            }
             new AlertDialog.Builder(this, dialogTheme())
-                    .setTitle(R.string.untested_title)
-                    .setMessage(R.string.untested_msg)
+                    .setTitle(title)
+                    .setMessage(msg)
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.untested_continue,
                             (d, w) -> confirmManagerThen(() -> runPreflightThen(this::doStartFlow)))

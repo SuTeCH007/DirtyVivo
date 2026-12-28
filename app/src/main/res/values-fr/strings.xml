@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DirtyVivo</string>
-    <string name="version">v1.3.0</string>
+    <string name="version">v1.3.1</string>
     <string name="menu_cd">Menu</string>
 
     <!-- status / hero -->
@@ -92,7 +92,7 @@
     <string name="menu_language">Langue</string>
     <string name="menu_about">À propos</string>
     <string name="about_title">À propos</string>
-    <string name="about_message">DirtyVivo v1.3.0\n\nRoot temporaire (CVE-2026-99491) + LKM KernelSU pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• Gestionnaires SU pris en charge : KernelSU officiel v3.3.x (me.weishu.kernelsu) et KernelSU Next v3.4.x (com.rifsxd.ksunext). Leur onglet Superuser accorde le root aux apps.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (p. ex. Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
+    <string name="about_message">DirtyVivo v1.3.1\n\nRoot temporaire (CVE-2026-99491) + LKM KernelSU pour vivo X200 Pro (V2413, 17.2.12.1).\n\n• Root et KernelSU ne vivent que jusqu\'au redémarrage.\n• Gestionnaires SU pris en charge : KernelSU officiel v3.3.x (me.weishu.kernelsu) et KernelSU Next v3.4.x (com.rifsxd.ksunext). Leur onglet Superuser accorde le root aux apps.\n• Allow shell (allow_shell=1) est activé, donc su fonctionne aussi pour shell/Shizuku.\n• L\'auto-exécution attend Shizuku (p. ex. Shevery) et fait tout automatiquement.\n\nÀ utiliser uniquement sur votre propre appareil.</string>
     <string name="cancel">Annuler</string>
     <string name="ok">OK</string>
 
@@ -239,4 +239,13 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="diag_export_saved">Enregistré : %1$s — ouverture du partage…</string>
     <string name="diag_export_failed">Échec du diagnostic : %1$s</string>
     <string name="menu_back">← Retour</string>
+    <string name="pill_untested">NON TESTÉ</string>
+    <string name="headline_untested">Profil firmware non testé</string>
+    <string name="sub_untested">Non testé sur matériel — appuyez sur RUN EXPLOIT pour voir l\'avertissement (l\'auto-exécution reste désactivée).</string>
+    <string name="profile_x300_value">x300pro (expérimental · non testé)</string>
+    <string name="x300_untested_title">Port expérimental X300 Pro</string>
+    <string name="x300_untested_msg">Port expérimental et non testé sur matériel pour vivo X300 Pro (V2514, PD2502F_EX_A_17.1.18.2.W20, noyau 6.12.58). Il n\'a jamais été exécuté sur un appareil réel et peut échouer, provoquer un kernel panic, un redémarrage ou rendre le système instable. À utiliser uniquement sur votre propre appareil et à vos risques. Continuer ?</string>
+    <string name="profile_x500_value">x500promax (expérimental · non testé)</string>
+    <string name="x500_untested_title">Port expérimental X500 Pro Max</string>
+    <string name="x500_untested_msg">Port expérimental et non testé sur matériel pour vivo X500 Pro Max (V2610, PD2602F_EX_A_17.0.13.21.W20, noyau 6.18.21). Il n\'a jamais été exécuté sur un appareil réel et peut échouer, provoquer un kernel panic, un redémarrage ou rendre le système instable. À utiliser uniquement sur votre propre appareil et à vos risques. Continuer ?</string>
 </resources>
