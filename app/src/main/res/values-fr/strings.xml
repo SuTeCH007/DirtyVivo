@@ -238,4 +238,5 @@ Après un redémarrage, le module noyau, le root, le mode Permissive et la prote
     <string name="diag_exporting">Collecte du diagnostic…</string>
     <string name="diag_export_saved">Enregistré : %1$s — ouverture du partage…</string>
     <string name="diag_export_failed">Échec du diagnostic : %1$s</string>
+    <string name="menu_back">← Retour</string>
 </resources>

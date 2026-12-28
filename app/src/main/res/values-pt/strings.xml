@@ -238,4 +238,5 @@ Após reiniciar, o módulo do kernel, o root, o modo Permissive e a proteção R
     <string name="diag_exporting">Coletando diagnóstico…</string>
     <string name="diag_export_saved">Salvo: %1$s — abrindo compartilhamento…</string>
     <string name="diag_export_failed">Falha no diagnóstico: %1$s</string>
+    <string name="menu_back">← Voltar</string>
 </resources>

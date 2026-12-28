@@ -1351,25 +1351,33 @@ public class MainActivity extends Activity {
         m.add(0, 2, 1, getString(R.string.menu_save_log));
 
         SubMenu profiles = m.addSubMenu(0, 100, 2, getString(R.string.menu_profiles_group));
-        profiles.add(0, 10, 0, getString(R.string.menu_profiles_update));
-        profiles.add(0, 11, 1, getString(R.string.menu_profile_import));
+        profiles.add(1, 20, 0, getString(R.string.menu_back));
+        profiles.add(0, 10, 1, getString(R.string.menu_profiles_update));
+        profiles.add(0, 11, 2, getString(R.string.menu_profile_import));
 
         SubMenu diag = m.addSubMenu(0, 101, 3, getString(R.string.menu_diag_group));
-        diag.add(0, 12, 0, getString(R.string.menu_diagnostics));
-        diag.add(0, 3, 1, getString(R.string.menu_export_diag));
+        diag.add(1, 20, 0, getString(R.string.menu_back));
+        diag.add(0, 12, 1, getString(R.string.menu_diagnostics));
+        diag.add(0, 3, 2, getString(R.string.menu_export_diag));
 
         SubMenu settings = m.addSubMenu(0, 102, 4, getString(R.string.menu_settings_group));
-        settings.add(0, 4, 0, getString(R.string.menu_language));
-        settings.add(0, 6, 1, getString(R.string.menu_amoled))
+        settings.add(1, 20, 0, getString(R.string.menu_back));
+        settings.add(0, 4, 1, getString(R.string.menu_language));
+        settings.add(0, 6, 2, getString(R.string.menu_amoled))
                 .setCheckable(true).setChecked(amoledActive);
-        settings.add(0, 9, 2, getString(R.string.menu_light_theme))
+        settings.add(0, 9, 3, getString(R.string.menu_light_theme))
                 .setCheckable(true).setChecked(light);
-        settings.add(0, 5, 3, getString(R.string.menu_check_updates));
+        settings.add(0, 5, 4, getString(R.string.menu_check_updates));
 
         m.add(0, 7, 5, getString(R.string.menu_cleanup_guide));
         m.add(0, 8, 6, getString(R.string.menu_about));
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
+                case 20: {
+                    pm.dismiss();
+                    anchor.post(() -> showMenu(anchor));
+                    return true;
+                }
                 case 1: copyLog(); return true;
                 case 2: saveLog(); return true;
                 case 3: exportDiagnostics(); return true;

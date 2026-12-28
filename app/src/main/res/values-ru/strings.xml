@@ -238,4 +238,5 @@
     <string name="diag_exporting">Сбор диагностики…</string>
     <string name="diag_export_saved">Сохранено: %1$s — открытие меню «Поделиться»…</string>
     <string name="diag_export_failed">Ошибка диагностики: %1$s</string>
+    <string name="menu_back">← Назад</string>
 </resources>

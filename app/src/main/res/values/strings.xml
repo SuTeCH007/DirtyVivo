@@ -238,4 +238,5 @@ After a reboot the kernel module, root, Permissive mode and RO protection disapp
     <string name="diag_exporting">Collecting diagnostics…</string>
     <string name="diag_export_saved">Saved %1$s — opening share sheet…</string>
     <string name="diag_export_failed">Diagnostics failed: %1$s</string>
+    <string name="menu_back">← Back</string>
 </resources>

@@ -238,4 +238,5 @@ Tras reiniciar desaparecen el módulo del kernel, el root, el modo Permissive y 
     <string name="diag_exporting">Recopilando diagnóstico…</string>
     <string name="diag_export_saved">Guardado: %1$s — abriendo compartir…</string>
     <string name="diag_export_failed">Error de diagnóstico: %1$s</string>
+    <string name="menu_back">← Volver</string>
 </resources>

@@ -229,4 +229,5 @@ Nach einem Neustart verschwinden Kernelmodul, Root, Permissive-Modus und RO-Schu
     <string name="diag_exporting">Diagnose wird gesammelt…</string>
     <string name="diag_export_saved">Gespeichert: %1$s — Teilen-Dialog wird geöffnet…</string>
     <string name="diag_export_failed">Diagnose fehlgeschlagen: %1$s</string>
+    <string name="menu_back">← Zurück</string>
 </resources>
