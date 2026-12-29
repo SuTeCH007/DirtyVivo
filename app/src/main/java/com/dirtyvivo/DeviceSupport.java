@@ -105,7 +105,7 @@ public final class DeviceSupport {
             "6.12.58-android16-6-g09eda8c8505a-ab15950084-4k",
             new String[]{"PD2502F_EX_A_17.1.18.2.W20"},
             0xffffffc08254ded0L,
-            "0xfffffffffff12488",
+            "0xfffffffffff12438,0xfffffffffff12488,0xfffffffffff18338",
             false, true,
             "experimental untested X300 Pro port (PD2502F_EX_A_17.1.18.2.W20, V2514 EU); android16-6.12 LKM; requires on-device validation; see docs/X300PRO-PORT.md");
 
@@ -124,7 +124,7 @@ public final class DeviceSupport {
             "6.18.21-android17-5-g9342cbc81749-ab16234377-4k",
             new String[]{"PD2602F_EX_A_17.0.13.21.W20"},
             0xffffffc0826fd9e8L,
-            "0xfffffffffff0c938",
+            "0xfffffffffff0c8e0,0xfffffffffff0c928,0xfffffffffff11e18",
             false, true,
             "experimental untested X500 Pro Max port (PD2602F_EX_A_17.0.13.21.W20, V2610 EU); android17-6.18 LKM; requires on-device validation; see docs/X500PROMAX-PORT.md");
 

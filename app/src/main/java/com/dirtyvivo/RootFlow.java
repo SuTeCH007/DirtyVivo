@@ -356,7 +356,7 @@ public final class RootFlow {
             }
             if (!panOk) log.log("WARNING: could not verify panic_on_oops=0 (continuing)");
 
-            log.log("--- step 2: disabling vr.ko sys_exit probe ---");
+            log.log("--- step 2: disabling vr.ko tracepoint probes ---");
             boolean ok2 = false;
             for (int attempt = 1; attempt <= 4 && !ok2; attempt++) {
                 String o2 = ShizukuShell.exec("FIXEDFIRST=1 SCAN=1 SCAND=" + prof.vrScanDeltaHex + " " + exp, 180000, log);

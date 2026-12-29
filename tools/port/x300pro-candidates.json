@@ -55,7 +55,7 @@
     "selinux_state": "0xffffffc0827c69a0",
     "panic_on_oops": "0xffffffc08254ded0",
     "vr_scan_target": "0xffffffc0826d8e28",
-    "vr_scan_delta_hex": "0xfffffffffff12488",
+    "vr_scan_delta_hex": "0xfffffffffff12438,0xfffffffffff12488,0xfffffffffff18338",
     "input_dev": {
       "size": "0x638",
       "DEV_EVBIT": "0x28",
@@ -75,6 +75,11 @@
       "cap_effective": "0x40",
       "cap_bset": "0x48",
       "cap_ambient": "0x50"
+    },
+    "vr_scan_deltas": {
+      "sys_enter": "0xfffffffffff12438",
+      "sys_exit": "0xfffffffffff12488",
+      "module_load": "0xfffffffffff18338"
     }
   },
   "hkdprobe_candidates": {
@@ -117,10 +122,24 @@
     "note": "current X200 6.6 LKMs must not be used on X300; ksloader_x300 has dedicated 6.12 symbol tables"
   },
   "port_assets": {
-    "vivo_exp_x300": "a07fe98e9225b0becab9e89c19b8fdb9011e19a3a4931d31cedb8d766a1c7ce0",
+    "vivo_exp_x300": "47f80488032e67ef52d7fe1b2bf19d6bb5090ae26ada2cb43ad05de908fdea7e",
     "hkdprobe_x300": "5990d7041458bf4681e1d7c9ecab530141e94f611869170e32441cb721bbe149",
     "ksloader_x300": "0908ee8002e810d86e9d83df498a12e710abf358c4b96e645ca30674efa91ca1",
     "kernelsu_x300.ko": "eabe2f3b7ce5c039ea45bc1669e487f8ad16bfa5307d1604a07464cd2a91df19",
     "kernelsu_official_x300.ko": "709fab9887ee31036db2a4c38eb33bdb1e841fc27722af53b9b24539aa23149f"
-  }
+  },
+  "toolserial_leak": {
+    "enabled": true,
+    "worker_symbol": "0xffffffc080e97d54",
+    "index_lo": 2288,
+    "index_hi": 2289,
+    "note": "verified against re-extracted boot.img PD2502F_EX_A_17.1.18.2.W20: uhid worker +0x2400, work.func +0x18, serial base +0x58"
+  },
+  "extra_symbols": {
+    "uhid_device_add_worker": "0xffffffc080e97d54",
+    "__tracepoint_sys_enter": "0xffffffc0826d8d90",
+    "__tracepoint_module_load": "0xffffffc0826dec90",
+    "__tracepoint_module_load.funcs": "0xffffffc0826decd8"
+  },
+  "verified_from_boot": true
 }

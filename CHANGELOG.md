@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.2
+
+- **X300/X500 trace-layout rework:** following `Yunnijian/CVE-2026-99491`, `vivo_exp_x300` and `vivo_exp_x500` scan the 6.12/6.18 kmem trace layout (`bytes_req`/`bytes_alloc` at `call_site+24/+32`) and validate the `prepare_creds` call-site low-21 bits (`0x19fdc4` / `0x14f4d4`). Without this the 6.6-based scan found no cred on 6.12/6.18.
+- **ToolSerial OOB KASLR leak (CVE-2026-98499) enabled:** `vivo_exp_x300` (indices 2288/2289, `uhid_device_add_worker = 0xffffffc080e97d54`) and `vivo_exp_x500` (indices 2286/2287, `uhid_device_add_worker = 0xffffffc080f7febc`) use the ToolSerial OOB read as the primary KASLR slide source, with the cred call-site scan as fallback and cross-check.
+- **More vr.ko tracepoints disabled:** X300 clears `__tracepoint_sys_enter.funcs`, `__tracepoint_sys_exit.funcs` and `__tracepoint_module_load.funcs` (deltas `0xfffffffffff12438`, `0xfffffffffff12488`, `0xfffffffffff18338`); X500 clears all three (deltas `0xfffffffffff0c8e0`, `0xfffffffffff0c928`, `0xfffffffffff11e18`). X500 `tracepoint.funcs` offset corrected to 6.18 `+0x38`.
+- **Firmware re-verification:** X300 `PD2502F_EX_A_17.1.18.2.W20` boot.img confirms all symbols/BTF offsets; X500 `PD2602F_EX_A_17.0.13.21.W20` boot.img confirms `uhid_device_add_worker`, `__tracepoint_module_load` and all other constants.
+- **Still experimental / UNTESTED on hardware:** both X300 Pro and X500 Pro Max remain `tested=false`; manual RUN requires the experimental warning, auto-run stays off. X200 Pro payloads and profiles are unchanged.
+- **Version 1.3.2** (`versionCode` 18).
+
 ## v1.3.1
 
 - **Experimental vivo X300 Pro port (UNTESTED on hardware):** profile `x300pro` for EU `V2514` / `PD2502F_EX_A_17.1.18.2.W20` / kernel `6.12.58-android16-6-g09eda8c8505a-ab15950084-4k` with dedicated payloads `vivo_exp_x300`, `hkdprobe_x300`, `ksloader_x300` and android16-6.12 LKMs `kernelsu_x300.ko` / `kernelsu_official_x300.ko`. Never run on a real device; manual RUN shows an experimental warning, auto-run stays off.

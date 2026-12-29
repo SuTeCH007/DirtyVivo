@@ -6,6 +6,8 @@
 > **Die Unterstützung für X300 Pro und X500 Pro Max ist experimentell und wurde vom Autor NICHT auf einem echten Gerät getestet.**
 > Nur **vivo X200 Pro (V2413)** mit Firmware `PD2405F_EX_A_17.2.12.1.W30` wurde auf Hardware getestet. Die Ports für X300 Pro (`V2514`, `PD2502F_EX_A_17.1.18.2.W20`) und X500 Pro Max (`V2610`, `PD2602F_EX_A_17.0.13.21.W20`) basieren nur auf Firmware-Analyse, erfordern manuelle Bestätigung, lassen Auto-Start deaktiviert und können fehlschlagen, einen Kernel-Panic oder Bootloop verursachen. Nur auf eigenen Geräten und auf eigenes Risiko verwenden.
 
+**v1.3.2:** Die experimentellen Ports für X300 Pro und X500 Pro Max nutzen jetzt den ToolSerial-OOB-KASLR-Leak (CVE-2026-98499) und deaktivieren die vr.ko-Tracepoints `sys_enter` / `sys_exit` / `module_load`. Weiterhin nicht auf echter Hardware getestet.
+
 # DISCLAIMER
 
 > **Nur auf Firmware `PD2405F_EX_A_17.2.12.1.W30` getestet.**

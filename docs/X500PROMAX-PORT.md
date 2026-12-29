@@ -80,9 +80,11 @@ cap_bset `0x48`, cap_ambient `0x50`.
    (`g_cred_site = BASE + 0x40 + slide`), **`CRED_SITE_BASE = 0xffffffc08014f494`**.
 2. **`selinux_state` scan base:** `0xffffffc082989630`.
 3. **`panic_on_oops`:** `0xffffffc0826fd9e8`.
-4. **vr.ko sys_exit target:** `__tracepoint_sys_exit + 0x48` =
-   `0xffffffc082895f68`; relative to `selinux_state` →
-   **`vrScanDeltaHex = 0xfffffffffff0c938`** (needs on-device confirmation).
+4. **vr.ko sys_exit target:** BTF on 6.18 shows `struct tracepoint.funcs` at
+   `+0x38` (not `+0x48` as on 6.6/6.12); target =
+   `__tracepoint_sys_exit + 0x38` = `0xffffffc082895f58`; relative to
+   `selinux_state` → **`vrScanDeltaHex = 0xfffffffffff0c928`** (needs on-device
+   confirmation).
 5. **`hkdprobe` table:** `load_module 0xffffffc080abbed0`,
    `__arm64_sys_finit_module 0xffffffc080564d44`,
    `__arm64_sys_init_module 0xffffffc080564a30`,
@@ -111,6 +113,16 @@ cap_bset `0x48`, cap_ambient `0x50`.
 `tools/port/gen_x500_ksyms.py` and `tools/port/fetch_x500_deps.py` reproduce
 the tables and LKMs. X200/X300 assets and feed hashes are untouched.
 
+
+### Rework after Yunnijian/CVE-2026-99491 (6.18 layout findings)
+
+`vivo_exp_x500` now scans the 6.18 kmem trace layout
+(`call_site@+8, ptr@+16, __string@+24, bytes_req@+32, bytes_alloc@+40`,
+i.e. `bytes_req`/`bytes_alloc` at `+24`/`+32` from `call_site`) and checks the
+`prepare_creds` call-site low-21 bits (`0x14f4d4`). The `__tracepoint_sys_exit`
+target uses the 6.18 `funcs` offset `+0x38`. This follows the 6.18/6.12
+scanner from Yunnijian/CVE-2026-99491; it is still untested on X500 hardware.
+
 ## Still unverified on hardware
 
 1. Runtime correctness of the X500 constants/offsets and SELinux/`vr.ko` scan targets.
@@ -119,3 +131,15 @@ the tables and LKMs. X200/X300 assets and feed hashes are untouched.
 3. LKM load via `ksloader_x500` (module CRCs against the 6.18.21 kernel) and
    `ksud late-load` / manager driver-fd setup with an android17-6.18-compatible manager.
 4. Cold-boot validation on a real `V2610` device before marking `tested=true`.
+
+### Api tracepoints and X500 ToolSerial status
+
+* `vrScanDeltaHex` now clears three tracepoint funcs slots relative to
+  `selinux_state`: `__tracepoint_sys_enter.funcs`
+  (`0xfffffffffff0c8e0`), `__tracepoint_sys_exit.funcs`
+  (`0xfffffffffff0c928`) and `__tracepoint_module_load.funcs`
+  (`0xfffffffffff11e18`, link `0xffffffc08289b448`).
+* **ToolSerial OOB leak is enabled** for X500 using the extracted
+  `uhid_device_add_worker = 0xffffffc080f7febc` (kernel `ab16234377`),
+  indices 2286/2287 (work.func at `uhid+0x2408`, read base `+0x50`), with the
+  kmem cred call-site scan as fallback.

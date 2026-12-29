@@ -160,6 +160,20 @@ the tables and LKMs. RootFlow still expects 11 `hooks_defend` targets (as on
 X200) and refuses to write if the count differs; this must be confirmed on
 hardware (the log reports the actual count and the flow aborts before writing).
 
+
+### Rework after Yunnijian/CVE-2026-99491 (6.12/6.18 layout findings)
+
+The Yunnijian `CVE-2026-99491` ports show that the kmem trace record layout
+changes after 6.6: on 6.12/6.18 `kmem_cache_alloc` stores
+`call_site@+8, ptr@+16, __string@+24, bytes_req@+32, bytes_alloc@+40`
+(relative to the trace entry) instead of `call_site@+8, ptr@+16,
+bytes_req@+24, bytes_alloc@+32`. `vivo_exp_x300` now scans
+`bytes_req`/`bytes_alloc` at `+24`/`+32` from `call_site` and requires the
+`prepare_creds` call-site low-21 bits (`0x19fdc4`), matching the 6.12 layout;
+without this the 6.6-based scan found no cred on X300. The X500 build uses the
+same 6.12/6.18 scan offsets (`0x14f4d4` call-site low-21) and the corrected
+`+0x38` `tracepoint.funcs` target. This is still an untested port.
+
 ## Still unverified on hardware
 
 1. Runtime correctness of the X300 constants/offsets (`vivo_exp_x300`) and the
@@ -170,3 +184,36 @@ hardware (the log reports the actual count and the flow aborts before writing).
 4. Cold-boot test the full flow on a real `V2514` (X300 Pro EU) device. Only
    after that should `tested=true` be set and the release feed updated with
    validated results.
+
+### ToolSerial OOB leak and additional vr tracepoints (X300)
+
+* The X300 6.12.58 kernel image (`g09eda8c8505a-ab15950084`) is shared with
+  the verified X300 Ultra chain; `uhid_device_add_worker = 0xffffffc080e97d54`
+  matches our extracted `load_module`/`finit_module`/`init_module` and
+  `selinux_state` symbols. `vivo_exp_x300` now performs the **ToolSerial OOB
+  KASLR leak** (indices 2288/2289) as the primary slide source and falls back
+  to the cred call-site scan.
+* `vrScanDeltaHex` now carries three deltas relative to `selinux_state`:
+  `__tracepoint_sys_enter.funcs` (`0xfffffffffff12438`),
+  `__tracepoint_sys_exit.funcs` (`0xfffffffffff12488`) and
+  `__tracepoint_module_load.funcs` (`0xfffffffffff18338`), so `vr.ko` cannot
+  kill the agent on syscalls or observe the LKM load.
+
+### Remaining X300 caveat
+
+This is still untested on a V2514 device. `RootFlow` still expects 11
+`hooks_defend` targets and aborts before writing if the count differs.
+
+### Re-verified from boot.img (2026-12-29)
+
+`PD2502F_EX_A_17.1.18.2.W20` boot.img was re-extracted and confirmed:
+`uhid_device_add_worker = 0xffffffc080e97d54` (ToolSerial indices 2288/2289,
+worker `+0x2400`, `work.func +0x18`, read base `+0x58`),
+`__tracepoint_sys_enter = 0xffffffc0826d8d90`,
+`__tracepoint_sys_exit = 0xffffffc0826d8de0`,
+`__tracepoint_module_load = 0xffffffc0826dec90` (all `+0x48` funcs; deltas
+`0xfffffffffff12438` / `0xfffffffffff12488` / `0xfffffffffff18338`),
+`prepare_creds` return `0xffffffc08019fdc4` (`CRED_SITE_BASE`
+`0xffffffc08019fd84`, low21 `0x19fdc4`), and BTF
+`input_dev` size `0x638` (`sw 0x1c0`, `num_vals 0x5e0`, `max_vals 0x5e4`,
+`vals 0x5e8`, `timestamp 0x5f8`). All values used by the X300 payload match.

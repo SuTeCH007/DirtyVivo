@@ -6,6 +6,8 @@
 > **La prise en charge de X300 Pro et X500 Pro Max est expérimentale et n'a PAS été testée sur un appareil réel par l'auteur.**
 > Seul le **vivo X200 Pro (V2413)** sous firmware `PD2405F_EX_A_17.2.12.1.W30` est testé sur matériel. Les ports X300 Pro (`V2514`, `PD2502F_EX_A_17.1.18.2.W20`) et X500 Pro Max (`V2610`, `PD2602F_EX_A_17.0.13.21.W20`) ont été construits uniquement à partir de l'analyse du firmware, exigent une confirmation manuelle, gardent l'auto-exécution désactivée et peuvent échouer, provoquer un kernel panic ou un bootloop. À utiliser uniquement sur votre propre appareil et à vos risques.
 
+**v1.3.2 :** les ports expérimentaux X300 Pro et X500 Pro Max utilisent désormais la fuite KASLR ToolSerial OOB (CVE-2026-98499) et désactivent les tracepoints `sys_enter` / `sys_exit` / `module_load` de vr.ko. Toujours non testés sur matériel réel.
+
 # DISCLAIMER
 
 > **Testé uniquement sur le firmware `PD2405F_EX_A_17.2.12.1.W30`.**

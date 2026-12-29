@@ -217,6 +217,10 @@ the phone, so a zero write sets it to 0 before the risky steps.
 - Both X300 Pro and X500 Pro Max are **experimental, hardware-untested** (`exploitReady=true`, `tested=false`). Manual RUN requires a dedicated warning dialog; auto-run stays disabled for untested profiles; status pill shows `UNTESTED`. X500 firmware directory naming (`PD2608F`/X500 Pro) differs from firmware props (`V2610`/`PD2602F_EX`/X500 Pro Max) — the profile follows the props.
 - Android16-6.12 LKMs (`kernelsu_x300.ko`, `kernelsu_official_x300.ko`) and Android17-6.18 LKMs (`kernelsu_x500.ko`, `kernelsu_official_x500.ko`) live in `app/src/main/assets`; `tools/port/fetch_*_deps.py` reproduces them and `gen_*_ksyms.py` regenerates `ksyms_x300.h`/`ksyms_x500.h` from the reconstructed firmware kallsyms.
 
+## v1.3.2 — X300/X500 exploit rework
+
+- `vivo_exp_x300`/`vivo_exp_x500` scan the 6.12/6.18 kmem trace layout (`bytes_req`/`bytes_alloc` at `call_site+24/+32`) and validate the `prepare_creds` call-site low-21 bits. `vivo_exp_x300` also uses the ToolSerial OOB KASLR leak (2288/2289, worker `0xffffffc080e97d54`) with cred-call-site fallback; `vivo_exp_x500` uses the X500 ToolSerial leak (2286/2287, worker `0xffffffc080f7febc`). `vr` multi-deltas clear sys_enter/sys_exit/module_load tracepoint funcs (X500 uses 6.18 `funcs` offset `+0x38`). Both profiles remain `tested=false`; X200 payloads/profiles unchanged.
+
 ## Files
 
 | Path | Contents |
